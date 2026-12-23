@@ -9,3 +9,5 @@ coverage/
 *.tgz
 .DS_Store
 .env
+leads.csv
+docs/suite/leads.csv
