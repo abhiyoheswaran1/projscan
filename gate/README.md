@@ -25,10 +25,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: abhiyoheswaran1/projscan/gate@main
+      - uses: abhiyoheswaran1/projscan/gate@v5.1.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
+
+*(Pin `abhiyoheswaran1/projscan/gate@v5.1.0` for reproducible CI runs, or use `abhiyoheswaran1/projscan/gate@main` for rolling updates.)*
 
 ## What It Checks
 
