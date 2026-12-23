@@ -11,3 +11,4 @@ coverage/
 .env
 leads.csv
 docs/suite/leads.csv
+leads-brief.md
