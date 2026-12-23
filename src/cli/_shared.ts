@@ -17,6 +17,7 @@ import { renderCliPluginReporterIfRequested } from './pluginReporter.js';
 import { cliCommandPath } from './commandPath.js';
 import { renderCliBanner } from './bannerDisplay.js';
 import { assertCliFormatSupported, resolveCliFormat } from './formatOptions.js';
+import { maybePrintWorkHint } from './workHint.js';
 import {
   resolveGitWorktreeTarget,
   type GitWorktreeTarget,
@@ -42,9 +43,11 @@ program
   .option('--scan-env-values', 'explicitly read .env* file contents during secret checks')
   .option('--offline', 'block all projscan network-capable features for this run')
   .option('--verbose', 'enable verbose output')
-  .option('--quiet', 'suppress non-essential output');
+  .option('--quiet', 'suppress non-essential output')
+  .option('--no-work-hint', 'hide the Baseframe Team footer line');
 
 let activeTelemetryRun: { commandName: string; startedAt: number } | null = null;
+let workHintPrinted = false;
 
 program.hook('preAction', (_thisCommand, actionCommand) => {
   const opts = program.opts();
@@ -60,6 +63,25 @@ program.hook('postAction', async (_thisCommand, actionCommand) => {
     startedAt: Date.now(),
   };
   activeTelemetryRun = null;
+
+  if (!workHintPrinted) {
+    const opts = program.opts();
+    const printed = maybePrintWorkHint(
+      {
+        env: process.env,
+        argv: process.argv.slice(2),
+        commandName: run.commandName,
+        format: typeof opts.format === 'string' ? opts.format : undefined,
+        quiet: Boolean(opts.quiet),
+        workHintOption: typeof opts.workHint === 'boolean' ? opts.workHint : undefined,
+        exitCode: process.exitCode ?? 0,
+        commandOpts: actionCommand.opts(),
+      },
+      (line) => console.log(`\n${line}`),
+    );
+    if (printed) workHintPrinted = true;
+  }
+
   await recordCommandTelemetry({
     commandName: run.commandName,
     status: 'success',
