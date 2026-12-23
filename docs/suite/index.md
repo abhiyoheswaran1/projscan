@@ -64,7 +64,7 @@ Example `.baseframe/config.json`:
 ## Guides & References
 
 - **[5-Minute Quickstart](./quickstart.md)** — Go from a fresh repository to a Review Passport and VerisKit verdict in under five minutes.
-- **[Merge-Gate GitHub Action](../../gate/README.md)** — Block pull requests when proof is missing and upload the Review Passport as a workflow artifact.
+- **[Merge-Gate GitHub Action](../../gate/README.md)** — Block pull requests when proof is missing and upload the Review Passport as a workflow artifact ([live demo repo](https://github.com/abhiyoheswaran1/baseframe-verify-demo): [blocked PR #1](https://github.com/abhiyoheswaran1/baseframe-verify-demo/pull/1), [passing PR #2](https://github.com/abhiyoheswaran1/baseframe-verify-demo/pull/2)).
 - **[Toolchain Audit](./audit.md)** — Licences, versions, baseline CI status, and `.baseframe/` JSON schemas.
 - **[Baseframe Suite v1 JSON Contract](../integrations/baseframe-suite-v1.md)** — Detailed artifact schemas under `.baseframe/evidence/<task-id>/`.
 
