@@ -1,0 +1,220 @@
+name: Baseframe Verify Merge Gate
+description: Run VerisKit verification and AgentFlight Guard on a pull request, fail when proof is missing, and upload the Review Passport artifact.
+author: Baseframe Labs
+
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  working-directory:
+    description: Repository directory to verify.
+    required: false
+    default: '.'
+  node-version:
+    description: Node.js version to configure when setup-node runs.
+    required: false
+    default: '22'
+  veriskit-version:
+    description: npm version/tag of veriskit to run.
+    required: false
+    default: 'latest'
+  agentflight-version:
+    description: npm version/tag of agentflight to run.
+    required: false
+    default: 'latest'
+  partial-ok:
+    description: Allow a VerisKit partial verdict to pass (passes --partial-ok).
+    required: false
+    default: 'false'
+  publish-github:
+    description: Publish VerisKit PR comment and Check Run via --github when GITHUB_TOKEN is set.
+    required: false
+    default: 'true'
+  base-ref:
+    description: Optional git base ref for PR diff checks (defaults to origin/<github.base_ref> on pull_request when fetched).
+    required: false
+    default: ''
+  upload-artifact:
+    description: Upload the Review Passport and verification evidence as a workflow artifact.
+    required: false
+    default: 'true'
+  artifact-name:
+    description: Workflow artifact name for the Review Passport bundle.
+    required: false
+    default: 'baseframe-review-passport'
+  retention-days:
+    description: Retention days for the uploaded Review Passport artifact.
+    required: false
+    default: '30'
+
+outputs:
+  veris-exit-code:
+    description: Exit code returned by veris verify.
+    value: ${{ steps.veris.outputs.exit-code }}
+  agentflight-exit-code:
+    description: Exit code returned by agentflight guard --once.
+    value: ${{ steps.agentflight.outputs.exit-code }}
+  passport-json-path:
+    description: Relative path to the latest Review Passport JSON file, if present.
+    value: ${{ steps.agentflight.outputs.passport-json-path }}
+  passport-markdown-path:
+    description: Relative path to the latest Review Passport Markdown file, if present.
+    value: ${{ steps.agentflight.outputs.passport-markdown-path }}
+  gate-status:
+    description: Overall merge-gate decision (passed or blocked).
+    value: ${{ steps.decision.outputs.gate-status }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run VerisKit verification
+      id: veris
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_VERISKIT_VERSION: ${{ inputs.veriskit-version }}
+        INPUT_PUBLISH_GITHUB: ${{ inputs.publish-github }}
+        INPUT_PARTIAL_OK: ${{ inputs.partial-ok }}
+      run: |
+        set +e
+        VERIS_ARGS=("verify")
+        if [ "$INPUT_PUBLISH_GITHUB" = "true" ]; then
+          VERIS_ARGS+=("--github")
+        fi
+        if [ "$INPUT_PARTIAL_OK" = "true" ]; then
+          VERIS_ARGS+=("--partial-ok")
+        fi
+        echo "Running: npx --yes veriskit@${INPUT_VERISKIT_VERSION} ${VERIS_ARGS[*]}"
+        npx --yes "veriskit@${INPUT_VERISKIT_VERSION}" "${VERIS_ARGS[@]}"
+        EXIT_CODE=$?
+        echo "exit-code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+        exit 0
+
+    - name: Run AgentFlight Guard
+      id: agentflight
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_AGENTFLIGHT_VERSION: ${{ inputs.agentflight-version }}
+        INPUT_BASE_REF: ${{ inputs.base-ref }}
+        GITHUB_BASE_REF: ${{ github.base_ref }}
+      run: |
+        set +e
+        BASE_REF="$INPUT_BASE_REF"
+        if [ -z "$BASE_REF" ] && [ -n "$GITHUB_BASE_REF" ]; then
+          if git rev-parse --verify "origin/${GITHUB_BASE_REF}" >/dev/null 2>&1; then
+            BASE_REF="origin/${GITHUB_BASE_REF}"
+          fi
+        fi
+
+        AF_ARGS=("guard" "--once")
+        if [ -n "$BASE_REF" ]; then
+          if npx --yes "agentflight@${INPUT_AGENTFLIGHT_VERSION}" guard --help 2>/dev/null | grep -q -- "--base"; then
+            AF_ARGS+=("--base" "$BASE_REF")
+          fi
+        fi
+
+        echo "Running: npx --yes agentflight@${INPUT_AGENTFLIGHT_VERSION} ${AF_ARGS[*]}"
+        npx --yes "agentflight@${INPUT_AGENTFLIGHT_VERSION}" "${AF_ARGS[@]}"
+        EXIT_CODE=$?
+
+        PASSPORT_JSON=""
+        PASSPORT_MD=""
+        if [ -d ".agentflight/reports" ]; then
+          PASSPORT_JSON=$(find .agentflight/reports -name "*-review-passport.json" -type f 2>/dev/null | sort | tail -n 1 || true)
+          PASSPORT_MD=$(find .agentflight/reports -name "*-review-passport.md" -type f 2>/dev/null | sort | tail -n 1 || true)
+        fi
+        if [ -z "$PASSPORT_JSON" ] && [ -d ".agentflight/sessions" ]; then
+          PASSPORT_JSON=$(find .agentflight/sessions -name "passport.json" -type f 2>/dev/null | sort | tail -n 1 || true)
+        fi
+        if [ -z "$PASSPORT_MD" ] && [ -d ".agentflight/sessions" ]; then
+          PASSPORT_MD=$(find .agentflight/sessions -name "passport.md" -type f 2>/dev/null | sort | tail -n 1 || true)
+        fi
+        if [ -z "$PASSPORT_JSON" ] && [ -f ".agentflight/passport.json" ]; then
+          PASSPORT_JSON=".agentflight/passport.json"
+        fi
+        if [ -z "$PASSPORT_MD" ] && [ -f ".agentflight/passport.md" ]; then
+          PASSPORT_MD=".agentflight/passport.md"
+        fi
+
+        echo "exit-code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+        echo "passport-json-path=${PASSPORT_JSON}" >> "$GITHUB_OUTPUT"
+        echo "passport-markdown-path=${PASSPORT_MD}" >> "$GITHUB_OUTPUT"
+        exit 0
+
+    - name: Upload Review Passport artifact
+      if: always() && inputs.upload-artifact == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        retention-days: ${{ inputs.retention-days }}
+        if-no-files-found: ignore
+        path: |
+          ${{ inputs.working-directory }}/.agentflight/sessions/**/passport.json
+          ${{ inputs.working-directory }}/.agentflight/sessions/**/passport.md
+          ${{ inputs.working-directory }}/.agentflight/passport.json
+          ${{ inputs.working-directory }}/.agentflight/passport.md
+          ${{ inputs.working-directory }}/.agentflight/reports/**
+          ${{ inputs.working-directory }}/.baseframe/evidence/**/*.json
+          ${{ inputs.working-directory }}/.baseframe/agent-workflow.json
+          ${{ inputs.working-directory }}/.veris/runs/**/evidence.json
+
+    - name: Evaluate Baseframe merge gate
+      id: decision
+      shell: bash
+      env:
+        VERIS_EXIT: ${{ steps.veris.outputs.exit-code }}
+        AF_EXIT: ${{ steps.agentflight.outputs.exit-code }}
+        PASSPORT_JSON: ${{ steps.agentflight.outputs.passport-json-path }}
+        PASSPORT_MD: ${{ steps.agentflight.outputs.passport-markdown-path }}
+      run: |
+        GATE_STATUS="passed"
+        REASONS=()
+
+        if [ "${VERIS_EXIT}" != "0" ]; then
+          GATE_STATUS="blocked"
+          REASONS+=("VerisKit verification exited with code ${VERIS_EXIT}")
+        fi
+
+        if [ "${AF_EXIT}" != "0" ]; then
+          GATE_STATUS="blocked"
+          REASONS+=("AgentFlight guard exited with code ${AF_EXIT} (missing, stale, or failed proof)")
+        fi
+
+        if [ -z "${PASSPORT_JSON}" ] && [ -z "${PASSPORT_MD}" ]; then
+          GATE_STATUS="blocked"
+          REASONS+=("No Review Passport found (.agentflight/reports/*-review-passport.json or .md)")
+        fi
+
+        echo "gate-status=${GATE_STATUS}" >> "$GITHUB_OUTPUT"
+
+        {
+          echo "## Baseframe Verify Merge Gate"
+          echo ""
+          echo "| Check | Result |"
+          echo "| --- | --- |"
+          echo "| Gate status | \`${GATE_STATUS}\` |"
+          echo "| VerisKit (\`veris verify\`) | exit \`${VERIS_EXIT}\` |"
+          echo "| AgentFlight (\`agentflight guard --once\`) | exit \`${AF_EXIT}\` |"
+          echo "| Review Passport JSON | ${PASSPORT_JSON:-\`missing\`} |"
+          echo "| Review Passport Markdown | ${PASSPORT_MD:-\`missing\`} |"
+          if [ "${#REASONS[@]}" -gt 0 ]; then
+            echo ""
+            echo "### Blocking reasons"
+            for reason in "${REASONS[@]}"; do
+              echo "- ${reason}"
+            done
+          fi
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        if [ "${GATE_STATUS}" != "passed" ]; then
+          echo "::error::Baseframe Verify Merge Gate blocked: ${REASONS[*]}"
+          exit 1
+        fi
+        echo "Baseframe Verify Merge Gate passed."

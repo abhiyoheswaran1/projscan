@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="470" viewBox="0 0 840 470" role="img" aria-label="Baseframe Verify Merge Gate blocked pull request output">
+  <rect width="840" height="470" rx="12" fill="#0d1117" />
+  <rect x="0" y="0" width="840" height="36" rx="12" fill="#161b22" />
+  <rect x="0" y="24" width="840" height="12" fill="#161b22" />
+  <circle cx="20" cy="18" r="6" fill="#ff5f56" />
+  <circle cx="40" cy="18" r="6" fill="#ffbd2e" />
+  <circle cx="60" cy="18" r="6" fill="#27c93f" />
+  <text x="420" y="23" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">PR #1 — Baseframe Verify Merge Gate (BLOCKED)</text>
+  <rect x="690" y="8" width="132" height="20" rx="10" fill="#da3633" />
+  <text x="756" y="22" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">GATE: BLOCKED</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">
+    <text x="24" y="64" fill="#58a6ff">$ npx --yes veriskit@latest verify --github</text>
+    <text x="24" y="88" fill="#c9d1d9">VerisKit</text>
+    <text x="24" y="110" fill="#8b949e">Project     gate-demo-app</text>
+    <text x="24" y="132" fill="#8b949e">Checks</text>
+    <text x="36" y="152" fill="#f85149">  ✗ unit           0.2s   AssertionError: expected true, actual false (src/auth.test.js:4)</text>
+    <text x="24" y="176" fill="#8b949e">Result</text>
+    <text x="36" y="196" fill="#f85149" font-weight="700">  ✗ Failed (exit 1)</text>
+    <line x1="24" y1="214" x2="816" y2="214" stroke="#30363d" stroke-width="1" />
+    <text x="24" y="240" fill="#58a6ff">$ npx --yes agentflight@latest guard --once --base origin/main</text>
+    <text x="24" y="264" fill="#f85149">No active AgentFlight session. Run agentflight start --task "Describe the task" first.</text>
+    <text x="24" y="286" fill="#f85149" font-weight="700">  ✗ AgentFlight guard exited with code 1</text>
+    <line x1="24" y1="306" x2="816" y2="306" stroke="#30363d" stroke-width="1" />
+    <text x="24" y="332" fill="#f0f6fc" font-weight="700">Baseframe Verify Merge Gate Summary</text>
+    <text x="24" y="356" fill="#f85149">• VerisKit verification exited with code 1</text>
+    <text x="24" y="378" fill="#f85149">• AgentFlight guard exited with code 1 (missing, stale, or failed proof)</text>
+    <text x="24" y="400" fill="#f85149">• No Review Passport found (.agentflight/reports/*-review-passport.json or .md)</text>
+    <rect x="24" y="418" width="792" height="32" rx="6" fill="#3d1418" stroke="#f85149" stroke-width="1" />
+    <text x="40" y="439" fill="#ffa198" font-weight="700">::error::Baseframe Verify Merge Gate blocked — merge prevented until proof is recorded.</text>
+  </g>
+</svg>
