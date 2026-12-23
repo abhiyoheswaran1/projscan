@@ -75,3 +75,30 @@ export interface BaseframeAgentWorkflowV1 {
   };
   [field: string]: unknown;
 }
+
+export interface BaseframeSuiteToolConfigV1 {
+  enabled: boolean;
+  configPath?: string;
+  mode?: 'read-only';
+}
+
+export interface BaseframeSuiteConfigV1 {
+  schemaVersion: '1.0';
+  suite: 'baseframe-verify';
+  taskPrefix: string;
+  tools: {
+    projscan: BaseframeSuiteToolConfigV1;
+    agentloopkit: BaseframeSuiteToolConfigV1;
+    agentflight: BaseframeSuiteToolConfigV1;
+    veriskit: BaseframeSuiteToolConfigV1;
+    tokentrace: BaseframeSuiteToolConfigV1;
+  };
+  verification: {
+    commands: string[];
+  };
+  gate: {
+    requireVeris: boolean;
+    requireAgentFlight: boolean;
+    partialOk: boolean;
+  };
+}
