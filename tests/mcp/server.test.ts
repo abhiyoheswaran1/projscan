@@ -119,4 +119,17 @@ describe('MCP server', () => {
     expect(response.error?.code).toBe(-32601);
   });
 
+  it('returns MethodNotFound for Object.prototype property names', async () => {
+    const server = createMcpServer(process.cwd());
+    for (const method of ['toString', 'constructor', 'valueOf', 'hasOwnProperty']) {
+      const response = (await send(server, {
+        jsonrpc: '2.0',
+        id: method,
+        method,
+      })) as { error?: { code: number; message: string } };
+      expect(response.error?.code).toBe(-32601);
+      expect(response.error?.message).toContain(`Method not found: ${method}`);
+    }
+  });
+
 });

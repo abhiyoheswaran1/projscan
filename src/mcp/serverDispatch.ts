@@ -73,7 +73,8 @@ async function runDispatch(
 ): Promise<JsonRpcResponse | null> {
   if (isInitializedNotification(context.method)) return null;
   if (context.isNotification) return null;
-  const handler = dispatchTable(handlers)[context.method];
+  const table = dispatchTable(handlers);
+  const handler = Object.hasOwn(table, context.method) ? table[context.method] : undefined;
   if (!handler) return methodNotFound(context);
   return await handler(context.id, context.params);
 }

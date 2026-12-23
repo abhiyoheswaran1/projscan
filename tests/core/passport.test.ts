@@ -145,6 +145,33 @@ test('can attach a Baseframe assessment artifact to the passport', async () => {
   ).resolves.toBeUndefined();
 }, PASSPORT_INTEGRATION_TEST_TIMEOUT_MS);
 
+test('inherits contract intent for Baseframe assessment when using --contract without --intent', async () => {
+  await computePassport(tmp, {
+    intent: 'Harden billing retry contract',
+    saveContractPath: '.projscan/proof-contract.json',
+  });
+
+  const passport = await computePassport(tmp, {
+    contractPath: '.projscan/proof-contract.json',
+    taskId: 'billing-retry-20260627-02',
+    emitBaseframe: true,
+  });
+
+  expect(passport.intent).toBe('Harden billing retry contract');
+  expect(passport.baseframe?.taskId).toBe('billing-retry-20260627-02');
+  const assessment = JSON.parse(
+    await fs.readFile(
+      path.join(
+        tmp,
+        '.baseframe/evidence/billing-retry-20260627-02/projscan-assessment.json',
+      ),
+      'utf-8',
+    ),
+  );
+  expect(assessment.intent).toBe('Harden billing retry contract');
+  expect(assessment.taskId).toBe('billing-retry-20260627-02');
+}, PASSPORT_INTEGRATION_TEST_TIMEOUT_MS);
+
 async function git(args: string[]): Promise<void> {
   await execFileAsync('git', args, { cwd: tmp });
 }

@@ -73,16 +73,18 @@ export async function createBaseframeAssessment(
     signals,
   });
 
+  const existingManifest = await readValidatedWorkflowManifest(root, options.taskId);
   await prepareAssessmentWrite(root, options.taskId, outputPath);
   await assertWritableAssessmentOutput(outputPath, options.taskId);
   await atomicWriteJson(outputPath, assessment);
-  await updateWorkflowManifest({
+  await writeWorkflowManifest({
     root,
     taskId: options.taskId,
     intent,
     assessmentPath: relativeRepositoryPath(root, outputPath),
     version,
     updatedAt: generatedAt,
+    existing: existingManifest,
   });
 
   return assessment;
@@ -160,13 +162,11 @@ function settledValue<T>(result: PromiseSettledResult<T | undefined>): T | undef
 function mapVerdict(assess: AssessReport | undefined): ProjScanAssessmentVerdict {
   if (!assess) return 'unknown';
   const preflight = assess.sourceVerdicts?.preflight;
-  if (preflight === 'block') return 'block';
-  if (preflight === 'caution') return 'caution';
-  if (preflight === 'proceed') return 'proceed';
-  if (assess.proofCards.length === 0) return 'unknown';
-  if (assess.verdict === 'blocked') return 'block';
-  if (assess.verdict === 'watch') return 'caution';
-  if (assess.verdict === 'ready') return 'proceed';
+  if (preflight === 'block' || assess.verdict === 'blocked') return 'block';
+  if (preflight === 'caution' || assess.verdict === 'watch') return 'caution';
+  if (preflight === 'proceed' || (assess.proofCards.length > 0 && assess.verdict === 'ready')) {
+    return 'proceed';
+  }
   return 'unknown';
 }
 
@@ -451,13 +451,47 @@ function isMatchingAssessment(value: unknown, taskId: string): boolean {
   );
 }
 
-async function updateWorkflowManifest(input: {
+async function readValidatedWorkflowManifest(
+  root: string,
+  taskId: string,
+): Promise<Record<string, unknown>> {
+  const baseframeDir = path.join(root, BASEFRAME_DIR);
+  const dirStat = await lstatOptional(baseframeDir);
+  if (!dirStat) return {};
+  if (dirStat.isSymbolicLink()) {
+    throw new Error(`Refusing to write through symlinked Baseframe directory: ${baseframeDir}`);
+  }
+  if (!dirStat.isDirectory()) {
+    throw new Error(`Output path component is not a directory: ${baseframeDir}`);
+  }
+
+  const manifestPath = path.join(baseframeDir, 'agent-workflow.json');
+  const stat = await lstatOptional(manifestPath);
+  if (!stat) return {};
+  if (stat.isSymbolicLink()) {
+    throw new Error(`Refusing to overwrite symlinked workflow manifest: ${manifestPath}`);
+  }
+  if (!stat.isFile()) {
+    throw new Error(`Existing workflow manifest is not a file: ${manifestPath}`);
+  }
+
+  const existing = await readManifest(manifestPath);
+  if (typeof existing.taskId === 'string' && existing.taskId !== taskId) {
+    throw new Error(
+      `Workflow manifest already belongs to task ${existing.taskId}; refusing to mix task ${taskId}.`,
+    );
+  }
+  return existing;
+}
+
+async function writeWorkflowManifest(input: {
   root: string;
   taskId: string;
   intent: string;
   assessmentPath: string;
   version: string;
   updatedAt: string;
+  existing: Record<string, unknown>;
 }): Promise<void> {
   const manifestPath = path.join(input.root, BASEFRAME_DIR, 'agent-workflow.json');
   const stat = await lstatOptional(manifestPath);
@@ -468,13 +502,7 @@ async function updateWorkflowManifest(input: {
     throw new Error(`Existing workflow manifest is not a file: ${manifestPath}`);
   }
 
-  const existing = stat ? await readManifest(manifestPath) : {};
-  if (typeof existing.taskId === 'string' && existing.taskId !== input.taskId) {
-    throw new Error(
-      `Workflow manifest already belongs to task ${existing.taskId}; refusing to mix task ${input.taskId}.`,
-    );
-  }
-
+  const existing = input.existing;
   const existingTools = isRecord(existing.tools) ? existing.tools : {};
   const manifest: BaseframeAgentWorkflowV1 = {
     ...existing,

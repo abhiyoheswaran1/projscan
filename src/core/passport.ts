@@ -53,7 +53,7 @@ export async function computePassport(
   });
 
   const baseframe = await maybeCreateBaseframe(root, {
-    intent,
+    intent: intent ?? normalizeOptionalText(changedReport.contract?.intent),
     taskId: options.taskId,
     emitBaseframe: options.emitBaseframe,
   });

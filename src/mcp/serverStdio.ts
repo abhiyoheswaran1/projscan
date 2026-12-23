@@ -28,24 +28,34 @@ export async function runMcpServerStdio(
     crlfDelay: Infinity,
   });
 
+  const inFlight = new Set<Promise<void>>();
   rl.on('line', (line) => {
-    server
-      .handleMessage(line)
-      .then((response) => {
-        if (response !== null) {
-          process.stdout.write(response + '\n');
-        }
-      })
-      .catch((err) => {
-        const message = err instanceof Error ? err.message : String(err);
-        process.stderr.write(`[projscan-mcp] error: ${message}\n`);
-      });
+    trackInFlight(inFlight, handleStdioLine(server, line));
   });
 
   await new Promise<void>((resolve) => {
-    rl.on('close', resolve);
-    process.stdin.on('end', resolve);
+    rl.once('close', resolve);
   });
 
+  await Promise.allSettled(inFlight);
   await server.close();
+}
+
+function trackInFlight(inFlight: Set<Promise<void>>, task: Promise<void>): void {
+  inFlight.add(task);
+  void task.finally(() => {
+    inFlight.delete(task);
+  });
+}
+
+async function handleStdioLine(server: McpServerHandle, line: string): Promise<void> {
+  try {
+    const response = await server.handleMessage(line);
+    if (response !== null) {
+      process.stdout.write(response + '\n');
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`[projscan-mcp] error: ${message}\n`);
+  }
 }

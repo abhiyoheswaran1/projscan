@@ -64,6 +64,54 @@ describe('proof ledger latest lookup', () => {
     });
   });
 
+  it('ignores malformed ledger rows missing completedAt without throwing', async () => {
+    await fs.mkdir(path.join(tmp, '.projscan'), { recursive: true });
+    await fs.writeFile(
+      path.join(tmp, '.projscan/proof-ledger.jsonl'),
+      [
+        JSON.stringify({
+          schemaVersion: 1,
+          command: 'npm test',
+          normalizedCommand: 'npm test',
+          exitCode: 0,
+        }),
+        JSON.stringify({
+          schemaVersion: 1,
+          command: 'npm test',
+          normalizedCommand: 'npm test',
+          exitCode: 0,
+          completedAt: 12345,
+        }),
+        JSON.stringify({
+          schemaVersion: 1,
+          id: 'proof-ledger-valid',
+          command: 'npm test',
+          normalizedCommand: 'npm test',
+          cwd: '.',
+          exitCode: 0,
+          status: 'passed',
+          startedAt: '2026-06-24T10:00:00.000Z',
+          completedAt: '2026-06-24T10:00:01.000Z',
+          durationMs: 1000,
+          changedFileFingerprint: 'abc',
+          changedFiles: [],
+          outputSummary: 'valid row',
+          source: 'prove-record',
+        }),
+        '',
+      ].join('\n'),
+      'utf-8',
+    );
+
+    const all = await readProofLedger(tmp, undefined);
+    expect(all).toHaveLength(1);
+    expect(all[0]?.completedAt).toBe('2026-06-24T10:00:01.000Z');
+
+    const latest = await readLatestProofLedgerRecords(tmp, undefined, ['npm test']);
+    expect(latest).toHaveLength(1);
+    expect(latest[0]?.outputSummary).toBe('valid row');
+  });
+
   it('rejects symlinked proof ledger reads', async () => {
     const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-proof-ledger-outside-'));
     const outsideLedger = path.join(outside, 'proof-ledger.jsonl');
