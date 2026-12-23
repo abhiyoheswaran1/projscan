@@ -26,6 +26,9 @@ describe('Baseframe Verify merge-gate Action (gate/action.yml)', () => {
     const readme = await fs.readFile(README_PATH, 'utf8');
 
     expect(readme).toContain('abhiyoheswaran1/projscan/gate@main');
+    expect(readme).toContain('abhiyoheswaran1/baseframe-verify-demo');
+    expect(readme).toContain('baseframe-verify-demo/pull/1');
+    expect(readme).toContain('baseframe-verify-demo/pull/2');
     expect(readme).toContain('veris verify --github');
     expect(readme).toContain('agentflight guard --once');
     expect(readme).toContain('assets/pr-blocked.svg');

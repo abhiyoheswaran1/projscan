@@ -41,6 +41,13 @@ jobs:
 
 ## Blocked vs. Passing Pull Requests
 
+See the live public demonstration repository **[abhiyoheswaran1/baseframe-verify-demo](https://github.com/abhiyoheswaran1/baseframe-verify-demo)** running `abhiyoheswaran1/projscan/gate@v5.1.0`:
+
+| Pull Request | VerisKit (`veris verify --github`) | AgentFlight (`agentflight guard --once`) | Review Passport Artifact | Gate Outcome |
+| --- | --- | --- | --- | --- |
+| **[PR #1 — Missing proof](https://github.com/abhiyoheswaran1/baseframe-verify-demo/pull/1)** ([run](https://github.com/abhiyoheswaran1/baseframe-verify-demo/actions/runs/51440329345)) | `Verified` (exit `0`, Check Run posted) | Missing session / proof (exit `1`) | Missing | **Blocked** (red) |
+| **[PR #2 — Verified Review Passport](https://github.com/abhiyoheswaran1/baseframe-verify-demo/pull/2)** ([run](https://github.com/abhiyoheswaran1/baseframe-verify-demo/actions/runs/51440330349)) | `Verified` (exit `0`, Check Run + PR report posted) | `Ready for review` (exit `0`) | Uploaded (`baseframe-review-passport`) | **Passed** (green) |
+
 ### Blocked PR (missing proof / failing check)
 
 ![Baseframe Verify Merge Gate blocking an unproven pull request](assets/pr-blocked.svg)
@@ -48,8 +55,6 @@ jobs:
 ### Passing PR (verified checks + Review Passport uploaded)
 
 ![Baseframe Verify Merge Gate passing a verified pull request with Review Passport](assets/pr-passing.svg)
-
-> **Demo repository checklist (for maintainers):** Once the updated `projscan`, `veriskit`, and `agentflight` packages are published and `gate/action.yml` is merged to `main`, create a small public demo repository with `.github/workflows/baseframe-gate.yml`, open one PR without AgentFlight proof (showing the red gate) and one PR with `agentflight finish` + passing tests (showing the green gate + uploaded Review Passport artifact), and link both PRs here.
 
 ## Inputs
 
