@@ -306,10 +306,13 @@ function parseProofLedgerRow(line: string): ProofLedgerRecord | undefined {
 
 function isProofLedgerRecord(value: Partial<ProofLedgerRecord>): value is ProofLedgerRecord {
   return (
+    typeof value === 'object' &&
+    value !== null &&
     value.schemaVersion === 1 &&
     typeof value.command === 'string' &&
     typeof value.normalizedCommand === 'string' &&
-    typeof value.exitCode === 'number'
+    typeof value.exitCode === 'number' &&
+    typeof value.completedAt === 'string'
   );
 }
 

@@ -51,7 +51,12 @@ function guardStatus(receipt: ProveReceipt | undefined): GuardStatus {
   ) {
     return 'drift';
   }
-  if (receipt.proofStatus.status === 'failed') return 'blocked';
+  if (
+    receipt.proofStatus.status === 'failed' ||
+    receipt.proofSufficiency?.status === 'failed'
+  ) {
+    return 'blocked';
+  }
   if (
     receipt.proofStatus.status === 'missing' ||
     receipt.proofStatus.status === 'not-run' ||
@@ -59,8 +64,7 @@ function guardStatus(receipt: ProveReceipt | undefined): GuardStatus {
     receipt.proofStatus.status === 'stale' ||
     receipt.proofSufficiency?.status === 'missing' ||
     receipt.proofSufficiency?.status === 'weak' ||
-    receipt.proofSufficiency?.status === 'stale' ||
-    receipt.proofSufficiency?.status === 'failed'
+    receipt.proofSufficiency?.status === 'stale'
   ) {
     return 'attention';
   }
@@ -73,7 +77,9 @@ function guardReviewerAction(status: GuardStatus, receipt: ProveReceipt | undefi
   }
   if (status === 'blocked' || receipt.proofStatus.status === 'failed') return 'rerun-proof';
   if (status === 'attention') {
-    return receipt.proofStatus.status === 'stale' ? 'rerun-proof' : 'run-proof';
+    return receipt.proofStatus.status === 'stale' || receipt.proofSufficiency?.status === 'stale'
+      ? 'rerun-proof'
+      : 'run-proof';
   }
   return 'continue';
 }
@@ -87,7 +93,12 @@ function guardSummary(status: GuardStatus, receipt: ProveReceipt | undefined): s
       : 'drift: proof is stale because files changed after proof ran.';
   }
   if (status === 'blocked') return 'blocked: proof failed or the Proof Contract is missing.';
-  if (status === 'attention') return `attention: proof is ${receipt.proofStatus.status}.`;
+  if (status === 'attention') {
+    if (receipt.proofStatus.status === 'passed') {
+      return `attention: proof sufficiency is ${receipt.proofSufficiency?.status ?? 'incomplete'}.`;
+    }
+    return `attention: proof is ${receipt.proofStatus.status}.`;
+  }
   return 'clear: scope and proof satisfy the current Proof Contract.';
 }
 

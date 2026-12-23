@@ -302,6 +302,9 @@ test.each([
   ['block', 'blocked', 'block'],
   ['caution', 'watch', 'caution'],
   ['proceed', 'ready', 'proceed'],
+  ['proceed', 'blocked', 'block'],
+  ['proceed', 'watch', 'caution'],
+  ['caution', 'blocked', 'block'],
 ] as const)(
   'maps preflight %s and assess %s to Baseframe verdict %s',
   async (preflightVerdict, assessVerdict, expected) => {
@@ -312,13 +315,98 @@ test.each([
 
     const assessment = await createBaseframeAssessment({
       root: tmp,
-      taskId: `verdict-${expected}-20260626-01`,
+      taskId: `verdict-${preflightVerdict}-${assessVerdict}-20260626-01`,
       intent: `Assess ${expected} mapping`,
     });
 
     expect(assessment.verdict).toBe(expected);
   },
 );
+
+test('does not write an orphaned assessment when workflow manifest belongs to another task', async () => {
+  await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
+  await fs.writeFile(
+    path.join(tmp, '.baseframe/agent-workflow.json'),
+    `${JSON.stringify(
+      {
+        schemaVersion: '1.0',
+        taskId: 'existing-task-20260626-01',
+        intent: 'Existing task',
+        createdAt: '2026-06-26T08:00:00.000Z',
+        updatedAt: '2026-06-26T09:00:00.000Z',
+        tools: {},
+      },
+      null,
+      2,
+    )}\n`,
+  );
+
+  await expect(
+    createBaseframeAssessment({
+      root: tmp,
+      taskId: 'conflicting-task-20260626-02',
+      intent: 'Conflicting task',
+    }),
+  ).rejects.toThrow(/already belongs to task existing-task-20260626-01/);
+
+  await expect(
+    fs.access(
+      path.join(
+        tmp,
+        '.baseframe/evidence/conflicting-task-20260626-02/projscan-assessment.json',
+      ),
+    ),
+  ).rejects.toThrow();
+  await expect(
+    fs.access(path.join(tmp, '.baseframe/evidence/conflicting-task-20260626-02')),
+  ).rejects.toThrow();
+});
+
+test('does not write an orphaned assessment when workflow manifest is invalid JSON', async () => {
+  await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
+  await fs.writeFile(path.join(tmp, '.baseframe/agent-workflow.json'), '{not json\n');
+
+  await expect(
+    createBaseframeAssessment({
+      root: tmp,
+      taskId: 'corrupt-manifest-task-20260626-01',
+      intent: 'Corrupt manifest task',
+    }),
+  ).rejects.toThrow(/Could not read workflow manifest/);
+
+  await expect(
+    fs.access(
+      path.join(
+        tmp,
+        '.baseframe/evidence/corrupt-manifest-task-20260626-01/projscan-assessment.json',
+      ),
+    ),
+  ).rejects.toThrow();
+});
+
+test('does not write an orphaned assessment when workflow manifest is a symlink', async () => {
+  outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-baseframe-manifest-outside-'));
+  const outsideManifest = path.join(outside, 'agent-workflow.json');
+  await fs.writeFile(outsideManifest, '{"schemaVersion":"1.0","taskId":"symlink-task"}\n');
+  await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
+  try {
+    await fs.symlink(outsideManifest, path.join(tmp, '.baseframe/agent-workflow.json'));
+  } catch {
+    return;
+  }
+
+  await expect(
+    createBaseframeAssessment({
+      root: tmp,
+      taskId: 'symlink-task',
+      intent: 'Symlink manifest task',
+    }),
+  ).rejects.toThrow(/symlink/i);
+
+  await expect(
+    fs.access(path.join(tmp, '.baseframe/evidence/symlink-task/projscan-assessment.json')),
+  ).rejects.toThrow();
+});
 
 test('rejects output paths outside the ProjScan-owned Baseframe artifact', async () => {
   await expect(

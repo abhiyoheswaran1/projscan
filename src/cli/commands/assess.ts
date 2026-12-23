@@ -188,8 +188,10 @@ function parsePositiveInt(value: string): number {
 function shouldEmitBaseframe(cmdOpts: {
   emitBaseframe?: boolean;
   output?: string;
+  taskId?: string;
+  intent?: string;
 }): boolean {
-  return Boolean(cmdOpts.emitBaseframe || cmdOpts.output);
+  return Boolean(cmdOpts.emitBaseframe || cmdOpts.output || cmdOpts.taskId || cmdOpts.intent);
 }
 
 function requireBaseframeOption(value: unknown, name: string): string {

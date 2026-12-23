@@ -2,6 +2,7 @@ import chalk from 'chalk';
 
 import {
   assertFormatSupported,
+  getRootPath,
   getWorktreeTarget,
   loadProjectConfig,
   maybeCompactBanner,
@@ -201,7 +202,16 @@ async function resolveTarget(
     if (requestedPath) {
       throw new Error(`${requestedPath} is not inside a git worktree.`, { cause: err });
     }
-    throw err;
+    const fallbackRoot = getRootPath();
+    return {
+      requestedPath: fallbackRoot,
+      effectiveWorktreePath: fallbackRoot,
+      gitCommonRoot: null,
+      gitDir: null,
+      branch: null,
+      head: null,
+      isLinkedWorktree: false,
+    };
   }
 }
 

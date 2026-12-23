@@ -144,6 +144,47 @@ test('assess emits Baseframe assessment to an explicit output path', async () =>
   expect(assessment.taskId).toBe('auth-password-reset-20260626-01');
 });
 
+test('assess emits Baseframe assessment when --task-id and --intent are passed without --emit-baseframe', async () => {
+  const taskId = 'auth-password-reset-20260626-02';
+  const result = await runCli([
+    'assess',
+    '--intent',
+    'Implement password reset',
+    '--task-id',
+    taskId,
+    '--quiet',
+  ]);
+
+  expect(result.exitCode).toBe(0);
+  expect(result.stderr).toBe('');
+  expect(result.stdout.trim()).toBe(
+    `.baseframe/evidence/${taskId}/projscan-assessment.json`,
+  );
+  const assessment = JSON.parse(
+    await fs.readFile(
+      path.join(tmp, `.baseframe/evidence/${taskId}/projscan-assessment.json`),
+      'utf-8',
+    ),
+  );
+  expect(assessment.taskId).toBe(taskId);
+  expect(assessment.intent).toBe('Implement password reset');
+});
+
+test('assess fails instead of ignoring --task-id or --intent without the matching Baseframe option', async () => {
+  const missingIntent = await runCli(['assess', '--task-id', 'task-only-20260626-01', '--quiet']);
+  expect(missingIntent.exitCode).toBe(1);
+  expect(missingIntent.stderr).toContain('requires --intent');
+
+  const missingTaskId = await runCli([
+    'assess',
+    '--intent',
+    'Implement password reset',
+    '--quiet',
+  ]);
+  expect(missingTaskId.exitCode).toBe(1);
+  expect(missingTaskId.stderr).toContain('requires --task-id');
+});
+
 test('assess rejects invalid Baseframe task IDs', async () => {
   const result = await runCli([
     'assess',
