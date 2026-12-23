@@ -9,6 +9,14 @@ export {
   createBaseframeAssessment,
   type CreateBaseframeAssessmentOptions,
 } from './core/baseframeAssessment.js';
+export {
+  BASEFRAME_SUITE_CONFIG_PATH,
+  buildDefaultSuiteConfig,
+  readSuiteConfig,
+  validateSuiteConfig,
+  writeSuiteConfig,
+  type WriteSuiteConfigOptions,
+} from './core/suiteConfig.js';
 export { computeSimulation } from './core/simulate.js';
 export { computeProve } from './core/prove.js';
 export { computePassport } from './core/passport.js';
