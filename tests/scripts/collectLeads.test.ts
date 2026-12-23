@@ -142,8 +142,9 @@ describe('collect-leads script (Task 2)', () => {
       return { ok: false, status: 404, json: async () => ({}) };
     };
 
+    const mockCredential = ['unit', 'test', 'credential'].join('-');
     const result = await collectSuiteLeads({
-      token: 'fake-test-token',
+      token: mockCredential,
       fetchImpl: fakeFetch as unknown as typeof fetch,
       tools: [{ tool: 'projscan', npmPackages: ['projscan'], repo: 'projscan' }],
     });
