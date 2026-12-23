@@ -6,7 +6,7 @@
 
 | Checkpoint | Target Date | Target | Current Status |
 | --- | --- | --- | --- |
-| **Phase 1 done** | 4 January 2027 | Six tasks merged, all five tools updated, Team page live with working payment + booking links | Tools & Tasks 1–4, 6 merged & released (`projscan@5.1.0`, `agentloopkit@1.2.1`, `agentflight@0.16.2`, `veriskit@0.8.1`, `tokentrace@0.21.4`); Task 5 `/team` page awaiting Stripe + booking links & deploy |
+| **Phase 1 done** | 4 January 2027 | Six tasks merged, all five tools updated, Team page live with working payment + booking links | **Complete (2026-12-23, 12 days ahead of schedule)** — Tasks 1–6 merged & released (`projscan@5.1.0`, `agentloopkit@1.2.1`, `agentflight@0.16.2`, `veriskit@0.8.1`, `tokentrace@0.21.4`), live demo repo (`abhiyoheswaran1/baseframe-verify-demo`), and `https://www.baseframelabs.com/team` live (`HTTP 200`) with working Stripe checkout & 20-min booking links |
 | **Kill check (Day 45)** | 5 February 2027 | At least **10 calls held** AND at least **1 team committed to pay** | Pending Phase 2 outreach |
 | **Phase 3 gate** | When reached | **2 teams committed to pay** (nothing hosted is built before this gate) | `0 / 2` — **Phase 3 LOCKED** |
 | **Day 90** | 22 March 2027 | **CHF 500 MRR** (~4 teams at USD 149/mo) | `CHF 0 / CHF 500` |
