@@ -731,6 +731,7 @@ The grammar packages are build-time sources, not global-install dependencies. Pu
 
 ## Deeper Docs
 
+- [Baseframe Verify Suite](docs/suite/index.md)
 - [Full guide](docs/GUIDE.md)
 - [First 10 minutes](docs/FIRST-10-MINUTES.md)
 - [Roadmap](docs/ROADMAP.md)
@@ -739,6 +740,12 @@ The grammar packages are build-time sources, not global-install dependencies. Pu
 - [Stability policy](docs/STABILITY.md)
 - [Telemetry policy](TELEMETRY.md)
 - [Security policy](SECURITY.md)
+
+## Using this at work?
+
+The `projscan` CLI, its MCP server, and the single-repository GitHub Action stay free, open source, and local-first.
+
+If you are rolling out **[Baseframe Verify](docs/suite/index.md)** across a team or organization, **[Baseframe Verify Team](https://www.baseframelabs.com/team)** adds org-wide policy across repositories, metadata-only Review Passport audit history, and hands-on setup.
 
 ## Contributing
 
