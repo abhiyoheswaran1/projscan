@@ -90,7 +90,7 @@ npx --yes agentflight@latest finish
 ```
 
 Outputs written:
-- `.agentflight/sessions/<session-id>/passport.json` and `passport.md` (the **Review Passport**)
+- `.agentflight/reports/<session-id>-review-passport.json` and `.agentflight/reports/<session-id>-review-passport.md` (the **Review Passport**)
 - `.baseframe/evidence/first-passport-01/agentflight-result.json`
 
 ## Step 5: Reconcile Gates & Produce a Final Verdict (AgentLoopKit + VerisKit)
