@@ -6,6 +6,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [5.1.0]
+
+2026-12-23 - "Baseframe Verify Suite, Merge Gate, and Hardening"
+
+### Added
+
+- Baseframe Verify suite front door (`docs/suite/index.md`), 5-minute fresh-repo
+  quickstart (`docs/suite/quickstart.md`), toolchain audit (`docs/suite/audit.md`),
+  and shared optional suite config `.baseframe/config.json` (`suiteConfig.ts`).
+- Free composite merge-gate GitHub Action (`gate/action.yml`) running
+  `veris verify --github` and `agentflight guard --once`, failing on missing
+  proof, and uploading Review Passport workflow artifacts.
+- Public lead collector script (`scripts/collect-leads.mjs`) with `leads.csv`
+  git-ignored.
+- Static, zero-network "Using this at work?" README section and post-run CLI
+  hint (hidden in CI, via `BASEFRAME_NO_WORK_HINT=1`, via `--no-work-hint`, and
+  on machine-readable output).
+
+### Fixed
+
+- Combine `preflight` and `assess.verdict` with worst-case precedence in
+  Baseframe assessment export and validate `.baseframe/agent-workflow.json`
+  before writing `projscan-assessment.json`.
+- Honor `--task-id` / `--intent` on `assess`, fall back to loaded contract
+  intent on `passport --contract ... --emit-baseframe`, and support non-git
+  directories cleanly in `review-gate`.
+- Escalate failed `proofSufficiency` to `blocked` in `guard` and fix summary
+  wording when `proofStatus` is `passed`.
+- Guard MCP method dispatch against `Object.prototype` keys, drain in-flight
+  MCP stdio handlers before closing on EOF, and ignore malformed proof-ledger
+  rows missing `completedAt`.
+
 ## [5.0.4]
 
 2026-11-24 - "Changed-File Hygiene and Dependency Security"
