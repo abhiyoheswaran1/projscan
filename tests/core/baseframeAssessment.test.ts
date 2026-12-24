@@ -453,6 +453,63 @@ test('does not overwrite unrelated existing artifacts', async () => {
   ).rejects.toThrow(/existing output/i);
 });
 
+test('marks advisory projscan exploration commands as non-required suggestedChecks', async () => {
+  const base = assessReport();
+  state.assess = {
+    ...base,
+    answers: {
+      ...base.answers,
+      testsThatProveIt: [
+        'projscan file src/core/workplan.ts --format json',
+        'projscan simulate --plan "Reduce hotspot risk" --format json',
+        'projscan quality-scorecard --format json',
+        'npm test',
+      ],
+    },
+    proofCards: [
+      {
+        ...base.proofCards[0],
+        verification: {
+          commands: [
+            'projscan file src/core/workplan.ts --format json',
+            'projscan simulate --plan "Reduce hotspot risk" --format json',
+            'projscan quality-scorecard --format json',
+            'npm test',
+          ],
+          expected: 'Tests pass.',
+        },
+      },
+    ],
+  };
+
+  const assessment = await createBaseframeAssessment({
+    root: tmp,
+    taskId: 'advisory-checks-20261224-01',
+    intent: 'Keep advisory hotspot hints non-blocking',
+  });
+
+  expect(assessment.suggestedChecks).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        command: 'projscan file src/core/workplan.ts --format json',
+        required: false,
+      }),
+      expect.objectContaining({
+        command: 'projscan simulate --plan "Reduce hotspot risk" --format json',
+        required: false,
+      }),
+      expect.objectContaining({
+        command: 'projscan quality-scorecard --format json',
+        required: false,
+      }),
+      expect.objectContaining({
+        command: 'npm test',
+        required: true,
+      }),
+    ]),
+  );
+});
+
 function assessReport(overrides: Partial<AssessReport> = {}): AssessReport {
   return {
     schemaVersion: 1,

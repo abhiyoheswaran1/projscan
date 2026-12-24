@@ -1,0 +1,541 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentflight-review-passport",
+  "producer": {
+    "name": "agentflight",
+    "version": "0.16.3"
+  },
+  "generatedAt": "2026-12-24T07:45:10.110Z",
+  "session": {
+    "id": "af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan",
+    "task": "Dogfood Baseframe Verify suite and merge-gate Action on projscan",
+    "startedAt": "2026-12-24T07:44:12.869Z",
+    "branch": "chore/dogfood-baseframe-verify",
+    "commit": "abb6dc7",
+    "packageManager": "npm"
+  },
+  "readiness": {
+    "state": "ready_for_review",
+    "label": "Ready for review",
+    "reason": "Verification evidence matches the observed review risk.",
+    "nextAction": "Share the Review Passport and handoff packet for scoped review."
+  },
+  "summary": "Ready for review. 8 changed file(s), risk high, 6 verification run(s) passed, 0 failed, 0 proof gap(s).",
+  "changedFiles": [
+    ".agentflight/config.json",
+    "CLAUDE.md",
+    "eslint.config.js",
+    "src/core/baseframeAssessment.ts",
+    "tests/core/baseframeAssessment.test.ts",
+    ".baseframe/config.json",
+    ".github/workflows/baseframe-gate.yml",
+    "vitest.config.ts"
+  ],
+  "risk": {
+    "level": "high",
+    "reasons": [
+      "AgentFlight project configuration changed.",
+      "Configuration or CI files changed.",
+      "Application source files changed."
+    ],
+    "categories": [
+      {
+        "category": "agentflight/config",
+        "files": [
+          ".agentflight/config.json"
+        ]
+      },
+      {
+        "category": "docs",
+        "files": [
+          "CLAUDE.md"
+        ]
+      },
+      {
+        "category": "config",
+        "files": [
+          "eslint.config.js",
+          ".github/workflows/baseframe-gate.yml",
+          "vitest.config.ts"
+        ]
+      },
+      {
+        "category": "source",
+        "files": [
+          "src/core/baseframeAssessment.ts"
+        ]
+      },
+      {
+        "category": "tests",
+        "files": [
+          "tests/core/baseframeAssessment.test.ts"
+        ]
+      },
+      {
+        "category": "unknown",
+        "files": [
+          ".baseframe/config.json"
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "passed": 6,
+    "failed": 0,
+    "unresolvedFailed": 0,
+    "resolvedFailed": 0,
+    "runs": [
+      {
+        "command": "npm run typecheck",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-24T07:44:13.074Z",
+        "finishedAt": "2026-12-24T07:44:18.064Z",
+        "durationMs": 4990
+      },
+      {
+        "command": "npm run lint",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-24T07:44:18.367Z",
+        "finishedAt": "2026-12-24T07:44:29.499Z",
+        "durationMs": 11132
+      },
+      {
+        "command": "npx eslint .",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-24T07:44:29.806Z",
+        "finishedAt": "2026-12-24T07:44:37.869Z",
+        "durationMs": 8063
+      },
+      {
+        "command": "npm run build",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-24T07:44:38.231Z",
+        "finishedAt": "2026-12-24T07:44:49.907Z",
+        "durationMs": 11676
+      },
+      {
+        "command": "node dist/cli/index.js ci --min-score 90",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-24T07:44:50.245Z",
+        "finishedAt": "2026-12-24T07:45:01.002Z",
+        "durationMs": 10757
+      },
+      {
+        "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/core/suiteConfig.test.ts tests/gate/action.test.ts",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-24T07:45:01.360Z",
+        "finishedAt": "2026-12-24T07:45:09.092Z",
+        "durationMs": 7732
+      }
+    ]
+  },
+  "proofGaps": [],
+  "reviewFocus": [
+    {
+      "rank": 1,
+      "path": ".github/workflows/baseframe-gate.yml",
+      "category": "config",
+      "proofStatus": "current",
+      "reasons": [
+        "configuration or CI path",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check build, CI, and runtime configuration impact first."
+    },
+    {
+      "rank": 2,
+      "path": "eslint.config.js",
+      "category": "config",
+      "proofStatus": "current",
+      "reasons": [
+        "configuration or CI path",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check build, CI, and runtime configuration impact first."
+    },
+    {
+      "rank": 3,
+      "path": "vitest.config.ts",
+      "category": "config",
+      "proofStatus": "current",
+      "reasons": [
+        "configuration or CI path",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check build, CI, and runtime configuration impact first."
+    },
+    {
+      "rank": 4,
+      "path": ".baseframe/config.json",
+      "category": "unknown",
+      "proofStatus": "current",
+      "reasons": [
+        "unknown file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Inspect manually because AgentFlight could not classify this file."
+    },
+    {
+      "rank": 5,
+      "path": "src/core/baseframeAssessment.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 6,
+      "path": ".agentflight/config.json",
+      "category": "agentflight/config",
+      "proofStatus": "not_required",
+      "reasons": [
+        "AgentFlight project config"
+      ],
+      "suggestedReviewerFocus": "Check AgentFlight session defaults, verification commands, and changed-file filters."
+    },
+    {
+      "rank": 7,
+      "path": "tests/core/baseframeAssessment.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 8,
+      "path": "CLAUDE.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    }
+  ],
+  "reviewQueue": [
+    {
+      "rank": 1,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Configuration and CI review.",
+      "relatedFiles": [
+        "eslint.config.js",
+        ".github/workflows/baseframe-gate.yml",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "rank": 2,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Documentation review.",
+      "relatedFiles": [
+        "CLAUDE.md"
+      ]
+    },
+    {
+      "rank": 3,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: AgentFlight config review.",
+      "relatedFiles": [
+        ".agentflight/config.json"
+      ]
+    },
+    {
+      "rank": 4,
+      "action": "inspect_file",
+      "label": "Inspect .github/workflows/baseframe-gate.yml",
+      "detail": "Check build, CI, and runtime configuration impact first.",
+      "relatedFiles": [
+        ".github/workflows/baseframe-gate.yml"
+      ]
+    },
+    {
+      "rank": 5,
+      "action": "inspect_file",
+      "label": "Inspect eslint.config.js",
+      "detail": "Check build, CI, and runtime configuration impact first.",
+      "relatedFiles": [
+        "eslint.config.js"
+      ]
+    },
+    {
+      "rank": 6,
+      "action": "inspect_file",
+      "label": "Inspect vitest.config.ts",
+      "detail": "Check build, CI, and runtime configuration impact first.",
+      "relatedFiles": [
+        "vitest.config.ts"
+      ]
+    }
+  ],
+  "reviewRoutes": [
+    {
+      "role": "maintainer",
+      "label": "Maintainer",
+      "status": "needs_review",
+      "summary": "Start with the highest-signal changed files and trust-state summary.",
+      "relatedFiles": [
+        ".github/workflows/baseframe-gate.yml",
+        "eslint.config.js",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "role": "verification",
+      "label": "Verification",
+      "status": "clear",
+      "summary": "Recorded proof is current for the proof-relevant change.",
+      "relatedFiles": [
+        ".github/workflows/baseframe-gate.yml",
+        "eslint.config.js",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "role": "security",
+      "label": "Security",
+      "status": "needs_review",
+      "summary": "Security-sensitive paths need focused manual inspection.",
+      "relatedFiles": [
+        ".github/workflows/baseframe-gate.yml",
+        "eslint.config.js",
+        "vitest.config.ts"
+      ]
+    },
+    {
+      "role": "docs_dx",
+      "label": "Docs/DX",
+      "status": "needs_review",
+      "summary": "User-facing docs, examples, or command/report copy changed.",
+      "relatedFiles": [
+        ".agentflight/config.json",
+        "CLAUDE.md"
+      ]
+    },
+    {
+      "role": "release",
+      "label": "Release",
+      "status": "needs_review",
+      "summary": "Release-facing metadata or review acceptance needs manual signoff.",
+      "relatedFiles": [
+        ".github/workflows/baseframe-gate.yml",
+        "eslint.config.js",
+        "vitest.config.ts"
+      ]
+    }
+  ],
+  "trustDelta": {
+    "summary": "Ready for review; manual review remains.",
+    "items": [
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Configuration and CI review.",
+        "relatedFiles": [
+          "eslint.config.js",
+          ".github/workflows/baseframe-gate.yml",
+          "vitest.config.ts"
+        ]
+      },
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Documentation review.",
+        "relatedFiles": [
+          "CLAUDE.md"
+        ]
+      },
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: AgentFlight config review.",
+        "relatedFiles": [
+          ".agentflight/config.json"
+        ]
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "kind": "passport-json",
+      "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-review-passport.json"
+    },
+    {
+      "kind": "passport-markdown",
+      "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-review-passport.md"
+    },
+    {
+      "kind": "handoff",
+      "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-handoff.md"
+    },
+    {
+      "kind": "report",
+      "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-proof.md"
+    },
+    {
+      "kind": "replay",
+      "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-replay.html"
+    },
+    {
+      "kind": "resume",
+      "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-resume.md"
+    },
+    {
+      "kind": "baseframe-result",
+      "path": ".baseframe/evidence/dogfood-baseframe-verify-01/agentflight-result.json"
+    }
+  ],
+  "integrity": {
+    "hashAlgorithm": "sha256",
+    "inputs": [
+      {
+        "kind": "session",
+        "sha256": "093289d85e1ad3f53aadf0d009402a74db469d5d652b1dbc8e6996e679e30d8f"
+      },
+      {
+        "kind": "changed-files",
+        "sha256": "f7875e289f9690ea7aef79cbb1bb000ee6e03b37bedb1237075f05df510dfd23"
+      },
+      {
+        "kind": "verification",
+        "sha256": "ba09a6fcc18bc6c87ec25a3554902d79417a657991c30522bdf1eb6f075536ed"
+      },
+      {
+        "kind": "review",
+        "sha256": "6d6cc6cab1a8520f4f99e2fbd556e298493f54db40f36acd7acc80e999494ed9"
+      },
+      {
+        "kind": "baseframe",
+        "sha256": "a5f4c0ecae190e7eabfebb3f094ece6138f65cdc6b7f0029f3fa0f2c667b6dc8"
+      },
+      {
+        "kind": "artifacts",
+        "sha256": "0d4d14228f444bd513c2b6eed351ab5f7ed713b313824e77657162f32aebfa5e"
+      }
+    ],
+    "fingerprintHash": "16969e2dbbf740608cbeb81719af3acd200f3afa92033f6cc2099ab23ea88da3"
+  },
+  "baseframe": {
+    "taskId": "dogfood-baseframe-verify-01",
+    "readiness": "ready_for_review",
+    "resultPath": ".baseframe/evidence/dogfood-baseframe-verify-01/agentflight-result.json",
+    "gates": [
+      {
+        "gateId": "VG-1",
+        "command": "npm run typecheck",
+        "status": "passed",
+        "verificationRunId": "verification-1"
+      },
+      {
+        "gateId": "VG-2",
+        "command": "npm run lint",
+        "status": "passed",
+        "verificationRunId": "verification-2"
+      },
+      {
+        "gateId": "VG-3",
+        "command": "npx eslint .",
+        "status": "passed",
+        "verificationRunId": "verification-3"
+      },
+      {
+        "gateId": "VG-4",
+        "command": "npm run build",
+        "status": "passed",
+        "verificationRunId": "verification-4"
+      },
+      {
+        "gateId": "VG-5",
+        "command": "node dist/cli/index.js ci --min-score 90",
+        "status": "passed",
+        "verificationRunId": "verification-5"
+      },
+      {
+        "gateId": "VG-6",
+        "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/core/suiteConfig.test.ts tests/gate/action.test.ts",
+        "status": "passed",
+        "verificationRunId": "verification-6"
+      },
+      {
+        "gateId": "VG-7",
+        "command": "projscan file src/core/workplan.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-8",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/workplan.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-9",
+        "command": "projscan quality-scorecard --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-10",
+        "command": "projscan file src/cli/_shared.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-11",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-12",
+        "command": "projscan file tests/cli/start.test.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-13",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/cli/start.test.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-14",
+        "command": "projscan file src/types.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-15",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/types.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-16",
+        "command": "projscan file tests/core/start.test.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-17",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/core/start.test.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-18",
+        "command": "projscan assess --mode fix-first --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-19",
+        "command": "projscan preflight --mode before_commit --format json",
+        "status": "skipped"
+      }
+    ],
+    "scopeDrift": []
+  }
+}

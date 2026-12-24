@@ -1,0 +1,983 @@
+{
+  "id": "af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan",
+  "task": {
+    "title": "Dogfood Baseframe Verify suite and merge-gate Action on projscan"
+  },
+  "startedAt": "2026-12-24T07:44:12.869Z",
+  "repoRoot": "/Users/abhi/Local dev folder/dev tools/projscan",
+  "git": {
+    "branch": "chore/dogfood-baseframe-verify",
+    "commit": "abb6dc7",
+    "dirty": true,
+    "changedFiles": [
+      ".agentflight/config.json",
+      "CLAUDE.md",
+      "eslint.config.js",
+      "src/core/baseframeAssessment.ts",
+      "tests/core/baseframeAssessment.test.ts",
+      ".baseframe/config.json",
+      ".baseframe/evidence/dogfood-baseframe-verify-01/agentloopkit-task.json",
+      ".baseframe/evidence/dogfood-baseframe-verify-01/projscan-assessment.json",
+      ".github/workflows/baseframe-gate.yml",
+      ".veris/.gitignore",
+      ".veris/config.json",
+      "vitest.config.ts"
+    ]
+  },
+  "packageManager": "npm",
+  "verificationCommands": [
+    "npm run typecheck",
+    "npm run lint",
+    "npx eslint .",
+    "npm run build",
+    "node dist/cli/index.js ci --min-score 90",
+    "npx vitest run tests/core/baseframeAssessment.test.ts tests/core/suiteConfig.test.ts tests/gate/action.test.ts"
+  ],
+  "verificationRuns": [
+    {
+      "command": "npm run typecheck",
+      "startedAt": "2026-12-24T07:44:13.074Z",
+      "finishedAt": "2026-12-24T07:44:18.064Z",
+      "durationMs": 4990,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-1.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-1.stderr.txt",
+      "outputExcerpt": "\n> projscan@5.1.0 typecheck\n> tsc --noEmit",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T07:44:18.064Z",
+        "gitCommit": "abb6dc7",
+        "source": "git_status",
+        "changedFiles": [
+          ".agentflight/config.json",
+          ".baseframe/config.json",
+          ".github/workflows/baseframe-gate.yml",
+          "CLAUDE.md",
+          "eslint.config.js",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "vitest.config.ts"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".agentflight/config.json",
+            "state": "present",
+            "size": 647,
+            "sha256": "242374d9ef9186cfe10422d86b6b735038e8b0f3064e087a1ed5968b76a08579"
+          },
+          {
+            "path": ".baseframe/config.json",
+            "state": "present",
+            "size": 838,
+            "sha256": "7a1d5bca7115434a4ba4be41471d38e7770f439502ed0a44cae9d1c81fa0e77a"
+          },
+          {
+            "path": ".github/workflows/baseframe-gate.yml",
+            "state": "present",
+            "size": 1033,
+            "sha256": "15e2bf657517056e936bee5cd752056e363a7101f4826213d5fef5707cefc0ab"
+          },
+          {
+            "path": "CLAUDE.md",
+            "state": "present",
+            "size": 3122,
+            "sha256": "b3b612388c36169d964df0205c68822da781c4640ffb2659070b700ed139fd94"
+          },
+          {
+            "path": "eslint.config.js",
+            "state": "present",
+            "size": 486,
+            "sha256": "8bf9c7d3658dd9d57207a7f61cb2da4383c322cf983f8e944d914f1560f28881"
+          },
+          {
+            "path": "src/core/baseframeAssessment.ts",
+            "state": "present",
+            "size": 20940,
+            "sha256": "5ea11f7e381dc6c7c7baf3f6ec8e81a4c1f9fe2659931b5ea2a467ed89315f2c"
+          },
+          {
+            "path": "tests/core/baseframeAssessment.test.ts",
+            "state": "present",
+            "size": 20772,
+            "sha256": "bf44e719353b3d4c0d2c9f5fecd9d748d6106ee9b5b2ebdc0eefc18dc0a50758"
+          },
+          {
+            "path": "vitest.config.ts",
+            "state": "present",
+            "size": 242,
+            "sha256": "6f0dc9aa24fee3d6dcd1dd56ef2d63eafca957c1785f104d673fc73ce52cec0b"
+          }
+        ],
+        "fingerprintHash": "9ba26c1d0d04db8a4a0cc9d721fe0a4fbcd597bed58d71ba40d1d0e545f66c98"
+      }
+    },
+    {
+      "command": "npm run lint",
+      "startedAt": "2026-12-24T07:44:18.367Z",
+      "finishedAt": "2026-12-24T07:44:29.499Z",
+      "durationMs": 11132,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-2.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-2.stderr.txt",
+      "outputExcerpt": "\n> projscan@5.1.0 lint\n> eslint src/",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T07:44:29.499Z",
+        "gitCommit": "abb6dc7",
+        "source": "git_status",
+        "changedFiles": [
+          ".agentflight/config.json",
+          ".baseframe/config.json",
+          ".github/workflows/baseframe-gate.yml",
+          "CLAUDE.md",
+          "eslint.config.js",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "vitest.config.ts"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".agentflight/config.json",
+            "state": "present",
+            "size": 647,
+            "sha256": "242374d9ef9186cfe10422d86b6b735038e8b0f3064e087a1ed5968b76a08579"
+          },
+          {
+            "path": ".baseframe/config.json",
+            "state": "present",
+            "size": 838,
+            "sha256": "7a1d5bca7115434a4ba4be41471d38e7770f439502ed0a44cae9d1c81fa0e77a"
+          },
+          {
+            "path": ".github/workflows/baseframe-gate.yml",
+            "state": "present",
+            "size": 1033,
+            "sha256": "15e2bf657517056e936bee5cd752056e363a7101f4826213d5fef5707cefc0ab"
+          },
+          {
+            "path": "CLAUDE.md",
+            "state": "present",
+            "size": 3122,
+            "sha256": "b3b612388c36169d964df0205c68822da781c4640ffb2659070b700ed139fd94"
+          },
+          {
+            "path": "eslint.config.js",
+            "state": "present",
+            "size": 486,
+            "sha256": "8bf9c7d3658dd9d57207a7f61cb2da4383c322cf983f8e944d914f1560f28881"
+          },
+          {
+            "path": "src/core/baseframeAssessment.ts",
+            "state": "present",
+            "size": 20940,
+            "sha256": "5ea11f7e381dc6c7c7baf3f6ec8e81a4c1f9fe2659931b5ea2a467ed89315f2c"
+          },
+          {
+            "path": "tests/core/baseframeAssessment.test.ts",
+            "state": "present",
+            "size": 20772,
+            "sha256": "bf44e719353b3d4c0d2c9f5fecd9d748d6106ee9b5b2ebdc0eefc18dc0a50758"
+          },
+          {
+            "path": "vitest.config.ts",
+            "state": "present",
+            "size": 242,
+            "sha256": "6f0dc9aa24fee3d6dcd1dd56ef2d63eafca957c1785f104d673fc73ce52cec0b"
+          }
+        ],
+        "fingerprintHash": "9ba26c1d0d04db8a4a0cc9d721fe0a4fbcd597bed58d71ba40d1d0e545f66c98"
+      }
+    },
+    {
+      "command": "npx eslint .",
+      "startedAt": "2026-12-24T07:44:29.806Z",
+      "finishedAt": "2026-12-24T07:44:37.869Z",
+      "durationMs": 8063,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-3.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-3.stderr.txt",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T07:44:37.869Z",
+        "gitCommit": "abb6dc7",
+        "source": "git_status",
+        "changedFiles": [
+          ".agentflight/config.json",
+          ".baseframe/config.json",
+          ".github/workflows/baseframe-gate.yml",
+          "CLAUDE.md",
+          "eslint.config.js",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "vitest.config.ts"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".agentflight/config.json",
+            "state": "present",
+            "size": 647,
+            "sha256": "242374d9ef9186cfe10422d86b6b735038e8b0f3064e087a1ed5968b76a08579"
+          },
+          {
+            "path": ".baseframe/config.json",
+            "state": "present",
+            "size": 838,
+            "sha256": "7a1d5bca7115434a4ba4be41471d38e7770f439502ed0a44cae9d1c81fa0e77a"
+          },
+          {
+            "path": ".github/workflows/baseframe-gate.yml",
+            "state": "present",
+            "size": 1033,
+            "sha256": "15e2bf657517056e936bee5cd752056e363a7101f4826213d5fef5707cefc0ab"
+          },
+          {
+            "path": "CLAUDE.md",
+            "state": "present",
+            "size": 3122,
+            "sha256": "b3b612388c36169d964df0205c68822da781c4640ffb2659070b700ed139fd94"
+          },
+          {
+            "path": "eslint.config.js",
+            "state": "present",
+            "size": 486,
+            "sha256": "8bf9c7d3658dd9d57207a7f61cb2da4383c322cf983f8e944d914f1560f28881"
+          },
+          {
+            "path": "src/core/baseframeAssessment.ts",
+            "state": "present",
+            "size": 20940,
+            "sha256": "5ea11f7e381dc6c7c7baf3f6ec8e81a4c1f9fe2659931b5ea2a467ed89315f2c"
+          },
+          {
+            "path": "tests/core/baseframeAssessment.test.ts",
+            "state": "present",
+            "size": 20772,
+            "sha256": "bf44e719353b3d4c0d2c9f5fecd9d748d6106ee9b5b2ebdc0eefc18dc0a50758"
+          },
+          {
+            "path": "vitest.config.ts",
+            "state": "present",
+            "size": 242,
+            "sha256": "6f0dc9aa24fee3d6dcd1dd56ef2d63eafca957c1785f104d673fc73ce52cec0b"
+          }
+        ],
+        "fingerprintHash": "9ba26c1d0d04db8a4a0cc9d721fe0a4fbcd597bed58d71ba40d1d0e545f66c98"
+      }
+    },
+    {
+      "command": "npm run build",
+      "startedAt": "2026-12-24T07:44:38.231Z",
+      "finishedAt": "2026-12-24T07:44:49.907Z",
+      "durationMs": 11676,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-4.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-4.stderr.txt",
+      "outputExcerpt": "copied web-tree-sitter.wasm (192.2 KB)\ncopied tree-sitter-python.wasm (447.2 KB)\ncopied tree-sitter-go.wasm (212.1 KB)\ncopied tree-sitter-java.wasm (404.9 KB)\ncopied tree-sitter-ruby.wasm (2057.0 KB)\ncopied tree-sitter-rust.wasm (1076.7 KB)\ncopied tree-sitter-php.wasm (785.2 KB)\ncopied tree-sitter-c_sharp.wasm (5225.2 KB)\ncopied tree-sitter-kotlin.wasm (3958.3 KB)\ncopied tree-sitter-swift.wasm (3660.8 KB)\ncopied tree-sitter-cpp.wasm (3354.4 KB)\ngenerated tool-manifest.json (51 tools, 64.8 KB)",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T07:44:49.907Z",
+        "gitCommit": "abb6dc7",
+        "source": "git_status",
+        "changedFiles": [
+          ".agentflight/config.json",
+          ".baseframe/config.json",
+          ".github/workflows/baseframe-gate.yml",
+          "CLAUDE.md",
+          "eslint.config.js",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "vitest.config.ts"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".agentflight/config.json",
+            "state": "present",
+            "size": 647,
+            "sha256": "242374d9ef9186cfe10422d86b6b735038e8b0f3064e087a1ed5968b76a08579"
+          },
+          {
+            "path": ".baseframe/config.json",
+            "state": "present",
+            "size": 838,
+            "sha256": "7a1d5bca7115434a4ba4be41471d38e7770f439502ed0a44cae9d1c81fa0e77a"
+          },
+          {
+            "path": ".github/workflows/baseframe-gate.yml",
+            "state": "present",
+            "size": 1033,
+            "sha256": "15e2bf657517056e936bee5cd752056e363a7101f4826213d5fef5707cefc0ab"
+          },
+          {
+            "path": "CLAUDE.md",
+            "state": "present",
+            "size": 3122,
+            "sha256": "b3b612388c36169d964df0205c68822da781c4640ffb2659070b700ed139fd94"
+          },
+          {
+            "path": "eslint.config.js",
+            "state": "present",
+            "size": 486,
+            "sha256": "8bf9c7d3658dd9d57207a7f61cb2da4383c322cf983f8e944d914f1560f28881"
+          },
+          {
+            "path": "src/core/baseframeAssessment.ts",
+            "state": "present",
+            "size": 20940,
+            "sha256": "5ea11f7e381dc6c7c7baf3f6ec8e81a4c1f9fe2659931b5ea2a467ed89315f2c"
+          },
+          {
+            "path": "tests/core/baseframeAssessment.test.ts",
+            "state": "present",
+            "size": 20772,
+            "sha256": "bf44e719353b3d4c0d2c9f5fecd9d748d6106ee9b5b2ebdc0eefc18dc0a50758"
+          },
+          {
+            "path": "vitest.config.ts",
+            "state": "present",
+            "size": 242,
+            "sha256": "6f0dc9aa24fee3d6dcd1dd56ef2d63eafca957c1785f104d673fc73ce52cec0b"
+          }
+        ],
+        "fingerprintHash": "9ba26c1d0d04db8a4a0cc9d721fe0a4fbcd597bed58d71ba40d1d0e545f66c98"
+      }
+    },
+    {
+      "command": "node dist/cli/index.js ci --min-score 90",
+      "startedAt": "2026-12-24T07:44:50.245Z",
+      "finishedAt": "2026-12-24T07:45:01.002Z",
+      "durationMs": 10757,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-5.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-5.stderr.txt",
+      "outputExcerpt": "  [config: .projscanrc.json]",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T07:45:01.002Z",
+        "gitCommit": "abb6dc7",
+        "source": "git_status",
+        "changedFiles": [
+          ".agentflight/config.json",
+          ".baseframe/config.json",
+          ".github/workflows/baseframe-gate.yml",
+          "CLAUDE.md",
+          "eslint.config.js",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "vitest.config.ts"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".agentflight/config.json",
+            "state": "present",
+            "size": 647,
+            "sha256": "242374d9ef9186cfe10422d86b6b735038e8b0f3064e087a1ed5968b76a08579"
+          },
+          {
+            "path": ".baseframe/config.json",
+            "state": "present",
+            "size": 838,
+            "sha256": "7a1d5bca7115434a4ba4be41471d38e7770f439502ed0a44cae9d1c81fa0e77a"
+          },
+          {
+            "path": ".github/workflows/baseframe-gate.yml",
+            "state": "present",
+            "size": 1033,
+            "sha256": "15e2bf657517056e936bee5cd752056e363a7101f4826213d5fef5707cefc0ab"
+          },
+          {
+            "path": "CLAUDE.md",
+            "state": "present",
+            "size": 3122,
+            "sha256": "b3b612388c36169d964df0205c68822da781c4640ffb2659070b700ed139fd94"
+          },
+          {
+            "path": "eslint.config.js",
+            "state": "present",
+            "size": 486,
+            "sha256": "8bf9c7d3658dd9d57207a7f61cb2da4383c322cf983f8e944d914f1560f28881"
+          },
+          {
+            "path": "src/core/baseframeAssessment.ts",
+            "state": "present",
+            "size": 20940,
+            "sha256": "5ea11f7e381dc6c7c7baf3f6ec8e81a4c1f9fe2659931b5ea2a467ed89315f2c"
+          },
+          {
+            "path": "tests/core/baseframeAssessment.test.ts",
+            "state": "present",
+            "size": 20772,
+            "sha256": "bf44e719353b3d4c0d2c9f5fecd9d748d6106ee9b5b2ebdc0eefc18dc0a50758"
+          },
+          {
+            "path": "vitest.config.ts",
+            "state": "present",
+            "size": 242,
+            "sha256": "6f0dc9aa24fee3d6dcd1dd56ef2d63eafca957c1785f104d673fc73ce52cec0b"
+          }
+        ],
+        "fingerprintHash": "9ba26c1d0d04db8a4a0cc9d721fe0a4fbcd597bed58d71ba40d1d0e545f66c98"
+      }
+    },
+    {
+      "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/core/suiteConfig.test.ts tests/gate/action.test.ts",
+      "startedAt": "2026-12-24T07:45:01.360Z",
+      "finishedAt": "2026-12-24T07:45:09.092Z",
+      "durationMs": 7732,
+      "exitCode": 0,
+      "status": "passed",
+      "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-6.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-6.stderr.txt",
+      "outputExcerpt": "\n RUN  v4.1.12 /Users/abhi/Local dev folder/dev tools/projscan\n\n ✓ tests/core/suiteConfig.test.ts (5 tests) 266ms\n ✓ tests/gate/action.test.ts (2 tests) 8ms\n ✓ tests/core/baseframeAssessment.test.ts (21 tests) 3233ms\n   ✓ writes to an explicit ProjScan-owned output path  307ms\n\n Test Files  3 passed (3)\n      Tests  28 passed (28)\n   Start at  08:45:04\n   Duration  4.34s (transform 915ms, setup 0ms, import 1.30s, tests 3.51s, environment 0ms)",
+      "proofSnapshot": {
+        "schemaVersion": 1,
+        "capturedAt": "2026-12-24T07:45:09.092Z",
+        "gitCommit": "abb6dc7",
+        "source": "git_status",
+        "changedFiles": [
+          ".agentflight/config.json",
+          ".baseframe/config.json",
+          ".github/workflows/baseframe-gate.yml",
+          "CLAUDE.md",
+          "eslint.config.js",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "vitest.config.ts"
+        ],
+        "hashAlgorithm": "sha256",
+        "files": [
+          {
+            "path": ".agentflight/config.json",
+            "state": "present",
+            "size": 647,
+            "sha256": "242374d9ef9186cfe10422d86b6b735038e8b0f3064e087a1ed5968b76a08579"
+          },
+          {
+            "path": ".baseframe/config.json",
+            "state": "present",
+            "size": 838,
+            "sha256": "7a1d5bca7115434a4ba4be41471d38e7770f439502ed0a44cae9d1c81fa0e77a"
+          },
+          {
+            "path": ".github/workflows/baseframe-gate.yml",
+            "state": "present",
+            "size": 1033,
+            "sha256": "15e2bf657517056e936bee5cd752056e363a7101f4826213d5fef5707cefc0ab"
+          },
+          {
+            "path": "CLAUDE.md",
+            "state": "present",
+            "size": 3122,
+            "sha256": "b3b612388c36169d964df0205c68822da781c4640ffb2659070b700ed139fd94"
+          },
+          {
+            "path": "eslint.config.js",
+            "state": "present",
+            "size": 486,
+            "sha256": "8bf9c7d3658dd9d57207a7f61cb2da4383c322cf983f8e944d914f1560f28881"
+          },
+          {
+            "path": "src/core/baseframeAssessment.ts",
+            "state": "present",
+            "size": 20940,
+            "sha256": "5ea11f7e381dc6c7c7baf3f6ec8e81a4c1f9fe2659931b5ea2a467ed89315f2c"
+          },
+          {
+            "path": "tests/core/baseframeAssessment.test.ts",
+            "state": "present",
+            "size": 20772,
+            "sha256": "bf44e719353b3d4c0d2c9f5fecd9d748d6106ee9b5b2ebdc0eefc18dc0a50758"
+          },
+          {
+            "path": "vitest.config.ts",
+            "state": "present",
+            "size": 242,
+            "sha256": "6f0dc9aa24fee3d6dcd1dd56ef2d63eafca957c1785f104d673fc73ce52cec0b"
+          }
+        ],
+        "fingerprintHash": "9ba26c1d0d04db8a4a0cc9d721fe0a4fbcd597bed58d71ba40d1d0e545f66c98"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-20261224-074412-session-started-001",
+      "type": "session_started",
+      "timestamp": "2026-12-24T07:44:12.869Z",
+      "title": "Session started",
+      "metadata": {
+        "git": {
+          "branch": "chore/dogfood-baseframe-verify",
+          "commit": "abb6dc7",
+          "dirty": true,
+          "changedFiles": [
+            ".agentflight/config.json",
+            "CLAUDE.md",
+            "eslint.config.js",
+            "src/core/baseframeAssessment.ts",
+            "tests/core/baseframeAssessment.test.ts",
+            ".baseframe/config.json",
+            ".baseframe/evidence/dogfood-baseframe-verify-01/agentloopkit-task.json",
+            ".baseframe/evidence/dogfood-baseframe-verify-01/projscan-assessment.json",
+            ".github/workflows/baseframe-gate.yml",
+            ".veris/.gitignore",
+            ".veris/config.json",
+            "vitest.config.ts"
+          ]
+        },
+        "packageManager": "npm"
+      }
+    },
+    {
+      "id": "evt-20261224-074413-verification-started-002",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T07:44:13.070Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "npm run typecheck"
+      }
+    },
+    {
+      "id": "evt-20261224-074418-verification-passed-003",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T07:44:18.064Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "npm run typecheck",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-1.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-1.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-074418-verification-started-004",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T07:44:18.357Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "npm run lint"
+      }
+    },
+    {
+      "id": "evt-20261224-074429-verification-passed-005",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T07:44:29.499Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "npm run lint",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-2.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-2.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-074429-verification-started-006",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T07:44:29.800Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "npx eslint ."
+      }
+    },
+    {
+      "id": "evt-20261224-074437-verification-passed-007",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T07:44:37.869Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "npx eslint .",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-3.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-3.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-074438-verification-started-008",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T07:44:38.204Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "npm run build"
+      }
+    },
+    {
+      "id": "evt-20261224-074449-verification-passed-009",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T07:44:49.907Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "npm run build",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-4.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-4.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-074450-verification-started-010",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T07:44:50.241Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "node dist/cli/index.js ci --min-score 90"
+      }
+    },
+    {
+      "id": "evt-20261224-074501-verification-passed-011",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T07:45:01.002Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "node dist/cli/index.js ci --min-score 90",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-5.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-5.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-074501-verification-started-012",
+      "type": "verification_started",
+      "timestamp": "2026-12-24T07:45:01.355Z",
+      "title": "Verification started",
+      "metadata": {
+        "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/core/suiteConfig.test.ts tests/gate/action.test.ts"
+      }
+    },
+    {
+      "id": "evt-20261224-074509-verification-passed-013",
+      "type": "verification_passed",
+      "timestamp": "2026-12-24T07:45:09.092Z",
+      "title": "Verification passed",
+      "metadata": {
+        "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/core/suiteConfig.test.ts tests/gate/action.test.ts",
+        "exitCode": 0,
+        "stdoutPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-6.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-6.stderr.txt"
+      }
+    },
+    {
+      "id": "evt-20261224-074510-report-generated-014",
+      "type": "report_generated",
+      "timestamp": "2026-12-24T07:45:10.110Z",
+      "title": "Report generated",
+      "metadata": {
+        "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-proof.md",
+        "readiness": {
+          "state": "ready_for_review",
+          "label": "Ready for review",
+          "riskLevel": "high",
+          "changedFiles": 8,
+          "verificationPassed": 6,
+          "verificationFailed": 0
+        }
+      }
+    },
+    {
+      "id": "evt-20261224-074510-replay-generated-015",
+      "type": "replay_generated",
+      "timestamp": "2026-12-24T07:45:10.110Z",
+      "title": "Replay generated",
+      "metadata": {
+        "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-replay.html",
+        "readiness": {
+          "state": "ready_for_review",
+          "label": "Ready for review",
+          "riskLevel": "high",
+          "changedFiles": 8,
+          "verificationPassed": 6,
+          "verificationFailed": 0
+        }
+      }
+    },
+    {
+      "id": "evt-20261224-074510-resume-generated-016",
+      "type": "resume_generated",
+      "timestamp": "2026-12-24T07:45:10.110Z",
+      "title": "Resume prompt generated",
+      "metadata": {
+        "path": ".agentflight/current/resume-prompt.md"
+      }
+    },
+    {
+      "id": "evt-20261224-074510-baseframe-result-generated-017",
+      "type": "baseframe_result_generated",
+      "timestamp": "2026-12-24T07:45:10.110Z",
+      "title": "Baseframe result generated",
+      "metadata": {
+        "path": ".baseframe/evidence/dogfood-baseframe-verify-01/agentflight-result.json",
+        "readiness": "ready_for_review",
+        "taskId": "dogfood-baseframe-verify-01"
+      }
+    },
+    {
+      "id": "evt-20261224-074510-review-passport-generated-018",
+      "type": "review_passport_generated",
+      "timestamp": "2026-12-24T07:45:10.110Z",
+      "title": "Review Passport generated",
+      "metadata": {
+        "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-review-passport.json",
+        "markdownPath": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-review-passport.md",
+        "readiness": "ready_for_review"
+      }
+    }
+  ],
+  "tools": {
+    "projscan": {
+      "available": true,
+      "version": "5.0.3",
+      "summary": "ProjScan available for repo intelligence and risk analysis.",
+      "warnings": []
+    },
+    "agentloopkit": {
+      "available": true,
+      "version": "0.47.1",
+      "summary": "Using active AgentLoopKit task. Active task: .agentloop/tasks/2026-12-24-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-3.md",
+      "taskLinked": true,
+      "warnings": []
+    }
+  },
+  "baseframeIntegration": {
+    "schemaVersion": "1.0",
+    "taskId": "dogfood-baseframe-verify-01",
+    "projscanAssessmentPath": ".baseframe/evidence/dogfood-baseframe-verify-01/projscan-assessment.json",
+    "agentloopkitTaskPath": ".baseframe/evidence/dogfood-baseframe-verify-01/agentloopkit-task.json",
+    "expectedScope": {
+      "allowedPaths": [
+        "src/cli/_shared.ts",
+        "src/core/workplan.ts",
+        "src/types.ts",
+        "tests/cli/start.test.ts",
+        "tests/core/start.test.ts",
+        ".baseframe/config.json",
+        ".veris/config.json",
+        ".veris/.gitignore",
+        ".agentflight/config.json",
+        ".github/workflows/baseframe-gate.yml",
+        "vitest.config.ts",
+        "eslint.config.js",
+        "CLAUDE.md",
+        "src/core/baseframeAssessment.ts",
+        "tests/core/baseframeAssessment.test.ts"
+      ],
+      "excludedPaths": [
+        "package-lock.json"
+      ]
+    },
+    "requiredVerification": [
+      {
+        "id": "VG-1",
+        "command": "npm run typecheck",
+        "reason": "Explicit task verification command.",
+        "required": true
+      },
+      {
+        "id": "VG-2",
+        "command": "npm run lint",
+        "reason": "Explicit task verification command.",
+        "required": true
+      },
+      {
+        "id": "VG-3",
+        "command": "npx eslint .",
+        "reason": "Explicit task verification command.",
+        "required": true
+      },
+      {
+        "id": "VG-4",
+        "command": "npm run build",
+        "reason": "Explicit task verification command.",
+        "required": true
+      },
+      {
+        "id": "VG-5",
+        "command": "node dist/cli/index.js ci --min-score 90",
+        "reason": "Explicit task verification command.",
+        "required": true
+      },
+      {
+        "id": "VG-6",
+        "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/core/suiteConfig.test.ts tests/gate/action.test.ts",
+        "reason": "Explicit task verification command.",
+        "required": true
+      },
+      {
+        "id": "VG-7",
+        "command": "projscan file src/core/workplan.ts --format json",
+        "reason": "Proof-card verification for Hotspot src/core/workplan.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-8",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/workplan.ts\" --format json",
+        "reason": "Proof-card verification for Hotspot src/core/workplan.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-9",
+        "command": "projscan quality-scorecard --format json",
+        "reason": "Proof-card verification for Hotspot tests/core/start.test.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-10",
+        "command": "projscan file src/cli/_shared.ts --format json",
+        "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-11",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+        "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-12",
+        "command": "projscan file tests/cli/start.test.ts --format json",
+        "reason": "Proof-card verification for Hotspot tests/cli/start.test.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-13",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/cli/start.test.ts\" --format json",
+        "reason": "Proof-card verification for Hotspot tests/cli/start.test.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-14",
+        "command": "projscan file src/types.ts --format json",
+        "reason": "Proof-card verification for Hotspot src/types.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-15",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/types.ts\" --format json",
+        "reason": "Proof-card verification for Hotspot src/types.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-16",
+        "command": "projscan file tests/core/start.test.ts --format json",
+        "reason": "Proof-card verification for Hotspot tests/core/start.test.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-17",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/core/start.test.ts\" --format json",
+        "reason": "Proof-card verification for Hotspot tests/core/start.test.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-18",
+        "command": "projscan assess --mode fix-first --format json",
+        "reason": "ProjScan assessment follow-up.",
+        "required": false
+      },
+      {
+        "id": "VG-19",
+        "command": "projscan preflight --mode before_commit --format json",
+        "reason": "ProjScan assessment follow-up.",
+        "required": false
+      }
+    ],
+    "importedReviewFocus": [
+      {
+        "path": "src/cli/_shared.ts",
+        "priority": "medium",
+        "reasons": [
+          "Hotspot src/cli/_shared.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/core/workplan.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot src/core/workplan.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/types.ts",
+        "priority": "medium",
+        "reasons": [
+          "Hotspot src/types.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "tests/cli/start.test.ts",
+        "priority": "medium",
+        "reasons": [
+          "Hotspot tests/cli/start.test.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "tests/core/start.test.ts",
+        "priority": "medium",
+        "reasons": [
+          "Hotspot tests/core/start.test.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/cli/_shared.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot src/cli/_shared.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/core/workplan.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot src/core/workplan.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/types.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot src/types.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "tests/cli/start.test.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot tests/cli/start.test.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "tests/core/start.test.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot tests/core/start.test.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "agentloopkit"
+      }
+    ]
+  }
+}

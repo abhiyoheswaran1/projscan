@@ -284,11 +284,17 @@ function buildSuggestedChecks(
     checks.set(command, {
       command,
       reason: proofReasons.get(command) ?? reasonForAssessmentCommand(command),
-      required: true,
+      required: !isAdvisoryProjscanCommand(command),
     });
   }
   for (const [command, reason] of proofReasons) {
-    if (!checks.has(command)) checks.set(command, { command, reason, required: true });
+    if (!checks.has(command)) {
+      checks.set(command, {
+        command,
+        reason,
+        required: !isAdvisoryProjscanCommand(command),
+      });
+    }
   }
   for (const command of assess.commands) {
     if (!checks.has(command)) {
@@ -300,6 +306,11 @@ function buildSuggestedChecks(
     }
   }
   return [...checks.values()];
+}
+
+function isAdvisoryProjscanCommand(command: string): boolean {
+  const trimmed = command.trim();
+  return /^projscan\s+(file|simulate|quality-scorecard|hotspots|search)\b/.test(trimmed);
 }
 
 function reasonForAssessmentCommand(command: string): string {

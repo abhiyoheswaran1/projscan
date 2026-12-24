@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "taskId": "dogfood-baseframe-verify-01",
+  "intent": "Dogfood Baseframe Verify suite and merge-gate Action on projscan",
+  "createdAt": "2026-12-24T07:43:19.600Z",
+  "updatedAt": "2026-12-24T07:45:10.110Z",
+  "tools": {
+    "projscan": {
+      "status": "completed",
+      "assessmentPath": ".baseframe/evidence/dogfood-baseframe-verify-01/projscan-assessment.json",
+      "version": "5.1.0"
+    },
+    "agentloopkit": {
+      "status": "completed",
+      "taskPath": ".baseframe/evidence/dogfood-baseframe-verify-01/agentloopkit-task.json",
+      "version": "1.2.2"
+    },
+    "agentflight": {
+      "status": "completed",
+      "resultPath": ".baseframe/evidence/dogfood-baseframe-verify-01/agentflight-result.json",
+      "version": "0.16.3"
+    }
+  }
+}
