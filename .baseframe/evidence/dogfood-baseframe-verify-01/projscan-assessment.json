@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "projscan-assessment",
+  "producer": {
+    "name": "projscan",
+    "version": "5.1.0"
+  },
+  "taskId": "dogfood-baseframe-verify-01",
+  "intent": "Dogfood Baseframe Verify suite and merge-gate Action on projscan",
+  "generatedAt": "2026-12-24T07:43:19.600Z",
+  "repository": {
+    "root": "/Users/abhi/Local dev folder/dev tools/projscan",
+    "branch": "chore/dogfood-baseframe-verify",
+    "commit": "abb6dc7027c96ea29f21bb106bb1958716af9cd3"
+  },
+  "verdict": "proceed",
+  "summary": "proceed: ready: 5 proof-backed action(s), projected risk delta +12",
+  "repositoryType": "TypeScript repository (Vite, Vitest; npm)",
+  "impactedAreas": [
+    {
+      "name": "src",
+      "paths": [
+        "src/cli/_shared.ts",
+        "src/core/workplan.ts",
+        "src/types.ts"
+      ],
+      "reason": "Hotspot src/cli/_shared.ts; Hotspot src/core/workplan.ts; Hotspot src/types.ts"
+    },
+    {
+      "name": "tests",
+      "paths": [
+        "tests/cli/start.test.ts",
+        "tests/core/start.test.ts"
+      ],
+      "reason": "Hotspot tests/cli/start.test.ts; Hotspot tests/core/start.test.ts"
+    }
+  ],
+  "reviewFocus": [
+    {
+      "path": "src/cli/_shared.ts",
+      "priority": "medium",
+      "reasons": [
+        "Hotspot src/cli/_shared.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ]
+    },
+    {
+      "path": "src/core/workplan.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/core/workplan.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ]
+    },
+    {
+      "path": "src/types.ts",
+      "priority": "medium",
+      "reasons": [
+        "Hotspot src/types.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ]
+    },
+    {
+      "path": "tests/cli/start.test.ts",
+      "priority": "medium",
+      "reasons": [
+        "Hotspot tests/cli/start.test.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ]
+    },
+    {
+      "path": "tests/core/start.test.ts",
+      "priority": "medium",
+      "reasons": [
+        "Hotspot tests/core/start.test.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "proof-qs-hotspot-src-core-workplan-ts",
+      "severity": "warning",
+      "category": "hotspot",
+      "message": "Hotspot src/core/workplan.ts",
+      "files": [
+        "src/core/workplan.ts"
+      ],
+      "suggestedAction": "Reduce the risk behind \"Hotspot src/core/workplan.ts\" with one focused extraction or test first."
+    },
+    {
+      "id": "proof-qs-hotspot-src-cli-shared-ts",
+      "severity": "info",
+      "category": "hotspot",
+      "message": "Hotspot src/cli/_shared.ts",
+      "files": [
+        "src/cli/_shared.ts"
+      ],
+      "suggestedAction": "Reduce the risk behind \"Hotspot src/cli/_shared.ts\" with one focused extraction or test first."
+    },
+    {
+      "id": "proof-qs-hotspot-tests-cli-start-test-ts",
+      "severity": "info",
+      "category": "hotspot",
+      "message": "Hotspot tests/cli/start.test.ts",
+      "files": [
+        "tests/cli/start.test.ts"
+      ],
+      "suggestedAction": "Reduce the risk behind \"Hotspot tests/cli/start.test.ts\" with one focused extraction or test first."
+    },
+    {
+      "id": "proof-qs-hotspot-src-types-ts",
+      "severity": "info",
+      "category": "hotspot",
+      "message": "Hotspot src/types.ts",
+      "files": [
+        "src/types.ts"
+      ],
+      "suggestedAction": "Reduce the risk behind \"Hotspot src/types.ts\" with one focused extraction or test first."
+    },
+    {
+      "id": "proof-qs-hotspot-tests-core-start-test-ts",
+      "severity": "info",
+      "category": "hotspot",
+      "message": "Hotspot tests/core/start.test.ts",
+      "files": [
+        "tests/core/start.test.ts"
+      ],
+      "suggestedAction": "Reduce the risk behind \"Hotspot tests/core/start.test.ts\" with one focused extraction or test first."
+    }
+  ],
+  "suggestedChecks": [
+    {
+      "command": "projscan file src/core/workplan.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/core/workplan.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/workplan.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/core/workplan.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan quality-scorecard --format json",
+      "reason": "Proof-card verification for Hotspot tests/core/start.test.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan file src/cli/_shared.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan file tests/cli/start.test.ts --format json",
+      "reason": "Proof-card verification for Hotspot tests/cli/start.test.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/cli/start.test.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot tests/cli/start.test.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan file src/types.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/types.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/types.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/types.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan file tests/core/start.test.ts --format json",
+      "reason": "Proof-card verification for Hotspot tests/core/start.test.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/core/start.test.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot tests/core/start.test.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan assess --mode fix-first --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false
+    },
+    {
+      "command": "projscan preflight --mode before_commit --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+
+ RUN  v4.1.12 /Users/abhi/Local dev folder/dev tools/projscan
+
+ ✓ tests/core/suiteConfig.test.ts (5 tests) 266ms
+ ✓ tests/gate/action.test.ts (2 tests) 8ms
+ ✓ tests/core/baseframeAssessment.test.ts (21 tests) 3233ms
+   ✓ writes to an explicit ProjScan-owned output path  307ms
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  08:45:04
+   Duration  4.34s (transform 915ms, setup 0ms, import 1.30s, tests 3.51s, environment 0ms)
+

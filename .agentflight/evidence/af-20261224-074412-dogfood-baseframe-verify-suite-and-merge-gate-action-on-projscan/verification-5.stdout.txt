@@ -1,0 +1,5 @@
+
+  ◆ ProjScan v5.1.0
+projscan: A (100/100) - 0 errors, 0 warnings, 0 info - PASS (threshold: 90, failOn: warning)
+
+Using this at work? https://www.baseframelabs.com/team (set BASEFRAME_NO_WORK_HINT=1 to hide)

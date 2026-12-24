@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "suite": "baseframe-verify",
+  "taskPrefix": "projscan",
+  "tools": {
+    "projscan": {
+      "enabled": true,
+      "configPath": ".projscanrc.json"
+    },
+    "agentloopkit": {
+      "enabled": true,
+      "configPath": "agentloop.config.json"
+    },
+    "agentflight": {
+      "enabled": true,
+      "configPath": ".agentflight/config.json"
+    },
+    "veriskit": {
+      "enabled": true,
+      "configPath": ".veris/config.json"
+    },
+    "tokentrace": {
+      "enabled": false,
+      "mode": "read-only"
+    }
+  },
+  "verification": {
+    "commands": [
+      "npm run typecheck",
+      "npm run lint",
+      "npm test",
+      "npm run build",
+      "node dist/cli/index.js ci --min-score 90"
+    ]
+  },
+  "gate": {
+    "requireVeris": true,
+    "requireAgentFlight": true,
+    "partialOk": false
+  }
+}
