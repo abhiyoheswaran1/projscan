@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { resolveContainedReadPath } from '../utils/containedPath.js';
 import type {
   MissionOutcome,
   MissionProofStatusRow,
@@ -20,13 +21,40 @@ export async function loadMissionOutcome(
   rootPath: string,
   missionDir: string,
 ): Promise<MissionOutcome> {
-  const resolved = path.resolve(rootPath, missionDir);
-  const relativeMissionDir = path.relative(rootPath, resolved) || '.';
+  const resolved = await resolveContainedReadPath(rootPath, missionDir, { label: 'missionDir' });
+  const relativeMissionDir = path.relative(path.resolve(rootPath), resolved) || '.';
+  const summaryPath = await resolveContainedReadPath(
+    rootPath,
+    path.join(relativeMissionDir, 'proof-logs', 'summary.json'),
+    { label: 'missionDir' },
+  );
+  const statusPath = await resolveContainedReadPath(
+    rootPath,
+    path.join(relativeMissionDir, 'proof-logs', 'status.jsonl'),
+    { label: 'missionDir' },
+  );
+  const decisionPaths = await Promise.all([
+    resolveContainedReadPath(
+      rootPath,
+      path.join(relativeMissionDir, 'proof-logs', 'review-decisions.jsonl'),
+      { label: 'missionDir' },
+    ),
+    resolveContainedReadPath(
+      rootPath,
+      path.join(relativeMissionDir, 'review-decisions.jsonl'),
+      { label: 'missionDir' },
+    ),
+    resolveContainedReadPath(
+      rootPath,
+      path.join(relativeMissionDir, 'review-decision.json'),
+      { label: 'missionDir' },
+    ),
+  ]);
   try {
     const [summary, rows, decisions] = await Promise.all([
-      readJson<RawMissionSummary>(path.join(resolved, 'proof-logs', 'summary.json')),
-      readJsonl<MissionProofStatusRow>(path.join(resolved, 'proof-logs', 'status.jsonl')),
-      readReviewDecisions(resolved),
+      readJson<RawMissionSummary>(summaryPath),
+      readJsonl<MissionProofStatusRow>(statusPath),
+      readReviewDecisions(decisionPaths),
     ]);
     const status = missionStatus(summary.status);
     const failedRows = rows.filter((row) => typeof row.exitCode === 'number' && row.exitCode !== 0);
@@ -86,18 +114,17 @@ export async function loadMissionOutcome(
   }
 }
 
-async function readReviewDecisions(missionDir: string): Promise<MissionReviewDecisionRecord[]> {
-  const candidates = [
-    path.join(missionDir, 'proof-logs', 'review-decisions.jsonl'),
-    path.join(missionDir, 'review-decisions.jsonl'),
-  ];
+async function readReviewDecisions(
+  decisionPaths: [string, string, string],
+): Promise<MissionReviewDecisionRecord[]> {
+  const [proofLogsDecisions, rootDecisions, singleDecision] = decisionPaths;
   const all: MissionReviewDecisionRecord[] = [];
-  for (const candidate of candidates) {
+  for (const candidate of [proofLogsDecisions, rootDecisions]) {
     all.push(...(await readJsonl<MissionReviewDecisionRecord>(candidate)));
   }
-  const single = await readJson<MissionReviewDecisionRecord | null>(
-    path.join(missionDir, 'review-decision.json'),
-  ).catch(() => null);
+  const single = await readJson<MissionReviewDecisionRecord | null>(singleDecision).catch(
+    () => null,
+  );
   if (single && typeof single.decision === 'string') all.push(single);
   return all.filter((record) => typeof record.decision === 'string');
 }

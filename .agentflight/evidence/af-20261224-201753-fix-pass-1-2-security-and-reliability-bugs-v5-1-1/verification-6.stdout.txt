@@ -1,0 +1,16 @@
+
+ RUN  v4.1.12 /Users/abhi/Local dev folder/dev tools/projscan
+
+ ✓ tests/mcp/releaseWorkflow.test.ts (9 tests) 117ms
+ ✓ tests/core/suiteConfig.test.ts (6 tests) 91ms
+ ✓ tests/scripts/collectLeads.test.ts (6 tests) 26ms
+ ✓ tests/gate/action.test.ts (2 tests) 5ms
+ ✓ tests/docs/proveDocs.test.ts (1 test) 9ms
+ ✓ tests/core/baseframeAssessment.test.ts (21 tests) 1047ms
+ ✓ tests/mcp/registryDescriptor.test.ts (6 tests) 3ms
+
+ Test Files  7 passed (7)
+      Tests  51 passed (51)
+   Start at  21:18:16
+   Duration  1.44s (transform 221ms, setup 0ms, import 308ms, tests 1.30s, environment 0ms)
+

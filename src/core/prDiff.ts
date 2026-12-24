@@ -74,13 +74,58 @@ export async function computePrDiff(
     };
   }
 
-  // Build the head graph from rootPath as-is (the working tree).
-  const headScan = await scanRepository(rootPath);
-  const headGraph = await buildCodeGraph(rootPath, headScan.files);
+  const currentHeadSha = headRef === 'HEAD' ? headSha : await resolveSha(rootPath, 'HEAD');
+  const useHeadWorktree =
+    options.head !== undefined && (headRef !== 'HEAD' || headSha !== currentHeadSha);
+
+  let headGraph: CodeGraph;
+  if (useHeadWorktree) {
+    const headResult = await buildWorktreeGraph(rootPath, headRef, headSha, 'head');
+    if (!headResult.available) {
+      return {
+        available: false,
+        reason: headResult.reason,
+        base: { ref: baseRef, resolvedSha: baseSha },
+        head: { ref: headRef, resolvedSha: headSha },
+        filesAdded: [],
+        filesRemoved: [],
+        filesModified: [],
+        totalFilesChanged: 0,
+      };
+    }
+    headGraph = headResult.graph;
+  } else {
+    // Build the head graph from rootPath as-is (the working tree).
+    const headScan = await scanRepository(rootPath);
+    headGraph = await buildCodeGraph(rootPath, headScan.files);
+  }
 
   // Stand up a worktree at the base ref and scan it.
+  const baseResult = await buildWorktreeGraph(rootPath, baseRef, baseSha, 'base');
+  if (!baseResult.available) {
+    return {
+      available: false,
+      reason: baseResult.reason,
+      base: { ref: baseRef, resolvedSha: baseSha },
+      head: { ref: headRef, resolvedSha: headSha },
+      filesAdded: [],
+      filesRemoved: [],
+      filesModified: [],
+      totalFilesChanged: 0,
+    };
+  }
+  const baseGraph = baseResult.graph;
+
+  return diffGraphs(baseRef, baseSha, headRef, headSha, baseGraph, headGraph);
+}
+
+async function buildWorktreeGraph(
+  rootPath: string,
+  ref: string,
+  sha: string,
+  role: 'base' | 'head',
+): Promise<{ available: true; graph: CodeGraph } | { available: false; reason: string }> {
   const worktreeDir = await mkTempWorktreeDir();
-  let baseGraph: CodeGraph;
   try {
     // `--` separator before positional args (defense-in-depth; see the
     // matching comment in review.ts).
@@ -90,31 +135,23 @@ export async function computePrDiff(
       '--detach',
       '--',
       worktreeDir,
-      baseSha,
+      sha,
     ]);
     if (addWorktree.code !== 0) {
-      const reason = `Could not check out base ref "${baseRef}": ${gitFailureSummary(addWorktree)}`;
       return {
         available: false,
-        reason,
-        base: { ref: baseRef, resolvedSha: baseSha },
-        head: { ref: headRef, resolvedSha: headSha },
-        filesAdded: [],
-        filesRemoved: [],
-        filesModified: [],
-        totalFilesChanged: 0,
+        reason: `Could not check out ${role} ref "${ref}": ${gitFailureSummary(addWorktree)}`,
       };
     }
-    const baseScan = await scanRepository(worktreeDir);
-    baseGraph = await buildCodeGraph(worktreeDir, baseScan.files);
+    const scan = await scanRepository(worktreeDir);
+    const graph = await buildCodeGraph(worktreeDir, scan.files);
+    return { available: true, graph };
   } finally {
     // Best-effort tear-down. `git worktree remove --force` handles the case
     // where the worktree dir is somehow non-empty.
     await runGit(rootPath, ['worktree', 'remove', '--force', worktreeDir]).catch(() => {});
     await fs.rm(worktreeDir, { recursive: true, force: true }).catch(() => {});
   }
-
-  return diffGraphs(baseRef, baseSha, headRef, headSha, baseGraph, headGraph);
 }
 
 /** Pure function - exported for unit testing without a real git repo. */

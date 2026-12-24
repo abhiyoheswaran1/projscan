@@ -67,6 +67,22 @@ describe('loadMemory', () => {
     expect(m.totalRuns).toBe(0);
     expect(m.rules).toEqual({});
   });
+
+  it('returns fresh memory when rules is null or an array', async () => {
+    await fs.mkdir(path.join(tmp, '.projscan-memory'), { recursive: true });
+    await fs.writeFile(
+      path.join(tmp, '.projscan-memory', 'memory.json'),
+      JSON.stringify({
+        schemaVersion: MEMORY_SCHEMA_VERSION,
+        lastUpdatedAt: new Date().toISOString(),
+        rules: null,
+        totalRuns: 3,
+      }),
+    );
+    const m = await loadMemory(tmp);
+    expect(m.totalRuns).toBe(0);
+    expect(m.rules).toEqual({});
+  });
 });
 
 describe('recordRun', () => {

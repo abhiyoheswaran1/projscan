@@ -117,4 +117,16 @@ describe('scanRepository git privacy boundary', () => {
     expect(paths).toContain('src/index.ts');
     expect(paths).not.toContain('private/notes.ts');
   });
+
+  it('preserves non-ASCII filenames when git core.quotePath is true', async () => {
+    await git(['init', '-q']);
+    await git(['config', 'core.quotePath', 'true']);
+    await write('src/café.ts', 'export const coffee = true;\n');
+    await git(['add', '.']);
+
+    const scan = await scanRepository(tmp);
+    const paths = scan.files.map((file) => file.relativePath.normalize('NFC'));
+
+    expect(paths).toContain('src/café.ts'.normalize('NFC'));
+  });
 });

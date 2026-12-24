@@ -60,6 +60,15 @@ describe('suggestFixForIssue (template registry)', () => {
     const f = await suggestFixForIssue(issue({ id: 'missing-test-framework' }), '/tmp');
     expect(f.instruction).toMatch(/vitest/i);
   });
+
+  it('matches unused-exports-* issues with the dead-code template and cites issue id in disableRules', async () => {
+    const f = await suggestFixForIssue(
+      issue({ id: 'unused-exports-src/orphan.ts', locations: [{ file: 'src/orphan.ts', line: 1 }] }),
+      '/tmp',
+    );
+    expect(f.headline).toBe('Dead export (no importers)');
+    expect(f.instruction).toContain('disableRules: ["unused-exports-src/orphan.ts"]');
+  });
 });
 
 describe('previewSuggestionForIssue (inline doctor preview)', () => {
@@ -71,6 +80,11 @@ describe('previewSuggestionForIssue (inline doctor preview)', () => {
   });
   it('returns null for issues with no template match', () => {
     expect(previewSuggestionForIssue(issue({ id: 'totally-unknown' }))).toBeNull();
+  });
+
+  it('returns the dead-code preview for unused-exports-* issues', () => {
+    const preview = previewSuggestionForIssue(issue({ id: 'unused-exports-src/orphan.ts' }));
+    expect(preview?.summary).toContain('projscan_semantic_graph');
   });
 });
 

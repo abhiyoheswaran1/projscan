@@ -110,6 +110,10 @@ export function shouldShowWorkHint(context: WorkHintContext = {}): boolean {
     return false;
   }
 
+  if (rootCommand === 'mission-proof' && isMissionProofJsonWriteOpts(context.commandOpts)) {
+    return false;
+  }
+
   return true;
 }
 
@@ -187,6 +191,19 @@ function hasHiddenFlagOrFormatInArgv(
         return true;
       }
     }
+
+    if (rootCommand === 'mission-proof') {
+      if (token === '--write') {
+        const target = argv[i + 1]?.trim().toLowerCase();
+        if (target && target.endsWith('.json')) return true;
+        i += 1;
+        continue;
+      }
+      if (token.startsWith('--write=')) {
+        const target = token.slice('--write='.length).trim().toLowerCase();
+        if (target.endsWith('.json')) return true;
+      }
+    }
   }
 
   return false;
@@ -197,4 +214,9 @@ function isAssessBaseframeOpts(commandOpts: Record<string, unknown> | undefined)
   return Boolean(
     commandOpts.emitBaseframe || commandOpts.taskId || commandOpts.intent || commandOpts.output,
   );
+}
+
+function isMissionProofJsonWriteOpts(commandOpts: Record<string, unknown> | undefined): boolean {
+  if (!commandOpts || typeof commandOpts.write !== 'string') return false;
+  return commandOpts.write.trim().toLowerCase().endsWith('.json');
 }

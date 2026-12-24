@@ -1,9 +1,8 @@
 import { diffGraphs } from './prDiff.js';
 import { buildReviewBaseSnapshot } from './reviewBaseSnapshot.js';
-import { buildReviewHeadSnapshot } from './reviewHeadSnapshot.js';
+import { buildReviewHeadSnapshotForRef } from './reviewHeadSnapshot.js';
 import { buildReviewFindings } from './reviewFindings.js';
 import { applyReviewIntent } from './reviewIntent.js';
-import { readManifests } from './reviewManifests.js';
 import { unavailableReviewReport, type ReviewState } from './reviewState.js';
 import type { ReviewReport } from '../types/review.js';
 
@@ -21,8 +20,16 @@ export async function buildChangedReviewReport(
   options: ChangedReviewOptions,
   state: ReadyReviewState,
 ): Promise<ReviewReport> {
-  const { baseRef, baseSha, headRef, headSha } = state;
-  const { graph: headGraph, hotspots: headHotspots } = await buildReviewHeadSnapshot(rootPath);
+  const { baseRef, baseSha, headRef, headSha, useHeadWorktree } = state;
+  const headSnapshot = await buildReviewHeadSnapshotForRef(
+    rootPath,
+    headRef,
+    headSha,
+    useHeadWorktree,
+  );
+  if (!headSnapshot.available) {
+    return unavailableReviewReport(headSnapshot.reason, options, baseRef, headRef, headSha, baseSha);
+  }
 
   const baseSnapshot = await buildReviewBaseSnapshot(rootPath, baseRef, baseSha);
   if (!baseSnapshot.available) {
@@ -30,7 +37,7 @@ export async function buildChangedReviewReport(
   }
 
   const baseGraph = baseSnapshot.graph;
-  const headPackageManifests = await readManifests(rootPath);
+  const headGraph = headSnapshot.graph;
   const prDiff = diffGraphs(baseRef, baseSha, headRef, headSha, baseGraph, headGraph);
   const findings = await buildReviewFindings({
     rootPath,
@@ -38,9 +45,9 @@ export async function buildChangedReviewReport(
     prDiff,
     baseGraph,
     headGraph,
-    headHotspots,
+    headHotspots: headSnapshot.hotspots,
     basePackageManifests: baseSnapshot.packageManifests,
-    headPackageManifests,
+    headPackageManifests: headSnapshot.packageManifests,
   });
 
   const report: ReviewReport = {

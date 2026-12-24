@@ -1,0 +1,1510 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentflight-result",
+  "producer": {
+    "name": "agentflight",
+    "version": "0.16.4"
+  },
+  "taskId": "projscan-marathon-01",
+  "generatedAt": "2026-12-24T20:18:19.192Z",
+  "source": {
+    "projscanAssessmentPath": ".baseframe/evidence/projscan-marathon-01/projscan-assessment.json",
+    "agentloopkitTaskPath": ".baseframe/evidence/projscan-marathon-01/agentloopkit-task.json"
+  },
+  "readiness": "ready_for_review",
+  "summary": "Readiness: ready_for_review. Repository assessment: caution. Task contract: 6 required verification gates. 1 acceptance criterion still pending. Execution: 78 files changed.",
+  "changedFiles": [
+    ".github/mcp-registry/server.json",
+    "CHANGELOG.md",
+    "docs/WEBSITE-UPDATE-PROMPT.md",
+    "gate/action.yml",
+    "package-lock.json",
+    "package.json",
+    "scripts/collect-leads.mjs",
+    "src/analyzers/architectureCheck.ts",
+    "src/cli/_shared.ts",
+    "src/cli/architectureLayers.ts",
+    "src/cli/bannerDisplay.ts",
+    "src/cli/commands/ci.ts",
+    "src/cli/commands/evidencePack.ts",
+    "src/cli/commands/installHook.ts",
+    "src/cli/commands/missionProof.ts",
+    "src/cli/commands/proofBroker.ts",
+    "src/cli/commands/reviewGate.ts",
+    "src/cli/commands/startAction.ts",
+    "src/cli/workHint.ts",
+    "src/core/assess.ts",
+    "src/core/auditRunner.ts",
+    "src/core/feedback.ts",
+    "src/core/fixSuggest.ts",
+    "src/core/fixSuggestDependencyNames.ts",
+    "src/core/fixSuggestPreview.ts",
+    "src/core/indexCache.ts",
+    "src/core/memory.ts",
+    "src/core/missionOutcome.ts",
+    "src/core/prDiff.ts",
+    "src/core/prove.ts",
+    "src/core/reportPathRedaction.ts",
+    "src/core/repositoryScanner.ts",
+    "src/core/reviewChangedReport.ts",
+    "src/core/reviewHeadSnapshot.ts",
+    "src/core/reviewState.ts",
+    "src/core/session.ts",
+    "src/core/suiteConfig.ts",
+    "src/mcp/prompts.ts",
+    "src/mcp/serverSession.ts",
+    "src/mcp/tools/assess.ts",
+    "src/mcp/tools/passport.ts",
+    "src/mcp/tools/proofBroker.ts",
+    "src/mcp/tools/prove.ts",
+    "src/mcp/tools/reviewGate.ts",
+    "src/mcp/tools/start.ts",
+    "src/utils/changedFiles.ts",
+    "src/utils/configIssueRules.ts",
+    "src/utils/containedPath.ts",
+    "src/utils/globMatch.ts",
+    "tests/analyzers/architectureCheck.test.ts",
+    "tests/cli/architectureLayers.test.ts",
+    "tests/cli/bannerDisplay.test.ts",
+    "tests/cli/ci.test.ts",
+    "tests/cli/installHook.test.ts",
+    "tests/cli/proofBroker.test.ts",
+    "tests/cli/workHint.test.ts",
+    "tests/core/auditRunner.offline.test.ts",
+    "tests/core/fixSuggest.applyPlans.test.ts",
+    "tests/core/fixSuggest.test.ts",
+    "tests/core/indexCache.test.ts",
+    "tests/core/memory.test.ts",
+    "tests/core/missionOutcome.test.ts",
+    "tests/core/prDiff.test.ts",
+    "tests/core/reportScope.test.ts",
+    "tests/core/repositoryScanner.gitignore.test.ts",
+    "tests/core/review.test.ts",
+    "tests/core/session.test.ts",
+    "tests/core/suiteConfig.test.ts",
+    "tests/docs/proveDocs.test.ts",
+    "tests/gate/action.test.ts",
+    "tests/mcp/assess.test.ts",
+    "tests/mcp/prove.test.ts",
+    "tests/mcp/sessionIntegration.test.ts",
+    "tests/mcp/specialistPrompts.test.ts",
+    "tests/mcp/start.test.ts",
+    "tests/scripts/collectLeads.test.ts",
+    "tests/utils/changedFiles.test.ts",
+    "tests/utils/config.test.ts"
+  ],
+  "scopeDrift": [],
+  "verification": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run lint",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npx eslint .",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "node dist/cli/index.js ci --min-score 90",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts",
+      "status": "passed",
+      "exitCode": 0
+    }
+  ],
+  "gates": [
+    {
+      "gateId": "VG-1",
+      "command": "npm run typecheck",
+      "status": "passed",
+      "verificationRunId": "verification-1"
+    },
+    {
+      "gateId": "VG-2",
+      "command": "npm run lint",
+      "status": "passed",
+      "verificationRunId": "verification-2"
+    },
+    {
+      "gateId": "VG-3",
+      "command": "npx eslint .",
+      "status": "passed",
+      "verificationRunId": "verification-3"
+    },
+    {
+      "gateId": "VG-4",
+      "command": "npm run build",
+      "status": "passed",
+      "verificationRunId": "verification-4"
+    },
+    {
+      "gateId": "VG-5",
+      "command": "node dist/cli/index.js ci --min-score 90",
+      "status": "passed",
+      "verificationRunId": "verification-5"
+    },
+    {
+      "gateId": "VG-6",
+      "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts",
+      "status": "passed",
+      "verificationRunId": "verification-6"
+    },
+    {
+      "gateId": "VG-7",
+      "command": "projscan preflight --mode before_commit --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-8",
+      "command": "projscan doctor --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-9",
+      "command": "projscan bug-hunt --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-10",
+      "command": "projscan file src/core/workplan.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-11",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/workplan.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-12",
+      "command": "projscan quality-scorecard --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-13",
+      "command": "projscan file src/cli/_shared.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-14",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-15",
+      "command": "projscan file tests/cli/start.test.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-16",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/cli/start.test.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-17",
+      "command": "projscan file src/types.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-18",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/types.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-19",
+      "command": "projscan assess --mode fix-first --format json",
+      "status": "skipped"
+    }
+  ],
+  "proofGaps": [
+    {
+      "severity": "warning",
+      "message": "ProjScan caution: caution: watch: 5 proof-backed action(s), projected risk delta +12"
+    },
+    {
+      "severity": "warning",
+      "message": "Acceptance criterion \"Typecheck, lint, eslint, build, projscan ci, and docs/gate/mcp/core regression tests pass with exit code 0\" is still pending."
+    }
+  ],
+  "reviewFocus": [
+    {
+      "path": ".agentflight/config.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/current/session.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-1.claim",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-2.claim",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-3.claim",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-4.claim",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-5.claim",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-6.claim",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-1.stderr.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-1.stdout.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-2.stderr.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-2.stdout.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-3.stderr.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-3.stdout.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-4.stderr.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-4.stdout.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-5.stderr.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-5.stdout.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-6.stderr.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-6.stdout.txt",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-review-passport.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-review-passport.md",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".agentflight/sessions/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".baseframe/agent-workflow.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".baseframe/config.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".baseframe/evidence/dogfood-baseframe-verify-01/agentflight-result.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".baseframe/evidence/dogfood-baseframe-verify-01/agentloopkit-task.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".baseframe/evidence/dogfood-baseframe-verify-01/projscan-assessment.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".github/mcp-registry/server.json",
+      "priority": "high",
+      "reasons": [
+        "changed config file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": ".github/workflows/baseframe-gate.yml",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".veris/.gitignore",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": ".veris/config.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "CLAUDE.md",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "eslint.config.js",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/cli/_shared.ts",
+      "priority": "high",
+      "reasons": [
+        "changed source file",
+        "Hotspot src/cli/_shared.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit",
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/baseframeAssessment.ts",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/core/workplan.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/core/workplan.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/types.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/types.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "tests/cli/start.test.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot tests/cli/start.test.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "tests/core/baseframeAssessment.test.ts",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "vitest.config.ts",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "gate/action.yml",
+      "priority": "medium",
+      "reasons": [
+        "changed unknown file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "package-lock.json",
+      "priority": "medium",
+      "reasons": [
+        "changed dependencies file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "package.json",
+      "priority": "medium",
+      "reasons": [
+        "changed dependencies file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "scripts/collect-leads.mjs",
+      "priority": "medium",
+      "reasons": [
+        "changed unknown file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/analyzers/architectureCheck.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/architectureLayers.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/bannerDisplay.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/commands/ci.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/commands/evidencePack.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/commands/installHook.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/commands/missionProof.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/commands/proofBroker.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/commands/reviewGate.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/commands/startAction.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/workHint.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/assess.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/auditRunner.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/feedback.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/fixSuggest.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/fixSuggestDependencyNames.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/fixSuggestPreview.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/indexCache.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/memory.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/missionOutcome.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/prDiff.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/prove.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/reportPathRedaction.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/repositoryScanner.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/reviewChangedReport.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/reviewHeadSnapshot.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/reviewState.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/session.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/suiteConfig.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/mcp/prompts.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/mcp/serverSession.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/mcp/tools/assess.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/mcp/tools/passport.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/mcp/tools/proofBroker.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/mcp/tools/prove.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/mcp/tools/reviewGate.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/mcp/tools/start.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/utils/changedFiles.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/utils/configIssueRules.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/utils/containedPath.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/utils/globMatch.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "CHANGELOG.md",
+      "priority": "low",
+      "reasons": [
+        "changed docs file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "docs/WEBSITE-UPDATE-PROMPT.md",
+      "priority": "low",
+      "reasons": [
+        "changed docs file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/analyzers/architectureCheck.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/cli/architectureLayers.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/cli/bannerDisplay.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/cli/ci.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/cli/installHook.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/cli/proofBroker.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/cli/workHint.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/auditRunner.offline.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/fixSuggest.applyPlans.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/fixSuggest.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/indexCache.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/memory.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/missionOutcome.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/prDiff.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/reportScope.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/repositoryScanner.gitignore.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/review.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/session.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/suiteConfig.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/docs/proveDocs.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/gate/action.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/mcp/assess.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/mcp/prove.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/mcp/sessionIntegration.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/mcp/specialistPrompts.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/mcp/start.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/scripts/collectLeads.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/utils/changedFiles.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/utils/config.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "report",
+      "path": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-proof.md"
+    },
+    {
+      "kind": "replay",
+      "path": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-replay.html"
+    },
+    {
+      "kind": "resume",
+      "path": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-resume.md"
+    }
+  ]
+}

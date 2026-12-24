@@ -129,4 +129,30 @@ describe('Baseframe suite shared config (.baseframe/config.json)', () => {
     await expect(readSuiteConfig(dir)).rejects.toThrow(/symlinked/);
     await expect(writeSuiteConfig(dir, { overwrite: true })).rejects.toThrow(/symlinked/);
   });
+
+  it('rejects symlinked .baseframe directory pointing outside the repository', async () => {
+    const dir = await makeTempDir();
+    const outside = await makeTempDir();
+    await fs.writeFile(
+      path.join(outside, 'config.json'),
+      JSON.stringify({
+        schemaVersion: '1.0',
+        suite: 'baseframe-verify',
+        taskPrefix: 'task',
+        tools: {
+          projscan: { enabled: true },
+          agentloopkit: { enabled: true },
+          agentflight: { enabled: true },
+          veriskit: { enabled: true },
+          tokentrace: { enabled: false },
+        },
+        verification: { commands: [] },
+        gate: { requireVeris: true, requireAgentFlight: true, partialOk: false },
+      }),
+      'utf8',
+    );
+    await fs.symlink(outside, path.join(dir, '.baseframe'));
+
+    await expect(readSuiteConfig(dir)).rejects.toThrow(/symlinked/i);
+  });
 });

@@ -1,5 +1,6 @@
 import { computePassport } from '../../core/passport.js';
 import { loadConfig } from '../../utils/config.js';
+import { resolveContainedReadPath } from '../../utils/containedPath.js';
 import type { McpTool } from './_shared.js';
 
 export const passportTool: McpTool = {
@@ -56,6 +57,13 @@ export const passportTool: McpTool = {
     },
   },
   handler: async (args, rootPath) => {
+    const feedbackPath = stringArg(args.feedback_path);
+    if (feedbackPath !== undefined) {
+      await resolveContainedReadPath(rootPath, feedbackPath, {
+        rejectAbsolute: true,
+        label: 'feedback_path',
+      });
+    }
     const { config } = await loadConfig(rootPath);
     return {
       passport: await computePassport(rootPath, {
@@ -64,7 +72,7 @@ export const passportTool: McpTool = {
         saveContractPath: stringArg(args.save_contract_path),
         outputPath: stringArg(args.output_path),
         maxFiles: finiteNumberArg(args.max_files),
-        feedbackPath: stringArg(args.feedback_path),
+        feedbackPath,
         baseRef: stringArg(args.base_ref),
         ledgerPath: stringArg(args.ledger_path),
         taskId: stringArg(args.task_id),

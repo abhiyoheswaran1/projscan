@@ -1,8 +1,18 @@
-export function parseDepName(issueId: string): string {
+import path from 'node:path';
+
+export function parseDepName(issueId: string, manifestPath?: string): string {
   // unused-dependency-foo or unused-dependency-packages/a-foo
-  // The workspace-aware id has the form `unused-dependency-<workspace>-<name>`
-  // but we can't disambiguate without parsing locations; the simple suffix
-  // is right in the common case (single-package).
   const tail = issueId.replace(/^unused-dependency-/, '');
-  return tail || '<unknown>';
+  if (!tail) return '<unknown>';
+  if (manifestPath) {
+    const normalized = manifestPath.replace(/\\/g, '/');
+    if (normalized !== 'package.json') {
+      const workspaceDir = path.posix.dirname(normalized);
+      const prefix = `${workspaceDir}-`;
+      if (workspaceDir !== '.' && tail.startsWith(prefix)) {
+        return tail.slice(prefix.length) || '<unknown>';
+      }
+    }
+  }
+  return tail;
 }

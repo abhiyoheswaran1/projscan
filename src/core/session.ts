@@ -126,9 +126,11 @@ export async function loadSession(
  */
 export function recordTouch(session: Session, file: string, source: TouchSource): void {
   const normalized = normalizeFile(file);
-  if (!normalized) return;
+  if (!normalized || normalized === '__proto__') return;
   const nowIso = new Date().toISOString();
-  const existing = session.touchedFiles[normalized];
+  const existing = Object.hasOwn(session.touchedFiles, normalized)
+    ? session.touchedFiles[normalized]
+    : undefined;
   if (existing) {
     existing.count += 1;
     existing.lastTouchedAt = nowIso;
@@ -248,14 +250,16 @@ function normalizeFile(file: string): string | null {
 }
 
 function isSessionShape(value: unknown): value is Session {
-  if (!value || typeof value !== 'object') return false;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
   return (
     typeof v.schemaVersion === 'number' &&
     typeof v.id === 'string' &&
     typeof v.startedAt === 'string' &&
     typeof v.lastActivityAt === 'string' &&
+    v.touchedFiles !== null &&
     typeof v.touchedFiles === 'object' &&
+    !Array.isArray(v.touchedFiles) &&
     Array.isArray(v.events)
   );
 }

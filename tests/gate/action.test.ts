@@ -15,6 +15,8 @@ describe('Baseframe Verify merge-gate Action (gate/action.yml)', () => {
     expect(content).toContain('agentflight@');
     expect(content).toContain('"guard" "--once"');
     expect(content).toContain('actions/upload-artifact@v4');
+    expect(content).toContain('include-hidden-files: true');
+    expect(content).toContain('if [ "$INPUT_PUBLISH_GITHUB" = "true" ] && [ -n "${GITHUB_TOKEN:-}" ]; then');
     expect(content).toContain('*-review-passport.json');
     expect(content).toContain('*-review-passport.md');
     expect(content).toContain('GATE_STATUS="blocked"');

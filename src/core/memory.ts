@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { atomicWriteFile } from '../utils/atomicWrite.js';
 
 /**
  * Project Memory — a local feedback loop that learns which issues the
@@ -148,7 +149,7 @@ export async function saveMemory(rootPath: string, memory: ProjectMemory): Promi
     await fs.writeFile(path.join(dir, '.gitignore'), '*\n', 'utf-8').catch(() => {});
     const filePath = memoryFilePath(rootPath);
     memory.lastUpdatedAt = new Date().toISOString();
-    await fs.writeFile(filePath, JSON.stringify(memory, null, 2), 'utf-8');
+    await atomicWriteFile(filePath, JSON.stringify(memory, null, 2));
   } catch {
     // best-effort
   }
@@ -476,12 +477,16 @@ function isMissingFileError(error: unknown): boolean {
 }
 
 function isMemoryShape(value: unknown): value is ProjectMemory {
-  if (!value || typeof value !== 'object') return false;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
   return (
     typeof v.schemaVersion === 'number' &&
     typeof v.lastUpdatedAt === 'string' &&
     typeof v.totalRuns === 'number' &&
-    typeof v.rules === 'object'
+    v.rules !== null &&
+    typeof v.rules === 'object' &&
+    !Array.isArray(v.rules) &&
+    (v.hotspots === undefined ||
+      (v.hotspots !== null && typeof v.hotspots === 'object' && !Array.isArray(v.hotspots)))
   );
 }

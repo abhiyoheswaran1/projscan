@@ -1,9 +1,15 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { evaluateCiGate } from '../../src/core/ciGate.js';
 import { reportCi } from '../../src/reporters/consoleCiReporter.js';
 import { reportCiJson } from '../../src/reporters/jsonReporter.js';
+import { spawnCli } from '../helpers/cli.js';
 import { captureStdout, makeIssue, stripAnsi } from '../reporters/fixtures.js';
+
+const cliPath = path.resolve(__dirname, '..', '..', 'dist', 'cli', 'index.js');
 
 async function capturePlain(fn: () => void): Promise<string> {
   return stripAnsi(await captureStdout(fn));
@@ -123,5 +129,33 @@ describe('ci output', () => {
     expect(out).toContain('PASS');
     expect(out).toContain('(threshold: 100, failOn: warning)');
     expect(out).toContain('score is below threshold, but no warning-or-higher findings were found');
+  });
+
+  it('enforces --min-score 0 without falling back to 70 and rejects non-numeric values', async () => {
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-cli-ci-min-score-'));
+    try {
+      await fs.writeFile(
+        path.join(tmp, 'package.json'),
+        JSON.stringify({ name: 'fixture', version: '0.0.0' }),
+      );
+      await fs.mkdir(path.join(tmp, 'src'), { recursive: true });
+      await fs.writeFile(path.join(tmp, 'src', 'index.ts'), 'export const x = 1;\n');
+
+      const zero = await spawnCli(cliPath, ['ci', '--min-score', '0', '--format', 'json'], {
+        cwd: tmp,
+      });
+      expect(zero.exitCode).toBe(0);
+      const parsed = JSON.parse(zero.stdout) as { ci: { threshold: number; pass: boolean } };
+      expect(parsed.ci.threshold).toBe(0);
+      expect(parsed.ci.pass).toBe(true);
+
+      const invalid = await spawnCli(cliPath, ['ci', '--min-score', 'abc', '--format', 'json'], {
+        cwd: tmp,
+      });
+      expect(invalid.exitCode).toBe(1);
+      expect(invalid.stderr).toContain('--min-score');
+    } finally {
+      await fs.rm(tmp, { recursive: true, force: true });
+    }
   });
 });

@@ -86,6 +86,38 @@ describe('loadSession', () => {
     expect(created).toBe(true);
     expect(session.id).not.toBe('old-id');
   });
+
+  it('starts a fresh session when touchedFiles is null or an array or payload is an array', async () => {
+    const dir = path.join(tmp, '.projscan-cache');
+    await fs.mkdir(dir, { recursive: true });
+    const filePath = path.join(dir, 'session.json');
+
+    for (const invalidPayload of [
+      {
+        schemaVersion: SESSION_SCHEMA_VERSION,
+        id: 'null-touched',
+        startedAt: new Date().toISOString(),
+        lastActivityAt: new Date().toISOString(),
+        touchedFiles: null,
+        events: [],
+      },
+      {
+        schemaVersion: SESSION_SCHEMA_VERSION,
+        id: 'array-touched',
+        startedAt: new Date().toISOString(),
+        lastActivityAt: new Date().toISOString(),
+        touchedFiles: [],
+        events: [],
+      },
+      [],
+    ]) {
+      await fs.writeFile(filePath, JSON.stringify(invalidPayload), 'utf-8');
+      const { session, created } = await loadSession(tmp);
+      expect(created).toBe(true);
+      expect(session.touchedFiles).toEqual({});
+      expect(Array.isArray(session.touchedFiles)).toBe(false);
+    }
+  });
 });
 
 describe('recordTouch', () => {
@@ -147,6 +179,33 @@ describe('recordTouch', () => {
     // But a real '..' segment is still rejected.
     recordTouch(session, 'src/../escape.ts', 'tool-result');
     expect(session.touchedFiles['src/../escape.ts']).toBeUndefined();
+  });
+
+  it('handles Object.prototype property names without mutating Object.prototype', async () => {
+    const { session } = await loadSession(tmp);
+
+    recordTouch(session, 'toString', 'explicit');
+    recordTouch(session, 'toString', 'explicit');
+    recordTouch(session, 'constructor', 'explicit');
+    recordTouch(session, '__proto__', 'explicit');
+
+    expect(Object.hasOwn(session.touchedFiles, 'toString')).toBe(true);
+    expect(session.touchedFiles['toString']).toMatchObject({
+      file: 'toString',
+      source: 'explicit',
+      count: 2,
+    });
+    expect(Object.hasOwn(session.touchedFiles, 'constructor')).toBe(true);
+    expect(session.touchedFiles['constructor']).toMatchObject({
+      file: 'constructor',
+      source: 'explicit',
+      count: 1,
+    });
+    expect(Object.hasOwn(session.touchedFiles, '__proto__')).toBe(false);
+    expect(Object.getPrototypeOf(session.touchedFiles)).toBe(Object.prototype);
+    expect('count' in Object.prototype.toString).toBe(false);
+    expect('lastTouchedAt' in Object.prototype.toString).toBe(false);
+    expect('count' in Object.prototype.constructor).toBe(false);
   });
 });
 

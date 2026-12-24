@@ -30,6 +30,8 @@ import { buildProofReplay } from './proofReplay.js';
 import { quoteShellArg } from './startShellArgs.js';
 import { computeSimulation } from './simulate.js';
 import { getChangedFiles } from '../utils/changedFiles.js';
+import { isAbsoluteLike, isLexicallyInsideRoot, resolveContainedReadPath } from '../utils/containedPath.js';
+import { matchGlobPath } from '../utils/globMatch.js';
 import type { ChangedFilesResult } from '../utils/changedFiles.js';
 import type { AssessConfidence, RiskDeltaSnapshot } from '../types/assess.js';
 import type { ProofRecipeConfig } from '../types/config.js';
@@ -108,7 +110,6 @@ const DEPENDENCY_CONTEXT_VERB_REGEX =
   /\b(?:install(?:ing|ed)?|uninstall(?:ing|ed)?|reinstall(?:ing|ed)?|updat(?:e|ing|ed)|add(?:ing|ed)?|remov(?:e|ing|ed)|pin(?:ning|ned)?)\b/;
 const DEPENDENCY_NOUN_REGEX =
   /\b(?:dep|deps|dependency|dependencies|package|packages|lockfile|node[-_ ]?modules?|npm|pnpm|yarn)\b/;
-const PATH_MATCH_REGEX_CACHE = new Map<string, RegExp>();
 
 interface TrustMemoryEvaluation {
   status: string;
@@ -532,7 +533,7 @@ async function computeIntentProof(
       plan: intent,
       maxFiles: options.maxFiles,
     }),
-    readTrustMemory(options.feedbackPath),
+    readTrustMemory(rootPath, options.feedbackPath),
   ]);
 
   const contract = buildContract({
@@ -1523,11 +1524,16 @@ function filesByKind(
 }
 
 async function readTrustMemory(
+  rootPath: string,
   feedbackPath: string | undefined,
 ): Promise<TrustMemoryEvaluation | undefined> {
   if (!feedbackPath) return undefined;
+  const resolvedPath =
+    !isAbsoluteLike(feedbackPath) || isLexicallyInsideRoot(rootPath, feedbackPath)
+      ? await resolveContainedReadPath(rootPath, feedbackPath, { label: 'feedbackPath' })
+      : path.resolve(feedbackPath);
   try {
-    const feedback = await readFeedbackFile(feedbackPath);
+    const feedback = await readFeedbackFile(resolvedPath);
     return evaluateTrustMemoryResponses(feedback.responses.slice(0, 5));
   } catch (error) {
     if (isNodeErrorCode(error, 'ENOENT')) return undefined;
@@ -1724,43 +1730,7 @@ function isLocalProofArtifactPath(file: string): boolean {
 }
 
 function pathMatches(file: string, pattern: string): boolean {
-  const normalizedFile = normalizeRepoPath(file);
-  const normalizedPattern = normalizeRepoPath(pattern);
-  if (normalizedFile === normalizedPattern) return true;
-  if (!normalizedPattern.includes('*')) return false;
-  let regex = PATH_MATCH_REGEX_CACHE.get(normalizedPattern);
-  if (!regex) {
-    regex = globToRegExp(normalizedPattern);
-    PATH_MATCH_REGEX_CACHE.set(normalizedPattern, regex);
-  }
-  return regex.test(normalizedFile);
-}
-
-function globToRegExp(pattern: string): RegExp {
-  let source = '^';
-  for (let index = 0; index < pattern.length; index += 1) {
-    const char = pattern[index];
-    if (char === '*') {
-      if (pattern[index + 1] === '*') {
-        if (pattern[index + 2] === '/') {
-          source += '(?:.*/)?';
-          index += 2;
-        } else {
-          source += '.*';
-          index += 1;
-        }
-      } else {
-        source += '[^/]*';
-      }
-      continue;
-    }
-    source += escapeRegExp(char);
-  }
-  return new RegExp(`${source}$`);
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[|\\{}()[\]^$+?.]/g, '\\$&');
+  return matchGlobPath(normalizeRepoPath(file), normalizeRepoPath(pattern));
 }
 
 function normalizeRepoPath(value: string): string {

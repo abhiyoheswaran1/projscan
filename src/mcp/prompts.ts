@@ -327,7 +327,7 @@ async function reviewThisPrPrompt(
   const head = typeof args.head === 'string' ? args.head : undefined;
   const pkg = typeof args.package === 'string' ? args.package : undefined;
 
-  const review = await computeReview(rootPath, { base, head });
+  const review = await computeReview(rootPath, { base, head, ...(pkg ? { package: pkg } : {}) });
   const reviewBody = JSON.stringify(
     {
       verdict: review.verdict,

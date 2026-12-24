@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { getPromptDefinitions, getPrompt } from '../../src/mcp/prompts.js';
+import { git, setupRepo, write } from '../helpers/reviewRepo.js';
 
 let tmp: string;
 
@@ -96,6 +97,58 @@ describe('review_this_pr prompt', () => {
   it('threads through the package arg', async () => {
     const result = await getPrompt('review_this_pr', { package: 'web' }, tmp);
     expect(result.messages[0].content.text).toContain('scopedToPackage');
+  });
+
+  it('scopes the underlying review to the requested workspace package', async () => {
+    const repo = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-prompts-review-pkg-'));
+    try {
+      await setupRepo(repo);
+      await write(
+        repo,
+        'package.json',
+        JSON.stringify({ name: 'monorepo', private: true, workspaces: ['packages/*'] }),
+      );
+      await write(
+        repo,
+        'packages/pkg-a/package.json',
+        JSON.stringify({ name: 'pkg-a', version: '1.0.0' }),
+      );
+      await write(
+        repo,
+        'packages/pkg-b/package.json',
+        JSON.stringify({ name: 'pkg-b', version: '1.0.0' }),
+      );
+      await write(repo, 'packages/pkg-a/src/a.ts', 'export const a = 1;\n');
+      await write(repo, 'packages/pkg-b/src/b.ts', 'export const b = 1;\n');
+      await git(repo, ['add', '.']);
+      await git(repo, ['commit', '-q', '-m', 'init']);
+
+      await write(repo, 'packages/pkg-a/src/a.ts', 'export const a = 1;\nexport const a2 = 2;\n');
+      await write(repo, 'packages/pkg-b/src/b.ts', 'export const b = 1;\nexport const b2 = 2;\n');
+      await git(repo, ['add', '.']);
+      await git(repo, ['commit', '-q', '-m', 'change both packages']);
+
+      const result = await getPrompt(
+        'review_this_pr',
+        { base: 'HEAD~1', head: 'HEAD', package: 'pkg-a' },
+        repo,
+      );
+      const text = result.messages[0].content.text;
+      const match = text.match(/```json\n([\s\S]*?)\n```/);
+      expect(match).not.toBeNull();
+      const payload = JSON.parse(match![1]) as {
+        scopedToPackage: string;
+        filesChanged: number;
+        topChangedFiles: Array<{ relativePath: string }>;
+      };
+      expect(payload.scopedToPackage).toBe('pkg-a');
+      expect(payload.filesChanged).toBe(1);
+      expect(payload.topChangedFiles.map((f) => f.relativePath)).toEqual([
+        'packages/pkg-a/src/a.ts',
+      ]);
+    } finally {
+      await fs.rm(repo, { recursive: true, force: true });
+    }
   });
 });
 

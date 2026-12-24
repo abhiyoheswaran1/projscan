@@ -54,7 +54,7 @@ test('projscan_assess returns an assessment report', async () => {
       goal: 'make this repo safer',
       mode: 'fix-first',
       max_cards: 2,
-      feedback_path: path.join(tmp, '.projscan-feedback.json'),
+      feedback_path: '.projscan-feedback.json',
     },
     tmp,
   )) as { assess: AssessReport };
@@ -69,4 +69,30 @@ test('projscan_assess returns an assessment report', async () => {
     }),
   );
   expect(result.assess.commands).toContain('projscan assess --mode fix-first --format json');
+});
+
+test('projscan_assess rejects traversal, absolute paths, and escaping symlinks for feedback_path', async () => {
+  const handler = getToolHandler('projscan_assess');
+  expect(handler).toBeDefined();
+
+  await expect(
+    handler?.({ feedback_path: '../outside-feedback.json' }, tmp),
+  ).rejects.toThrow(/project root/i);
+
+  await expect(
+    handler?.({ feedback_path: path.join(tmp, '.projscan-feedback.json') }, tmp),
+  ).rejects.toThrow(/repo-relative/i);
+
+  const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-assess-outside-'));
+  try {
+    const outsideFile = path.join(outsideDir, 'secret.json');
+    await fs.writeFile(outsideFile, JSON.stringify({ schemaVersion: 1, responses: [] }));
+    await fs.symlink(outsideFile, path.join(tmp, 'escaped-feedback.json'));
+
+    await expect(
+      handler?.({ feedback_path: 'escaped-feedback.json' }, tmp),
+    ).rejects.toThrow(/project root/i);
+  } finally {
+    await fs.rm(outsideDir, { recursive: true, force: true });
+  }
 });

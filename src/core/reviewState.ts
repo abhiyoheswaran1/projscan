@@ -12,6 +12,7 @@ interface ReviewRefs {
   baseSha: string | null;
   headRef: string;
   headSha: string | null;
+  useHeadWorktree: boolean;
 }
 
 export type ReviewState =
@@ -23,6 +24,7 @@ export type ReviewState =
       baseSha: string;
       headRef: string;
       headSha: string;
+      useHeadWorktree: boolean;
     };
 
 export async function resolveReviewState(
@@ -59,11 +61,17 @@ async function resolveReviewRefs(
 ): Promise<ReviewRefs> {
   const headRef = options.head ?? 'HEAD';
   const baseRef = options.base ?? (await pickDefaultBase(rootPath));
+  const headSha = await resolveSha(rootPath, headRef);
+  const baseSha = await resolveSha(rootPath, baseRef);
+  const currentHeadSha = headRef === 'HEAD' ? headSha : await resolveSha(rootPath, 'HEAD');
+  const useHeadWorktree =
+    options.head !== undefined && (headRef !== 'HEAD' || headSha !== currentHeadSha);
   return {
     headRef,
     baseRef,
-    headSha: await resolveSha(rootPath, headRef),
-    baseSha: await resolveSha(rootPath, baseRef),
+    headSha,
+    baseSha,
+    useHeadWorktree,
   };
 }
 
@@ -102,6 +110,7 @@ function requireResolvedRefs(
     baseSha: refs.baseSha,
     headRef: refs.headRef,
     headSha: refs.headSha,
+    useHeadWorktree: refs.useHeadWorktree,
   };
 }
 
@@ -110,7 +119,7 @@ async function noChangeReviewState(
   refs: Extract<ReviewState, { kind: 'ready' }>,
 ): Promise<ReviewState | undefined> {
   if (refs.headSha !== refs.baseSha) return undefined;
-  if (!(await isWorktreeClean(rootPath))) return undefined;
+  if (!refs.useHeadWorktree && !(await isWorktreeClean(rootPath))) return undefined;
   return {
     kind: 'no-change',
     report: buildNoChangeReviewReport({

@@ -97,4 +97,49 @@ describe('computeReview', () => {
     expect(r.changedFiles).toEqual([]);
     expect(r.prDiff.totalFilesChanged).toBe(0);
   });
+
+  it('reviews an explicit non-HEAD ref range without leaking later HEAD commits', async () => {
+    await setupRepo(tmp);
+    await write(tmp, 'package.json', JSON.stringify({ name: 'x' }));
+    await write(tmp, 'src/c1.ts', `export const c1 = 1;\n`);
+    await git(tmp, ['add', '.']);
+    await git(tmp, ['commit', '-q', '-m', 'C1']);
+
+    await write(tmp, 'src/c2.ts', `export const c2 = 2;\n`);
+    await git(tmp, ['add', '.']);
+    await git(tmp, ['commit', '-q', '-m', 'C2']);
+
+    await write(tmp, 'src/c3.ts', `export const c3 = 3;\n`);
+    await git(tmp, ['add', '.']);
+    await git(tmp, ['commit', '-q', '-m', 'C3']);
+
+    const r = await computeReview(tmp, { base: 'HEAD~2', head: 'HEAD~1' });
+
+    expect(r.available).toBe(true);
+    expect(r.prDiff.filesAdded).toEqual(['src/c2.ts']);
+    expect(r.prDiff.filesAdded).not.toContain('src/c3.ts');
+    expect(r.changedFiles.map((f) => f.relativePath)).toEqual(['src/c2.ts']);
+  });
+
+  it('treats identical explicit non-HEAD refs as no-change even when the working tree is dirty', async () => {
+    await setupRepo(tmp);
+    await write(tmp, 'package.json', JSON.stringify({ name: 'x' }));
+    await write(tmp, 'src/a.ts', `export const a = 1;\n`);
+    await git(tmp, ['add', '.']);
+    await git(tmp, ['commit', '-q', '-m', 'C1']);
+
+    await write(tmp, 'src/b.ts', `export const b = 2;\n`);
+    await git(tmp, ['add', '.']);
+    await git(tmp, ['commit', '-q', '-m', 'C2']);
+
+    // Dirty the working tree.
+    await write(tmp, 'src/a.ts', `export const a = 99;\nexport const dirty = true;\n`);
+
+    const r = await computeReview(tmp, { base: 'HEAD~1', head: 'HEAD~1' });
+
+    expect(r.available).toBe(true);
+    expect(r.verdict).toBe('ok');
+    expect(r.changedFiles).toEqual([]);
+    expect(r.prDiff.totalFilesChanged).toBe(0);
+  });
 });

@@ -10,7 +10,7 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
   // Check for large utility directories
   const dirFileCounts = new Map<string, number>();
   for (const file of files) {
-    const parts = file.directory.split(path.sep);
+    const parts = file.directory.split(/[/\\]/);
     for (const part of parts) {
       if (SUSPECT_DIRS.includes(part)) {
         const key = file.directory;
@@ -21,7 +21,7 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
 
   for (const [dir, count] of dirFileCounts) {
     if (count > LARGE_DIR_THRESHOLD) {
-      const dirName = path.basename(dir);
+      const dirName = dir.split(/[/\\]/).filter(Boolean).pop() ?? dir;
       issues.push({
         id: `large-${dirName}-dir`,
         title: `Large ${dirName}/ directory (${count} files)`,
@@ -36,7 +36,7 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
 
   // Check for missing source directory organization
   const hasSourceDir = files.some((f) => {
-    const topDir = f.directory.split(path.sep)[0];
+    const topDir = f.directory.split(/[/\\]/)[0];
     return ['src', 'lib', 'app', 'pages', 'source'].includes(topDir);
   });
 

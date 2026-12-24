@@ -49,6 +49,9 @@ export function registerCi(): void {
       const config = await loadProjectConfig();
 
       try {
+        const threshold = parseMinScoreThreshold(cmdOpts.minScore, config.minScore);
+        const cliFailOn = failOnFromCli(cmdOpts.failOn);
+        const failOn = cliFailOn ?? config.failOn ?? DEFAULT_CI_FAIL_ON;
         const reportControls = resolveReportControls({
           reportPolicies: config.reportPolicies,
           reportPolicy: cmdOpts.reportPolicy,
@@ -68,16 +71,6 @@ export function registerCi(): void {
         issues = applyReportControlsToIssues(issues, reportControls);
         const reportControlsInfo = reportControlsMetadata(reportControls);
 
-        const rawThreshold = cmdOpts.minScore ?? config.minScore ?? 70;
-        const threshold = Math.max(
-          0,
-          Math.min(
-            100,
-            typeof rawThreshold === 'string' ? parseInt(rawThreshold, 10) || 70 : rawThreshold,
-          ),
-        );
-        const cliFailOn = failOnFromCli(cmdOpts.failOn);
-        const failOn = cliFailOn ?? config.failOn ?? DEFAULT_CI_FAIL_ON;
         const gate = evaluateCiGate(issues, threshold, failOn);
         const ci = {
           score: gate.score,
@@ -122,6 +115,22 @@ export function registerCi(): void {
         process.exit(1);
       }
     });
+}
+
+function parseMinScoreThreshold(cliValue: unknown, configValue: number | undefined): number {
+  if (cliValue !== undefined) {
+    const trimmed = typeof cliValue === 'string' ? cliValue.trim() : '';
+    if (!/^\d+$/.test(trimmed)) {
+      throw new Error('--min-score must be an integer between 0 and 100');
+    }
+    const parsed = Number.parseInt(trimmed, 10);
+    if (!Number.isInteger(parsed) || parsed < 0 || parsed > 100) {
+      throw new Error('--min-score must be an integer between 0 and 100');
+    }
+    return parsed;
+  }
+  const fallback = configValue ?? 70;
+  return Math.max(0, Math.min(100, fallback));
 }
 
 function failOnFromCli(value: unknown) {

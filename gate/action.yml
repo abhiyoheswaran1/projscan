@@ -84,7 +84,7 @@ runs:
       run: |
         set +e
         VERIS_ARGS=("verify")
-        if [ "$INPUT_PUBLISH_GITHUB" = "true" ]; then
+        if [ "$INPUT_PUBLISH_GITHUB" = "true" ] && [ -n "${GITHUB_TOKEN:-}" ]; then
           VERIS_ARGS+=("--github")
         fi
         if [ "$INPUT_PARTIAL_OK" = "true" ]; then
@@ -155,6 +155,7 @@ runs:
         name: ${{ inputs.artifact-name }}
         retention-days: ${{ inputs.retention-days }}
         if-no-files-found: ignore
+        include-hidden-files: true
         path: |
           ${{ inputs.working-directory }}/.agentflight/sessions/**/passport.json
           ${{ inputs.working-directory }}/.agentflight/sessions/**/passport.md

@@ -7,6 +7,7 @@ import {
   collectSuiteLeads,
   CSV_COLUMNS,
   deduplicateLeads,
+  escapeCsvCell,
   formatLeadsCsv,
   isIgnoredLogin,
   sortLeadsByEvidence,
@@ -169,5 +170,15 @@ describe('collect-leads script (Task 2)', () => {
   it('keeps leads.csv git-ignored in projscan/.gitignore', async () => {
     const gitignore = await fs.readFile(path.resolve(process.cwd(), '.gitignore'), 'utf8');
     expect(gitignore.split(/\r?\n/)).toContain('leads.csv');
+  });
+
+  it('neutralizes spreadsheet formula prefixes in CSV cells', () => {
+    expect(escapeCsvCell('=CMD()')).toBe("'=CMD()");
+    expect(escapeCsvCell('+1+1')).toBe("'+1+1");
+    expect(escapeCsvCell('-2+3')).toBe("'-2+3");
+    expect(escapeCsvCell('@SUM(A1:A2)')).toBe("'@SUM(A1:A2)");
+    expect(escapeCsvCell('  =1+1')).toBe("'  =1+1");
+    expect(escapeCsvCell('\t=1+1')).toBe("'\t=1+1");
+    expect(escapeCsvCell('=1,2')).toBe('"\'=1,2"');
   });
 });

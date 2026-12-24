@@ -180,4 +180,18 @@ describe('architectureCheck', () => {
       expect(issue.category).toBe('architecture');
     }
   });
+
+  it('handles both POSIX and Windows directory separators consistently', async () => {
+    const winUtils = Array.from({ length: 11 }, (_, i): FileEntry => ({
+      relativePath: `src\\utils\\helper${i}.ts`,
+      absolutePath: `/proj/src/utils/helper${i}.ts`,
+      extension: '.ts',
+      sizeBytes: 100,
+      directory: 'src\\utils',
+    }));
+    const files = [makeFile('README.md', 500), makeFile('.editorconfig', 50), ...winUtils];
+    const issues = await check('/proj', files);
+    expect(issues.find((i) => i.id === 'large-utils-dir')).toBeDefined();
+    expect(issues.find((i) => i.id === 'no-source-dir')).toBeUndefined();
+  });
 });

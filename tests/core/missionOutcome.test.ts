@@ -92,6 +92,33 @@ test('mission outcome names failed proof and blocks a version candidate', async 
   expect(outcome.versionCandidate.recommendation).toBe('do_not_cut');
 });
 
+test('mission outcome rejects path traversal and escaping symlinks', async () => {
+  const root = await makeTempProject();
+  const outside = await makeTempProject();
+  await writeMissionBundle(outside, { status: 'passed', totalCommands: 1 });
+
+  await expect(loadMissionOutcome(root, '../outside-mission')).rejects.toThrow(/project root/i);
+
+  await fs.symlink(path.join(outside, '.projscan', 'mission'), path.join(root, 'escaped-mission'));
+  await expect(loadMissionOutcome(root, 'escaped-mission')).rejects.toThrow(/project root/i);
+});
+
+test('mission outcome accepts a canonicalized absolute mission path when rootPath goes through a symlink', async () => {
+  const realRoot = await makeTempProject();
+  await writeMissionBundle(realRoot, { status: 'passed', totalCommands: 1 });
+
+  const aliasParent = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-root-alias-'));
+  tempRoots.push(aliasParent);
+  const rootAlias = path.join(aliasParent, 'project-link');
+  await fs.symlink(realRoot, rootAlias);
+
+  const canonicalMissionDir = path.join(await fs.realpath(realRoot), '.projscan', 'mission');
+  const outcome = await loadMissionOutcome(rootAlias, canonicalMissionDir);
+
+  expect(outcome.available).toBe(true);
+  expect(outcome.status).toBe('passed');
+});
+
 async function makeTempProject(): Promise<string> {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-mission-outcome-'));
   tempRoots.push(root);

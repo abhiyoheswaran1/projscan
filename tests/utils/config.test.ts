@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { loadConfig, applyConfigToIssues } from '../../src/utils/config.js';
+import { matchGlobPath } from '../../src/utils/globMatch.js';
 import type { Issue } from '../../src/types.js';
 
 async function makeTempDir(): Promise<string> {
@@ -409,5 +410,48 @@ describe('applyConfigToIssues', () => {
     const issues = [issue('missing-prettier', 'warning')];
     const out = applyConfigToIssues(issues, {});
     expect(out).toEqual(issues);
+  });
+
+  it('matches **/foo.ts against root-level foo.ts and handles adversarial globs in linear time', () => {
+    const rootIssue = locatedIssue('hardcoded-secret', 'foo.ts', 1, 'error');
+    const nestedIssue = locatedIssue('hardcoded-secret', 'src/nested/foo.ts', 1, 'error');
+    const otherIssue = locatedIssue('hardcoded-secret', 'bar.ts', 1, 'error');
+
+    const suppressed = applyConfigToIssues([rootIssue, nestedIssue, otherIssue], {
+      suppress: { '*': ['**/foo.ts'] },
+    });
+    expect(suppressed.map((i) => i.locations?.[0]?.file)).toEqual(['bar.ts']);
+
+    const adversarialPath = `${'a/'.repeat(30)}b`;
+    const adversarialFile = `${'a'.repeat(40)}c`;
+    const start = performance.now();
+    const out = applyConfigToIssues(
+      [
+        locatedIssue('rule-a', adversarialPath, 1),
+        locatedIssue('rule-b', adversarialFile, 1),
+      ],
+      {
+        suppress: {
+          '*': [
+            `${'**/'.repeat(20)}target.ts`,
+            `${'*a'.repeat(25)}b`,
+          ],
+        },
+      },
+    );
+    const elapsedMs = performance.now() - start;
+
+    expect(elapsedMs).toBeLessThan(50);
+    expect(out).toHaveLength(2);
+  });
+
+  it('matches **/ directory prefixes when combined with inline ** segments', () => {
+    expect(matchGlobPath('a/b.ts', '**/a/**.ts')).toBe(true);
+    expect(matchGlobPath('x/a/b.ts', '**/a/**.ts')).toBe(true);
+    expect(matchGlobPath('x/y/a/sub/b.ts', '**/a/**.ts')).toBe(true);
+    expect(matchGlobPath('xa/b.ts', '**/a/**.ts')).toBe(false);
+    expect(matchGlobPath('x/a/b.ts', 'x/**/a/**.ts')).toBe(true);
+    expect(matchGlobPath('x/y/a/b.ts', 'x/**/a/**.ts')).toBe(true);
+    expect(matchGlobPath('x/ya/b.ts', 'x/**/a/**.ts')).toBe(false);
   });
 });

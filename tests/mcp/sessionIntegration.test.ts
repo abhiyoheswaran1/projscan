@@ -162,6 +162,59 @@ describe('MCP server auto-touch wiring (1.4+)', () => {
     server.close();
   });
 
+  it('preserves post-reset sessionId and does not resurrect old touched files on subsequent tool calls', async () => {
+    const server = createMcpServer(tmp);
+    await rpc(server, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+
+    await rpc(server, {
+      jsonrpc: '2.0',
+      id: 2,
+      method: 'tools/call',
+      params: { name: 'projscan_file', arguments: { file: 'src/a.ts' } },
+    });
+
+    const resetResp = (await rpc(server, {
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: { name: 'projscan_session', arguments: { action: 'reset' } },
+    })) as { result: { content: Array<{ text: string }> } };
+    const resetData = JSON.parse(resetResp.result.content[0].text);
+    const resetSessionId = resetData.newSession.id;
+    expect(resetSessionId).not.toBe(resetData.previousSessionId);
+
+    // Next non-session tool call must reload the reset session from disk rather
+    // than overwriting it with the pre-reset in-memory session.
+    await rpc(server, {
+      jsonrpc: '2.0',
+      id: 4,
+      method: 'tools/call',
+      params: { name: 'projscan_hotspots', arguments: { limit: 5 } },
+    });
+
+    const currentResp = (await rpc(server, {
+      jsonrpc: '2.0',
+      id: 5,
+      method: 'tools/call',
+      params: { name: 'projscan_session', arguments: { action: 'current' } },
+    })) as { result: { content: Array<{ text: string }> } };
+    const current = JSON.parse(currentResp.result.content[0].text);
+    expect(current.id).toBe(resetSessionId);
+    expect(current.eventCount).toBe(1);
+
+    const touchedResp = (await rpc(server, {
+      jsonrpc: '2.0',
+      id: 6,
+      method: 'tools/call',
+      params: { name: 'projscan_session', arguments: { action: 'touched' } },
+    })) as { result: { content: Array<{ text: string }> } };
+    const touched = JSON.parse(touchedResp.result.content[0].text);
+    const touchedFiles = touched.touched.map((entry: { file: string }) => entry.file);
+    expect(touchedFiles).not.toContain('src/a.ts');
+
+    server.close();
+  });
+
   it('touched action lists files with source labels', async () => {
     const server = createMcpServer(tmp);
     await rpc(server, { jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
