@@ -105,6 +105,38 @@ describe('buildApplyPlanForIssue (1.6+)', () => {
       expect(updated.dependencies).not.toHaveProperty('lodash');
       expect(updated.dependencies).toHaveProperty('other');
     });
+
+    it('strips the workspace directory prefix from monorepo unused-dependency issue ids', async () => {
+      await fs.mkdir(path.join(tmp, 'packages', 'a'), { recursive: true });
+      await fs.writeFile(
+        path.join(tmp, 'packages', 'a', 'package.json'),
+        JSON.stringify({
+          name: '@mono/a',
+          dependencies: { lodash: '^4.17.21', '@scope/unused': '^1.0.0', keep: '^1.0.0' },
+        }),
+      );
+
+      const plainPlan = await buildApplyPlanForIssue(
+        issue('unused-dependency-packages/a-lodash', [{ file: 'packages/a/package.json' }]),
+        tmp,
+      );
+      expect(plainPlan).not.toBeNull();
+      expect(plainPlan!.summary).toContain('"lodash"');
+      expect(plainPlan!.changes[0].path).toBe('packages/a/package.json');
+      const plainUpdated = JSON.parse(plainPlan!.changes[0].content!);
+      expect(plainUpdated.dependencies).not.toHaveProperty('lodash');
+      expect(plainUpdated.dependencies).toHaveProperty('keep', '^1.0.0');
+
+      const scopedPlan = await buildApplyPlanForIssue(
+        issue('unused-dependency-packages/a-@scope/unused', [{ file: 'packages/a/package.json' }]),
+        tmp,
+      );
+      expect(scopedPlan).not.toBeNull();
+      expect(scopedPlan!.summary).toContain('"@scope/unused"');
+      const scopedUpdated = JSON.parse(scopedPlan!.changes[0].content!);
+      expect(scopedUpdated.dependencies).not.toHaveProperty('@scope/unused');
+      expect(scopedUpdated.dependencies).toHaveProperty('keep', '^1.0.0');
+    });
   });
 
   describe('missing-test-framework', () => {

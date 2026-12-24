@@ -15,7 +15,7 @@ import { filterIssuesByChangedFilesForCli } from './changedOnly.js';
 import { loadCliProjectConfig } from './projectConfig.js';
 import { renderCliPluginReporterIfRequested } from './pluginReporter.js';
 import { cliCommandPath } from './commandPath.js';
-import { renderCliBanner } from './bannerDisplay.js';
+import { renderCliBanner, type CliBannerDisplayOptions } from './bannerDisplay.js';
 import { assertCliFormatSupported, resolveCliFormat } from './formatOptions.js';
 import { maybePrintWorkHint } from './workHint.js';
 import {
@@ -143,17 +143,22 @@ export function setupLogLevel(): void {
   else if (opts.quiet) setLogLevel('quiet');
 }
 
-export function maybeBanner(): void {
-  renderCliBanner(currentBannerOptions(), showBanner);
+export function maybeBanner(options?: { machineReadable?: boolean }): void {
+  renderCliBanner(currentBannerOptions(options), showBanner);
 }
 
-export function maybeCompactBanner(): void {
-  renderCliBanner(currentBannerOptions(), showCompactBanner);
+export function maybeCompactBanner(options?: { machineReadable?: boolean }): void {
+  renderCliBanner(currentBannerOptions(options), showCompactBanner);
 }
 
-function currentBannerOptions(): { quiet: boolean; format: ReportFormat } {
+function currentBannerOptions(options?: { machineReadable?: boolean }): CliBannerDisplayOptions {
   const opts = program.opts();
-  return { quiet: Boolean(opts.quiet), format: getFormat() };
+  return {
+    quiet: Boolean(opts.quiet),
+    format: getFormat(),
+    argv: process.argv.slice(2),
+    machineReadable: options?.machineReadable,
+  };
 }
 
 export async function renderPluginReporterIfRequested(

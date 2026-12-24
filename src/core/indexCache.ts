@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { atomicWriteFile } from '../utils/atomicWrite.js';
 import type { CodeGraph, GraphFile } from './codeGraph.js';
 
 const CACHE_DIR = '.projscan-cache';
@@ -56,17 +57,25 @@ export async function loadCachedGraph(rootPath: string): Promise<CodeGraph | und
     return undefined;
   }
 
-  let parsed: SerializedGraph;
+  let parsed: unknown;
   try {
-    parsed = JSON.parse(raw) as SerializedGraph;
+    parsed = JSON.parse(raw);
   } catch {
     return undefined;
   }
 
-  if (parsed.version !== CACHE_VERSION) return undefined;
+  if (
+    !parsed ||
+    typeof parsed !== 'object' ||
+    (parsed as Partial<SerializedGraph>).version !== CACHE_VERSION ||
+    !Array.isArray((parsed as Partial<SerializedGraph>).files)
+  ) {
+    return undefined;
+  }
 
+  const valid = parsed as SerializedGraph;
   const files = new Map<string, GraphFile>();
-  for (const entry of parsed.files) {
+  for (const entry of valid.files) {
     files.set(entry.relativePath, {
       relativePath: entry.relativePath,
       imports: entry.imports,
@@ -125,7 +134,7 @@ export async function saveCachedGraph(rootPath: string, graph: CodeGraph): Promi
   };
 
   try {
-    await fs.writeFile(path.join(dir, CACHE_FILE), JSON.stringify(payload), 'utf-8');
+    await atomicWriteFile(path.join(dir, CACHE_FILE), JSON.stringify(payload));
     // Ensure users don't accidentally commit the cache.
     const gitignorePath = path.join(dir, '.gitignore');
     await fs.writeFile(gitignorePath, '*\n', 'utf-8');

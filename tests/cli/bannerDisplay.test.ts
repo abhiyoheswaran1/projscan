@@ -8,6 +8,37 @@ describe('bannerDisplay', () => {
     expect(shouldRenderCliBanner({ quiet: false, format: 'console' })).toBe(true);
     expect(shouldRenderCliBanner({ quiet: true, format: 'console' })).toBe(false);
     expect(shouldRenderCliBanner({ quiet: false, format: 'json' })).toBe(false);
+    expect(
+      shouldRenderCliBanner({ quiet: false, format: 'console', machineReadable: true }),
+    ).toBe(false);
+    expect(
+      shouldRenderCliBanner({
+        quiet: false,
+        format: 'console',
+        argv: ['start', '--resume-json'],
+      }),
+    ).toBe(false);
+    expect(
+      shouldRenderCliBanner({
+        quiet: false,
+        format: 'console',
+        argv: ['review-gate', '--pr-comment'],
+      }),
+    ).toBe(false);
+    expect(
+      shouldRenderCliBanner({
+        quiet: false,
+        format: 'console',
+        argv: ['mission-proof', '--write', 'out.json'],
+      }),
+    ).toBe(false);
+    expect(
+      shouldRenderCliBanner({
+        quiet: false,
+        format: 'console',
+        argv: ['mission-proof', '--write', 'out.md'],
+      }),
+    ).toBe(true);
   });
 
   it('delegates rendering when the banner should be shown', () => {

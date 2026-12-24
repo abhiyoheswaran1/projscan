@@ -1,5 +1,6 @@
 import type { Issue } from '../types/common.js';
 import type { ProjscanConfig } from '../types/config.js';
+import { matchGlobPath } from './globMatch.js';
 
 /**
  * Apply config rules to a list of issues:
@@ -67,34 +68,9 @@ function matchesAnyPath(file: string, patterns: string[]): boolean {
 }
 
 function matchesPath(file: string, pattern: string): boolean {
-  const normalized = normalizePath(pattern);
-  if (file === normalized) return true;
-  if (!normalized.includes('*')) return false;
-  return globToRegExp(normalized).test(file);
-}
-
-function globToRegExp(pattern: string): RegExp {
-  let source = '^';
-  for (let i = 0; i < pattern.length; i += 1) {
-    const char = pattern[i];
-    if (char === '*') {
-      if (pattern[i + 1] === '*') {
-        source += '.*';
-        i += 1;
-      } else {
-        source += '[^/]*';
-      }
-      continue;
-    }
-    source += escapeRegExp(char);
-  }
-  return new RegExp(`${source}$`);
+  return matchGlobPath(file, pattern);
 }
 
 function normalizePath(value: string): string {
   return value.replace(/\\/g, '/').replace(/^\.\//, '');
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[|\\{}()[\]^$+?.]/g, '\\$&');
 }

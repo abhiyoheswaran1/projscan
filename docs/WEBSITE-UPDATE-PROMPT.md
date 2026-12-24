@@ -1,6 +1,6 @@
 # Website Update Prompt
 
-Use this prompt after `projscan@5.1.0`, GitHub tag `v5.1.0`, and MCP Registry
+Use this prompt after `projscan@5.1.1`, GitHub tag `v5.1.1`, and MCP Registry
 metadata go live. Do not publish these website changes before that release
 exists.
 
@@ -16,7 +16,7 @@ Do not edit:
 The website pulls changelog content from release data.
 
 ```text
-Update the projscan website for projscan 5.1.0.
+Update the projscan website for projscan 5.1.1.
 
 Pages to update:
 - https://www.baseframelabs.com/apps/projscan
@@ -27,10 +27,10 @@ Do not edit:
 The website pulls changelog content from release data.
 
 Release headline:
-5.1.0: Baseframe Verify suite, merge-gate GitHub Action, and hardening
+5.1.1: Security, cross-tool interop, and merge-gate hardening
 
 Primary story:
-projscan 5.1.0 adds the Baseframe Verify suite front door (`docs/suite/index.md`), 5-minute quickstart (`docs/suite/quickstart.md`), optional shared `.baseframe/config.json` config, and the free single-repository merge-gate GitHub Action (`gate/action.yml`), alongside Baseframe assessment, guard, review-gate, proof-ledger, and MCP hardening fixes. The existing review workflows, 51 MCP tools, component-aware import analysis, and published Node.js >= 18 runtime support continue unchanged.
+projscan 5.1.1 hardens MCP path containment, eliminates ReDoS in path redaction and glob matching, scopes monorepo `--changed-only` reports to subdirectories, ensures `gate/action.yml` uploads hidden Review Passport directories and guards `--github` on `GITHUB_TOKEN`, fixes npm audit advisory parsing and error handling, suppresses banners on machine-readable CLI outputs, and honors explicit `head` refs in `prDiff`/`review`. The Baseframe Verify suite, 51 MCP tools, component-aware import analysis, and published Node.js >= 18 runtime support continue unchanged.
 
 Above the fold:
 - Lead with: "ProjScan tells reviewers when to bootstrap, prove, or stop."
@@ -49,7 +49,7 @@ Above the fold:
 - Receipt command: `npx projscan prove --changed --contract .projscan/proof-contract.json --format markdown`
 - Keep Proof Cards nearby: `npx projscan assess --goal "make this repo safer to ship this week"`
 - Keep simulator nearby: `npx projscan simulate --plan "split bugHunt.ts into ranking, evidence, and output modules"`
-- Version: `5.1.0`
+- Version: `5.1.1`
 - MCP tools: `51 MCP tools`
 - MCP Registry name: `io.github.abhiyoheswaran1/projscan`
 - MCP Registry description: `Agent-first MCP. 11 AST adapters, 12 named languages, 51 tools, mission outcomes. Local.`
@@ -116,7 +116,7 @@ Short product description:
 projscan is the local proof layer for AI-assisted software engineering. Review Gate combines contract, passport, broker, receipt, replay, sufficiency, and recipe evidence into one reviewer-readiness decision. It shows whether review can proceed, which proof debt remains, who must review, which command to run next, and whether the agent must stop and recontract. ProjScan keeps source local, users need no ProjScan account or API key, and MCP returns evidence without executing proof commands.
 
 Acceptance checks:
-- Every current-version label reads `5.1.0`.
+- Every current-version label reads `5.1.1`.
 - MCP count reads `51 MCP tools`.
 - Overview and docs show `projscan review-gate --intent`, `projscan review-gate --contract`, `projscan review-gate --ci`, `projscan proof-broker --contract`, `projscan passport --intent`, `projscan guard --contract`, `projscan prove --intent`, `projscan prove --run`, `projscan prove --changed`, `projscan assess --goal`, and `projscan simulate --plan`.
 - Show Review Gate status, allow-review decision, proof debt, recontract guidance, required reviewers, artifact path, proof replay, Proof Sufficiency, guard status, and MCP non-execution.

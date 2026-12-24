@@ -22,22 +22,34 @@ export function registerInstallHook(): void {
   program
     .command('install-hook')
     .description('Install a pre-commit git hook running projscan ci --changed-only (1.6+)')
-    .option('--threshold <n>', 'min-score threshold for the hook (default 70)', (v) =>
-      parseInt(v, 10),
-    )
+    .option('--threshold <n>', 'min-score threshold for the hook (default 70)')
     .option('--force', 'overwrite an existing pre-commit hook (default: refuse)')
-    .action(async (opts: { threshold?: number; force?: boolean }) => {
+    .action(async (opts: { threshold?: string; force?: boolean }) => {
       setupLogLevel();
       maybeCompactBanner();
       assertFormatSupported('install-hook');
       const rootPath = getRootPath();
       try {
-        await runInstallHook(rootPath, opts.threshold ?? 70, opts.force === true);
+        const threshold =
+          opts.threshold !== undefined ? parseHookThreshold(opts.threshold) : 70;
+        await runInstallHook(rootPath, threshold, opts.force === true);
       } catch (error) {
         console.error(chalk.red(error instanceof Error ? error.message : String(error)));
         process.exit(1);
       }
     });
+}
+
+function parseHookThreshold(value: string): number {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    throw new Error('--threshold must be an integer between 0 and 100');
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 100) {
+    throw new Error('--threshold must be an integer between 0 and 100');
+  }
+  return parsed;
 }
 
 async function runInstallHook(rootPath: string, threshold: number, force: boolean): Promise<void> {

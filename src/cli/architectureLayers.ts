@@ -1,5 +1,3 @@
-import path from 'node:path';
-
 import type { ArchitectureLayer, FileEntry } from '../types.js';
 
 const FRONTEND_DIRS = ['pages', 'components', 'views', 'layouts', 'public', 'app', 'styles'];
@@ -71,8 +69,9 @@ function collectDirectorySignals(files: FileEntry[]): Set<string> {
   const dirs = new Set<string>();
   for (const file of files) {
     if (!file.directory || file.directory === '.') continue;
-    dirs.add(file.directory);
-    const topDir = file.directory.split(path.sep)[0];
+    const normalized = file.directory.replace(/\\/g, '/');
+    dirs.add(normalized);
+    const topDir = normalized.split(/[/\\]/)[0];
     if (topDir) dirs.add(topDir);
   }
   return dirs;
@@ -81,7 +80,7 @@ function collectDirectorySignals(files: FileEntry[]): Set<string> {
 function collectTopLevelDirs(files: FileEntry[]): Set<string> {
   const dirs = new Set<string>();
   for (const file of files) {
-    const topDir = file.directory.split(path.sep)[0];
+    const topDir = file.directory.split(/[/\\]/)[0];
     if (topDir) dirs.add(topDir);
   }
   return dirs;
@@ -124,10 +123,11 @@ function inferServiceTech(files: FileEntry[], serviceDirs: string[]): string[] {
 }
 
 function isInLayerDir(directory: string, layerDir: string): boolean {
+  const normalized = directory.replace(/\\/g, '/');
   return (
-    directory === layerDir ||
-    directory.startsWith(`${layerDir}${path.sep}`) ||
-    directory === `src${path.sep}${layerDir}` ||
-    directory.startsWith(`src${path.sep}${layerDir}${path.sep}`)
+    normalized === layerDir ||
+    normalized.startsWith(`${layerDir}/`) ||
+    normalized === `src/${layerDir}` ||
+    normalized.startsWith(`src/${layerDir}/`)
   );
 }

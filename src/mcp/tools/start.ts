@@ -1,5 +1,6 @@
 import { computeStartReport } from '../../core/start.js';
 import { isWorkplanMode } from '../../core/workplan.js';
+import { resolveContainedReadPath } from '../../utils/containedPath.js';
 import type { WorkplanMode } from '../../types.js';
 import type { McpTool } from './_shared.js';
 
@@ -52,16 +53,25 @@ export const startTool: McpTool = {
       },
     },
   },
-  handler: async (args, rootPath) => ({
-    start: await computeStartReport(rootPath, {
-      mode: readMode(args.mode),
-      intent: typeof args.intent === 'string' ? args.intent : undefined,
-      missionDir: typeof args.mission_dir === 'string' ? args.mission_dir : undefined,
-      maxTasks: readNumber(args.max_tasks),
-      maxRisks: readNumber(args.max_risks),
-      includeHandoff: args.include_handoff === true,
-    }),
-  }),
+  handler: async (args, rootPath) => {
+    const missionDir = typeof args.mission_dir === 'string' ? args.mission_dir : undefined;
+    if (missionDir !== undefined) {
+      await resolveContainedReadPath(rootPath, missionDir, {
+        rejectAbsolute: true,
+        label: 'mission_dir',
+      });
+    }
+    return {
+      start: await computeStartReport(rootPath, {
+        mode: readMode(args.mode),
+        intent: typeof args.intent === 'string' ? args.intent : undefined,
+        missionDir,
+        maxTasks: readNumber(args.max_tasks),
+        maxRisks: readNumber(args.max_risks),
+        includeHandoff: args.include_handoff === true,
+      }),
+    };
+  },
 };
 
 function readMode(value: unknown): WorkplanMode | undefined {

@@ -148,6 +148,19 @@ async function scopeReportToWorkspace(
 }
 
 function normalize(payload: Record<string, unknown>): AuditReport {
+  if (payload.error !== null && typeof payload.error === 'object') {
+    const errObj = payload.error as { summary?: unknown; code?: unknown };
+    const summary =
+      typeof errObj.summary === 'string' && errObj.summary.trim().length > 0
+        ? errObj.summary.trim()
+        : undefined;
+    const code =
+      typeof errObj.code === 'string' && errObj.code.trim().length > 0
+        ? errObj.code.trim()
+        : undefined;
+    return unavailable(summary || code || 'npm audit returned an error');
+  }
+
   // Modern format (npm 7+): { vulnerabilities: { name: { severity, via, range, fixAvailable, ... } }, metadata: { vulnerabilities: { critical, high, ... } } }
   const vulns = payload.vulnerabilities as Record<string, unknown> | undefined;
   const metadata = payload.metadata as { vulnerabilities?: Record<string, number> } | undefined;
@@ -171,9 +184,9 @@ function normalize(payload: Record<string, unknown>): AuditReport {
     findings.push({
       name,
       severity,
-      title: extractTitle(via, name, severity),
-      url: extractUrl(via),
-      cve: extractCves(via),
+      title: extractTitle(entry.via, via, name, severity),
+      url: extractUrl(entry.via),
+      cve: extractCves(entry.via),
       via,
       range: typeof entry.range === 'string' ? entry.range : undefined,
       fixAvailable,
@@ -221,7 +234,22 @@ function normalizeVia(raw: unknown): string[] {
   return out;
 }
 
-function extractTitle(via: string[], name: string, severity: AuditSeverity): string {
+function extractTitle(
+  rawVia: unknown,
+  via: string[],
+  name: string,
+  severity: AuditSeverity,
+): string {
+  if (Array.isArray(rawVia)) {
+    for (const item of rawVia) {
+      if (item && typeof item === 'object' && 'title' in item) {
+        const title = (item as { title: unknown }).title;
+        if (typeof title === 'string' && title.trim().length > 0) {
+          return title.trim();
+        }
+      }
+    }
+  }
   const first = via[0];
   if (first && first !== name) return `${first} (${severity})`;
   return `Vulnerability in ${name} (${severity})`;
@@ -242,9 +270,15 @@ function extractCves(via: unknown): string[] | undefined {
   if (!Array.isArray(via)) return undefined;
   const cves = new Set<string>();
   for (const item of via) {
-    if (item && typeof item === 'object' && 'cwe' in item) {
-      const cwe = (item as { cwe: unknown }).cwe;
-      if (Array.isArray(cwe)) for (const c of cwe) if (typeof c === 'string') cves.add(c);
+    if (item && typeof item === 'object') {
+      const record = item as { cwe?: unknown; cve?: unknown };
+      if (Array.isArray(record.cwe)) {
+        for (const c of record.cwe) if (typeof c === 'string') cves.add(c);
+      }
+      if (typeof record.cve === 'string') cves.add(record.cve);
+      else if (Array.isArray(record.cve)) {
+        for (const c of record.cve) if (typeof c === 'string') cves.add(c);
+      }
     }
   }
   return cves.size > 0 ? [...cves] : undefined;

@@ -348,6 +348,31 @@ test('proof-broker fails cleanly for a non-worktree override path', async () => 
   }
 });
 
+test('proof-broker falls back to cwd when run inside a non-git directory without --worktree/--root', async () => {
+  const nonGitDir = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-cli-proof-broker-nongit-'));
+  await fs.writeFile(
+    path.join(nonGitDir, 'package.json'),
+    `${JSON.stringify({ name: 'nongit-fixture', version: '1.0.0', type: 'module' }, null, 2)}\n`,
+  );
+  await fs.mkdir(path.join(nonGitDir, 'src'), { recursive: true });
+  await fs.writeFile(path.join(nonGitDir, 'src/index.ts'), 'export const value = 1;\n');
+
+  try {
+    const result = await runCli(
+      ['proof-broker', '--intent', 'check non-git directory fallback', '--format', 'json', '--quiet'],
+      nonGitDir,
+    );
+
+    expect(result.exitCode).toBe(0);
+    const report = JSON.parse(result.stdout);
+    expect(report.kind).toBe('proof-broker');
+    expect(canonicalPath(report.target.effectiveWorktreePath)).toBe(canonicalPath(nonGitDir));
+    expect(report.target.gitCommonRoot).toBeNull();
+  } finally {
+    await fs.rm(nonGitDir, { recursive: true, force: true });
+  }
+});
+
 async function git(args: string[]): Promise<void> {
   await execFileAsync('git', args, { cwd: tmp });
 }

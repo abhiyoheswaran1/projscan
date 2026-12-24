@@ -6,6 +6,50 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [5.1.1]
+
+2026-12-24 - "Security, Cross-Tool Interop, and Merge-Gate Hardening"
+
+### Security
+
+- Enforced repo-root containment and symlink checks (`resolveContainedReadPath`)
+  on `feedback_path` and `mission_dir` across all 6 MCP tools (`projscan_prove`,
+  `projscan_assess`, `projscan_passport`, `projscan_proof_broker`,
+  `projscan_review_gate`, `projscan_start`) and core callers, including macOS
+  canonicalized root paths.
+- Eliminated catastrophic ReDoS in `reportPathRedaction.ts` and replaced
+  regex-based glob matching in `prove.ts` and `configIssueRules.ts` with a
+  linear/polynomial DP glob matcher (`globMatch.ts`) supporting `**/foo.ts` and
+  `**/a/**.ts`.
+- Hardened `readSuiteConfig()` against symlinked `.baseframe` directories and
+  neutralized CSV formula injection in `scripts/collect-leads.mjs`.
+
+### Fixed
+
+- Fixed `gate/action.yml` to pass `include-hidden-files: true` to
+  `actions/upload-artifact@v4` (so dot-directory Review Passports upload
+  reliably) and guard `--github` on non-empty `GITHUB_TOKEN`.
+- Scoped `getChangedFiles()` to subdirectories in monorepos so `--changed-only`
+  no longer drops subdirectory issues.
+- Fixed `ci --min-score 0` resetting to `70` and rejected non-numeric thresholds
+  in `ci` and `install-hook`.
+- Fixed `runAudit()` dropping advisory `url`, `cve`, and `title` from npm 7+
+  `via` objects and silently reporting `{"error": ...}` audit failures as clean.
+- Suppressed compact banners and work-hint footers on all machine-readable CLI
+  outputs (`start --resume-json`, `--mission-script`, `--pr-comment`,
+  `mission-proof --write *.json`).
+- Fixed MCP `projscan_session { action: "reset" }` being clobbered by stale
+  in-memory state, hardened `session.json` / `memory.json` / `graph.json`
+  validation and atomic writes, prevented `Object.prototype` mutation on
+  prototype-key paths, and honored explicit `head` refs in `computePrDiff` and
+  `computeReview` as well as `package` scoping in the `review_this_pr` MCP prompt.
+- Fixed `scanRepository()` non-ASCII/quoted filenames via `git ls-files -z`,
+  cross-platform `file.directory` splitting in `architectureCheck` and
+  `architectureLayers`, `fixSuggest` dead-code (`unused-exports-*`) and
+  monorepo `unused-dependency-*` matching, non-git fallback in `proof-broker`,
+  and marking advisory `projscan` exploration commands non-required in
+  `baseframeAssessment.ts`.
+
 ## [5.1.0]
 
 2026-12-23 - "Baseframe Verify Suite, Merge Gate, and Hardening"

@@ -1,8 +1,10 @@
+import path from 'node:path';
 import { computeBugHunt } from './bugHunt.js';
 import { readFeedbackFile } from './feedback.js';
 import { buildProofCards } from './proofCards.js';
 import { computeQualityScorecard } from './qualityScorecard.js';
 import { compareRiskDeltaSnapshots, computeRiskDelta } from './riskDelta.js';
+import { isAbsoluteLike, isLexicallyInsideRoot, resolveContainedReadPath } from '../utils/containedPath.js';
 import type {
   AssessAnswers,
   AssessMode,
@@ -33,7 +35,7 @@ export async function computeAssess(
   const [quality, bugHunt, trustMemory] = await Promise.all([
     computeQualityScorecard(rootPath, { maxRisks: maxCards ?? 5 }),
     computeBugHunt(rootPath, { maxFindings: maxCards ?? 5 }),
-    readOptionalTrustMemory(options.feedbackPath),
+    readOptionalTrustMemory(rootPath, options.feedbackPath),
   ]);
   const preflightVerdict = bugHunt.evidence.preflightVerdict;
   const initialCards = buildProofCards({
@@ -92,11 +94,16 @@ export async function computeAssess(
 }
 
 async function readOptionalTrustMemory(
+  rootPath: string,
   feedbackPath: string | undefined,
 ): Promise<{ path?: string; responses: Awaited<ReturnType<typeof readFeedbackFile>>['responses'] } | undefined> {
   if (!feedbackPath) return undefined;
+  const resolvedPath =
+    !isAbsoluteLike(feedbackPath) || isLexicallyInsideRoot(rootPath, feedbackPath)
+      ? await resolveContainedReadPath(rootPath, feedbackPath, { label: 'feedbackPath' })
+      : path.resolve(feedbackPath);
   try {
-    const feedback = await readFeedbackFile(feedbackPath);
+    const feedback = await readFeedbackFile(resolvedPath);
     return { path: feedbackPath, responses: feedback.responses };
   } catch (error) {
     if (isNodeErrorCode(error, 'ENOENT')) return undefined;

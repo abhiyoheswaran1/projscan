@@ -18,7 +18,10 @@ const TOOLING_SETUP_ISSUES = new Set([
 const PREVIEW_RULES: PreviewRule[] = [
   {
     matches: (issue) => issue.id.startsWith('unused-dependency-'),
-    headline: (issue) => `Remove or wire up "${parseDepName(issue.id)}".`,
+    headline: (issue) => {
+      const manifestPath = issue.locations?.find((loc) => loc.file?.endsWith('package.json'))?.file;
+      return `Remove or wire up "${parseDepName(issue.id, manifestPath)}".`;
+    },
   },
   {
     matches: (issue) => issue.id === 'dep-risk-no-lockfile',
@@ -42,7 +45,10 @@ const PREVIEW_RULES: PreviewRule[] = [
     headline: () => 'Split the directory by domain.',
   },
   {
-    matches: (issue) => issue.id === 'dead-code' || issue.id.startsWith('dead-code-'),
+    matches: (issue) =>
+      issue.id === 'dead-code' ||
+      issue.id.startsWith('dead-code-') ||
+      issue.id.startsWith('unused-exports-'),
     headline: () =>
       'Confirm with `projscan_semantic_graph { query: { direction: "importers", file: "<file>" } }` then delete or expose.',
   },

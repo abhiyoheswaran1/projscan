@@ -169,6 +169,31 @@ describe('computePrDiff', () => {
     expect(r.filesRemoved).toEqual([]);
     expect(r.totalFilesChanged).toBe(0);
   });
+
+  it('checks out an explicit non-HEAD ref instead of reading the current working tree', async () => {
+    await setupRepo();
+    await write('package.json', JSON.stringify({ name: 'x' }));
+    await write('src/c1.ts', `export const c1 = 1;\n`);
+    await git(['add', '.']);
+    await git(['commit', '-q', '-m', 'C1']);
+
+    await write('src/c2.ts', `export const c2 = 2;\n`);
+    await git(['add', '.']);
+    await git(['commit', '-q', '-m', 'C2']);
+
+    await write('src/c3.ts', `export const c3 = 3;\n`);
+    await git(['add', '.']);
+    await git(['commit', '-q', '-m', 'C3']);
+
+    const r = await computePrDiff(tmp, { base: 'HEAD~2', head: 'HEAD~1' });
+
+    expect(r.available).toBe(true);
+    expect(r.filesAdded).toEqual(['src/c2.ts']);
+    expect(r.filesAdded).not.toContain('src/c3.ts');
+    expect(r.filesRemoved).toEqual([]);
+    expect(r.filesModified).toEqual([]);
+    expect(r.totalFilesChanged).toBe(1);
+  });
 });
 
 describe('diffGraphs', () => {

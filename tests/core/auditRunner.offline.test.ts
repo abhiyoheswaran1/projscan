@@ -44,3 +44,90 @@ test('offline mode returns unavailable without spawning npm audit', async () => 
   expect(report.reason).toContain('PROJSCAN_OFFLINE');
   expect(execFile).not.toHaveBeenCalled();
 });
+
+test('extracts url, cve/cwe, and advisory title from npm 7+ object via entries', async () => {
+  vi.mocked(execFile).mockImplementationOnce(((_cmd: unknown, _args: unknown, _opts: unknown, callback: (err: Error | null, res: { stdout: string; stderr: string }) => void) => {
+    callback(null, {
+      stdout: JSON.stringify({
+        vulnerabilities: {
+          lodash: {
+            name: 'lodash',
+            severity: 'high',
+            range: '<4.17.21',
+            fixAvailable: true,
+            via: [
+              {
+                source: 1096727,
+                name: 'lodash',
+                dependency: 'lodash',
+                title: 'Prototype Pollution in lodash',
+                url: 'https://github.com/advisories/GHSA-jf85-cpcp-j695',
+                severity: 'high',
+                cwe: ['CWE-1321'],
+              },
+            ],
+          },
+        },
+        metadata: { vulnerabilities: { critical: 0, high: 1, moderate: 0, low: 0, info: 0 } },
+      }),
+      stderr: '',
+    });
+  }) as unknown as typeof execFile);
+
+  const report = await runAudit(tmp);
+
+  expect(report.available).toBe(true);
+  expect(report.findings).toHaveLength(1);
+  expect(report.findings[0]).toMatchObject({
+    name: 'lodash',
+    severity: 'high',
+    title: 'Prototype Pollution in lodash',
+    url: 'https://github.com/advisories/GHSA-jf85-cpcp-j695',
+    cve: ['CWE-1321'],
+    via: ['lodash'],
+  });
+});
+
+test('returns unavailable when npm audit emits a JSON error payload instead of vulnerabilities', async () => {
+  vi.mocked(execFile).mockImplementationOnce(((_cmd: unknown, _args: unknown, _opts: unknown, callback: (err: Error | null, res: { stdout: string; stderr: string }) => void) => {
+    const err = Object.assign(new Error('Command failed'), {
+      stdout: JSON.stringify({
+        error: {
+          code: 'ENOTFOUND',
+          summary: 'request to https://registry.npmjs.org/-/npm/v1/security/audits failed',
+        },
+      }),
+    });
+    callback(err, { stdout: '', stderr: '' });
+  }) as unknown as typeof execFile);
+
+  const report = await runAudit(tmp);
+
+  expect(report.available).toBe(false);
+  expect(report.reason).toBe('request to https://registry.npmjs.org/-/npm/v1/security/audits failed');
+  expect(report.findings).toEqual([]);
+});
+
+test('falls back to error.code or default message when npm audit error omits summary', async () => {
+  vi.mocked(execFile).mockImplementationOnce(((_cmd: unknown, _args: unknown, _opts: unknown, callback: (err: Error | null, res: { stdout: string; stderr: string }) => void) => {
+    callback(null, {
+      stdout: JSON.stringify({ error: { code: 'ENOAUDIT' } }),
+      stderr: '',
+    });
+  }) as unknown as typeof execFile);
+
+  const withCode = await runAudit(tmp);
+  expect(withCode.available).toBe(false);
+  expect(withCode.reason).toBe('ENOAUDIT');
+
+  vi.mocked(execFile).mockImplementationOnce(((_cmd: unknown, _args: unknown, _opts: unknown, callback: (err: Error | null, res: { stdout: string; stderr: string }) => void) => {
+    callback(null, {
+      stdout: JSON.stringify({ error: {} }),
+      stderr: '',
+    });
+  }) as unknown as typeof execFile);
+
+  const emptyErr = await runAudit(tmp);
+  expect(emptyErr.available).toBe(false);
+  expect(emptyErr.reason).toBe('npm audit returned an error');
+});

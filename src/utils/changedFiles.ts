@@ -44,6 +44,7 @@ export async function getChangedFiles(
 ): Promise<ChangedFilesResult> {
   const target = await resolveGitWorktreeTarget(rootPath).catch(() => null);
   const gitCwd = target?.effectiveWorktreePath ?? rootPath;
+  const subPrefix = subdirectoryPrefixFor(target);
   const isRepo = await isGitRepo(gitCwd);
   if (!isRepo) {
     return withTargetMetadata(
@@ -87,7 +88,9 @@ export async function getChangedFiles(
       continue;
     }
     try {
-      const { files, uncommittedFiles } = await diffNames(gitCwd, ref);
+      const raw = await diffNames(gitCwd, ref);
+      const files = scopeToSubdirectory(raw.files, subPrefix);
+      const uncommittedFiles = scopeToSubdirectory(raw.uncommittedFiles, subPrefix);
       return withTargetMetadata(
         { available: true, baseRef: ref, files, uncommittedFiles },
         target,
@@ -119,7 +122,7 @@ export async function getChangedFiles(
 
   // Last resort: include uncommitted changes only
   try {
-    const files = await statusNames(gitCwd);
+    const files = scopeToSubdirectory(await statusNames(gitCwd), subPrefix);
     if (files.length > 0) {
       return withTargetMetadata(
         { available: true, baseRef: '(working tree)', files, uncommittedFiles: files },
@@ -140,6 +143,23 @@ export async function getChangedFiles(
     },
     target,
   );
+}
+
+function subdirectoryPrefixFor(target: GitWorktreeTarget | null): string | null {
+  if (!target) return null;
+  const rel = path.relative(target.effectiveWorktreePath, target.requestedPath);
+  if (!rel || rel === '.' || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+    return null;
+  }
+  return `${rel.split(path.sep).join('/')}/`;
+}
+
+function scopeToSubdirectory(files: string[], subPrefix: string | null): string[] {
+  if (!subPrefix) return files;
+  return files
+    .filter((file) => file.startsWith(subPrefix))
+    .map((file) => file.slice(subPrefix.length))
+    .filter((file) => !isProjscanArtifactPath(file));
 }
 
 function withTargetMetadata(

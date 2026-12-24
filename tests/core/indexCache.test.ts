@@ -118,4 +118,11 @@ describe('indexCache', () => {
     const loaded = await loadCachedGraph(tmp);
     expect(loaded).toBeUndefined();
   });
+
+  it('ignores caches whose files field is missing or not an array', async () => {
+    const dir = path.join(tmp, '.projscan-cache');
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'graph.json'), JSON.stringify({ version: 10 }));
+    expect(await loadCachedGraph(tmp)).toBeUndefined();
+  });
 });

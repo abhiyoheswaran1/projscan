@@ -1,5 +1,6 @@
 import { computeReviewGate } from '../../core/reviewGate.js';
 import { loadConfig } from '../../utils/config.js';
+import { resolveContainedReadPath } from '../../utils/containedPath.js';
 import type { McpTool } from './_shared.js';
 
 export const reviewGateTool: McpTool = {
@@ -52,6 +53,13 @@ export const reviewGateTool: McpTool = {
     },
   },
   handler: async (args, rootPath) => {
+    const feedbackPath = stringArg(args.feedback_path);
+    if (feedbackPath !== undefined) {
+      await resolveContainedReadPath(rootPath, feedbackPath, {
+        rejectAbsolute: true,
+        label: 'feedback_path',
+      });
+    }
     const { config } = await loadConfig(rootPath);
     return {
       reviewGate: await computeReviewGate(rootPath, {
@@ -61,7 +69,7 @@ export const reviewGateTool: McpTool = {
         outputPassportPath: stringArg(args.output_passport_path),
         outputPath: stringArg(args.output_path),
         maxFiles: finiteNumberArg(args.max_files),
-        feedbackPath: stringArg(args.feedback_path),
+        feedbackPath,
         baseRef: stringArg(args.base_ref),
         ledgerPath: stringArg(args.ledger_path),
         proofRecipes: config.proofRecipes,

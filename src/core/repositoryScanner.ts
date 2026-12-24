@@ -120,7 +120,7 @@ async function listGitVisibleFiles(
   try {
     await execFileAsync('git', ['rev-parse', '--is-inside-work-tree'], { cwd: rootPath });
     const [{ stdout }, ignoredFileCount] = await Promise.all([
-      execFileAsync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
+      execFileAsync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
         cwd: rootPath,
         maxBuffer: 32 * 1024 * 1024,
       }),
@@ -136,7 +136,7 @@ async function countGitIgnoredFiles(rootPath: string): Promise<number> {
   try {
     const { stdout } = await execFileAsync(
       'git',
-      ['ls-files', '--others', '--ignored', '--exclude-standard'],
+      ['ls-files', '-z', '--others', '--ignored', '--exclude-standard'],
       {
         cwd: rootPath,
         maxBuffer: 32 * 1024 * 1024,
@@ -149,7 +149,7 @@ async function countGitIgnoredFiles(rootPath: string): Promise<number> {
 }
 
 function parseGitFileList(stdout: string): string[] {
-  return stdout.split('\n').filter((line) => line.length > 0);
+  return stdout.split('\0').filter((line) => line.length > 0);
 }
 
 function buildDirectoryTree(files: FileEntry[], rootPath: string): DirectoryNode {

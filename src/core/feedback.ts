@@ -48,8 +48,11 @@ export async function createFeedbackTemplate(
   return artifact;
 }
 
-export async function readFeedbackFile(filePath: string): Promise<DogfoodFeedbackInput> {
-  const resolved = path.resolve(filePath);
+export async function readFeedbackFile(
+  filePath: string,
+  rootPath?: string,
+): Promise<DogfoodFeedbackInput> {
+  const resolved = rootPath ? path.resolve(rootPath, filePath) : path.resolve(filePath);
   const raw = await fs.readFile(resolved, 'utf8');
   const parsed = JSON.parse(raw) as unknown;
   return normalizeFeedbackInput(parsed);

@@ -1,5 +1,6 @@
 import { computeProve } from '../../core/prove.js';
 import { loadConfig } from '../../utils/config.js';
+import { resolveContainedReadPath } from '../../utils/containedPath.js';
 import type { McpTool } from './_shared.js';
 
 export const proveTool: McpTool = {
@@ -68,6 +69,13 @@ export const proveTool: McpTool = {
     },
   },
   handler: async (args, rootPath) => {
+    const feedbackPath = stringArg(args.feedback_path);
+    if (feedbackPath !== undefined) {
+      await resolveContainedReadPath(rootPath, feedbackPath, {
+        rejectAbsolute: true,
+        label: 'feedback_path',
+      });
+    }
     const { config } = await loadConfig(rootPath);
     const changed = args.changed === true;
     return {
@@ -77,7 +85,7 @@ export const proveTool: McpTool = {
         contractPath: stringArg(args.contract_path),
         saveContractPath: stringArg(args.save_contract_path),
         maxFiles: finiteNumberArg(args.max_files),
-        feedbackPath: stringArg(args.feedback_path),
+        feedbackPath,
         baseRef: stringArg(args.base_ref),
         ledgerPath: stringArg(args.ledger_path),
         recordCommand: stringArg(args.record_command),

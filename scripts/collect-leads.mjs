@@ -78,7 +78,8 @@ export function cleanCompany(company) {
 }
 
 export function escapeCsvCell(value) {
-  const str = value === null || value === undefined ? '' : String(value);
+  const raw = value === null || value === undefined ? '' : String(value);
+  const str = /^[\t\r ]*[=+\-@]/.test(raw) ? `'${raw}` : raw;
   if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

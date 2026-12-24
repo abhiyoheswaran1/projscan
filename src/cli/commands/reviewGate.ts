@@ -36,7 +36,7 @@ export function registerReviewGate(): void {
   )
     .action(async (cmdOpts) => {
       setupLogLevel();
-      maybeCompactBanner();
+      maybeCompactBanner({ machineReadable: Boolean(cmdOpts.prComment || cmdOpts.ci) });
       const format = assertFormatSupported('review-gate');
 
       try {

@@ -28,7 +28,7 @@ export function registerEvidencePack(): void {
     .option('--max-findings <count>', 'maximum bug-hunt findings to include', parsePositiveInt)
     .action(async (cmdOpts) => {
       setupLogLevel();
-      maybeCompactBanner();
+      maybeCompactBanner({ machineReadable: Boolean(cmdOpts.prComment) });
       const format = assertFormatSupported('evidence-pack');
 
       try {

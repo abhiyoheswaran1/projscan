@@ -41,29 +41,33 @@ const TEMPLATES: Template[] = [
   // ── Dependencies ──────────────────────────────────────────
   {
     match: (i) => i.id.startsWith('unused-dependency-'),
-    render: (i) => ({
-      issueId: i.id,
-      severity: i.severity,
-      category: i.category,
-      headline: `Unused dependency: ${parseDepName(i.id)}`,
-      why:
-        'Declaring a package you never import bloats install size, slows CI, and confuses reviewers about what the project actually depends on. ' +
-        'projscan flags it because no source file under this manifest imports the name.',
-      where: i.locations ?? [],
-      instruction:
-        `Either (a) remove "${parseDepName(i.id)}" from the relevant package.json dependencies/devDependencies block, or ` +
-        `(b) confirm it's used implicitly (e.g. plugin loaded by tooling, type-only import) and add it to .projscanrc \`disableRules: ["${i.id}"]\` ` +
-        'so projscan stops flagging it. Run the test suite + a build after the change.',
-      suggestedTest:
-        'After removal: `npm install && npm test && npm run build`. CI must pass on all three matrix entries.',
-    }),
+    render: (i, ctx) => {
+      const manifestPath = pickManifestPath(i.locations, ctx.rootPath);
+      const depName = parseDepName(i.id, manifestPath);
+      return {
+        issueId: i.id,
+        severity: i.severity,
+        category: i.category,
+        headline: `Unused dependency: ${depName}`,
+        why:
+          'Declaring a package you never import bloats install size, slows CI, and confuses reviewers about what the project actually depends on. ' +
+          'projscan flags it because no source file under this manifest imports the name.',
+        where: i.locations ?? [],
+        instruction:
+          `Either (a) remove "${depName}" from the relevant package.json dependencies/devDependencies block, or ` +
+          `(b) confirm it's used implicitly (e.g. plugin loaded by tooling, type-only import) and add it to .projscanrc \`disableRules: ["${i.id}"]\` ` +
+          'so projscan stops flagging it. Run the test suite + a build after the change.',
+        suggestedTest:
+          'After removal: `npm install && npm test && npm run build`. CI must pass on all three matrix entries.',
+      };
+    },
     buildApplyPlan: async (i, ctx) => {
       // Patch package.json to remove the dep from dependencies / devDependencies.
       // Targets the package.json the issue's location points at; falls back to
       // the root package.json when no location is available.
-      const depName = parseDepName(i.id);
-      if (!depName) return null;
       const manifestPath = pickManifestPath(i.locations, ctx.rootPath);
+      const depName = parseDepName(i.id, manifestPath);
+      if (!depName || depName === '<unknown>') return null;
       const abs = path.join(ctx.rootPath, manifestPath);
       let raw: string;
       try {
@@ -206,7 +210,10 @@ const TEMPLATES: Template[] = [
     }),
   },
   {
-    match: (i) => i.id === 'dead-code' || i.id.startsWith('dead-code-'),
+    match: (i) =>
+      i.id === 'dead-code' ||
+      i.id.startsWith('dead-code-') ||
+      i.id.startsWith('unused-exports-'),
     render: (i) => ({
       issueId: i.id,
       severity: i.severity,
@@ -219,7 +226,7 @@ const TEMPLATES: Template[] = [
       instruction:
         'For each flagged file: confirm with `projscan_semantic_graph { query: { direction: "importers", file: "<file>" } }`. ' +
         "If the result is genuinely empty AND this isn't package.json#main / #exports, delete the file (or just the unused exports). " +
-        'If it IS public surface (entry point, re-exported), add it to package.json#exports or list the file in .projscanrc `disableRules: ["dead-code"]`.',
+        `If it IS public surface (entry point, re-exported), add it to package.json#exports or list the file in .projscanrc \`disableRules: ["${i.id}"]\`.`,
     }),
   },
   // ── Test / lint / format presence ─────────────────────────

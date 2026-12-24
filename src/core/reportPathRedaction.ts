@@ -66,7 +66,7 @@ function pathReferenceRegExp(filePath: string): RegExp {
   const normalized = filePath.replace(/\\/g, '/');
   const pathPattern = normalized.split('/').map(escapeRegExp).join(String.raw`[\\/]`);
   const tokenEnd = String.raw`(?=$|[\s'"()[\]{}<>.,;:!?#])`;
-  return new RegExp(String.raw`(?:\S+[\\/])*` + pathPattern + tokenEnd, 'g');
+  return new RegExp(String.raw`[\\/]*(?:[^\s\\/]+[\\/]+)*` + pathPattern + tokenEnd, 'g');
 }
 
 function escapeRegExp(value: string): string {

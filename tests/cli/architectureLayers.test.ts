@@ -46,6 +46,29 @@ describe('buildArchitectureLayers', () => {
       { name: 'Application', technologies: ['Unknown'], directories: ['tools'] },
     ]);
   });
+
+  it('recognizes layers regardless of POSIX or Windows separators in file.directory', () => {
+    const winFiles: FileEntry[] = [
+      {
+        relativePath: 'src\\components\\Button.tsx',
+        absolutePath: 'C:\\repo\\src\\components\\Button.tsx',
+        extension: '.tsx',
+        sizeBytes: 100,
+        directory: 'src\\components',
+      },
+      {
+        relativePath: 'src\\services\\auth.ts',
+        absolutePath: 'C:\\repo\\src\\services\\auth.ts',
+        extension: '.ts',
+        sizeBytes: 100,
+        directory: 'src\\services',
+      },
+    ];
+    expect(buildArchitectureLayers(winFiles, ['React'])).toEqual([
+      { name: 'Frontend', technologies: ['React'], directories: ['components'] },
+      { name: 'Services', technologies: ['TypeScript'], directories: ['services'] },
+    ]);
+  });
 });
 
 function file(relativePath: string, extension = '.ts'): FileEntry {

@@ -29,7 +29,7 @@ interface StartExitDependencies {
 
 export interface StartActionDependencies extends StartExitDependencies {
   setupLogLevel(): void;
-  maybeCompactBanner(): void;
+  maybeCompactBanner(options?: { machineReadable?: boolean }): void;
   assertFormatSupported(commandName: string): ReportFormat;
   getRootPath(): string;
   computeStartReport(rootPath: string, options: ComputeStartOptions): Promise<StartReport>;
@@ -69,7 +69,7 @@ export async function runStartAction(
   deps: StartActionDependencies = defaultStartActionDependencies,
 ): Promise<void> {
   deps.setupLogLevel();
-  deps.maybeCompactBanner();
+  deps.maybeCompactBanner({ machineReadable: isMachineReadableStartOption(cmdOpts) });
   const format = deps.assertFormatSupported('start');
   const mode = parseStartMode(cmdOpts.mode, deps);
   const rootPath = deps.getRootPath();
@@ -123,4 +123,25 @@ export function parsePositiveInt(value: string): number {
 
 function stringOption(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
+}
+
+function isMachineReadableStartOption(options: StartCommandOptions): boolean {
+  return Boolean(
+    options.resumeJson ||
+      options.handoffJson ||
+      options.reviewGateJson ||
+      options.reviewPolicy ||
+      options.shortcutsJson ||
+      options.nextToolCall ||
+      options.readyToolCalls ||
+      options.missionScript ||
+      options.nextCommand ||
+      options.proofCommands ||
+      options.checklist ||
+      options.runbook ||
+      options.taskCard ||
+      options.reviewGate ||
+      options.reviewReplies ||
+      options.handoffPrompt,
+  );
 }

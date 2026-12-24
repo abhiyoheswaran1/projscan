@@ -331,4 +331,23 @@ describe('getChangedFiles', () => {
     expect(result.effectiveWorktreeBranch).toBe('agent-b');
     expect(result.effectiveWorktreeHead).toBe(linkedHead);
   });
+
+  it('filters and strips the subdirectory prefix when called on a strict subdirectory', async () => {
+    await fs.mkdir(path.join(repo, 'packages', 'api', 'src'), { recursive: true });
+    await fs.mkdir(path.join(repo, 'packages', 'web', 'src'), { recursive: true });
+    await fs.writeFile(path.join(repo, 'packages', 'api', 'src', 'a.ts'), 'export const a = 1;\n');
+    await fs.writeFile(path.join(repo, 'packages', 'web', 'src', 'b.ts'), 'export const b = 1;\n');
+    await git(repo, ['add', '.']);
+    await git(repo, ['commit', '-q', '-m', 'initial']);
+
+    await fs.writeFile(path.join(repo, 'packages', 'api', 'src', 'a.ts'), 'export const a = 2;\n');
+    await fs.writeFile(path.join(repo, 'packages', 'web', 'src', 'b.ts'), 'export const b = 2;\n');
+    await git(repo, ['add', '.']);
+    await git(repo, ['commit', '-q', '-m', 'modify both packages']);
+
+    const result = await getChangedFiles(path.join(repo, 'packages/api'), 'HEAD~1');
+
+    expect(result.available).toBe(true);
+    expect(result.files).toEqual(['src/a.ts']);
+  });
 });

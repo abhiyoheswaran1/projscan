@@ -281,4 +281,27 @@ describe('workHint CLI integration', () => {
     expect(errorResult.stdout).not.toContain(WORK_HINT_LINE);
     expect(errorResult.stderr).not.toContain(WORK_HINT_LINE);
   });
+
+  test('suppresses banner and work hint for machine-readable flags without --quiet', async () => {
+    const startResume = await runCli(['start', '--resume-json']);
+    expect(startResume.exitCode).toBe(0);
+    expect(startResume.stdout).not.toContain(WORK_HINT_LINE);
+    expect(startResume.stdout).not.toContain('projscan v');
+    expect(() => JSON.parse(startResume.stdout)).not.toThrow();
+
+    const reviewGatePr = await runCli(['review-gate', '--pr-comment']);
+    expect(reviewGatePr.exitCode).toBe(0);
+    expect(reviewGatePr.stdout).not.toContain(WORK_HINT_LINE);
+    expect(reviewGatePr.stdout).not.toContain('projscan v');
+    expect(reviewGatePr.stdout.trimStart().startsWith('## ')).toBe(true);
+
+    const missionProofOut = path.join(tmp, 'mission-proof-out.json');
+    const missionWrite = await runCli(['mission-proof', '--write', missionProofOut]);
+    expect(missionWrite.exitCode).toBe(0);
+    expect(missionWrite.stdout).not.toContain(WORK_HINT_LINE);
+    expect(missionWrite.stdout).not.toContain('projscan v');
+    const writeSummary = JSON.parse(missionWrite.stdout) as { writtenTo: string; format: string };
+    expect(writeSummary.format).toBe('json');
+    expect(writeSummary.writtenTo).toBe(missionProofOut);
+  });
 });

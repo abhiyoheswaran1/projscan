@@ -170,6 +170,61 @@ test('projscan_prove records and replays proof ledger evidence', async () => {
   );
 });
 
+test('projscan_prove resolves repo-relative feedback_path against rootPath and rejects traversal, absolute, and escaping symlinks', async () => {
+  const handler = getToolHandler('projscan_prove');
+  expect(handler).toBeDefined();
+
+  await fs.writeFile(
+    path.join(tmp, '.projscan-feedback.json'),
+    JSON.stringify({
+      schemaVersion: 1,
+      responses: [{ repo: 'fixture', pr: '7', useful: false, noisyFindings: ['scope'] }],
+    }),
+  );
+
+  const ok = (await handler?.(
+    {
+      intent: 'split bugHunt.ts into modules',
+      feedback_path: '.projscan-feedback.json',
+    },
+    tmp,
+  )) as { prove: ProveReport };
+  expect(ok.prove.contract?.trustMemory.status).toBe('needs-tuning');
+
+  await expect(
+    handler?.(
+      { intent: 'split bugHunt.ts', feedback_path: '../outside-feedback.json' },
+      tmp,
+    ),
+  ).rejects.toThrow(/project root/i);
+
+  await expect(
+    handler?.(
+      {
+        intent: 'split bugHunt.ts',
+        feedback_path: path.join(tmp, '.projscan-feedback.json'),
+      },
+      tmp,
+    ),
+  ).rejects.toThrow(/repo-relative/i);
+
+  const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-prove-outside-'));
+  try {
+    const outsideFile = path.join(outsideDir, 'secret.json');
+    await fs.writeFile(outsideFile, JSON.stringify({ schemaVersion: 1, responses: [] }));
+    await fs.symlink(outsideFile, path.join(tmp, 'escaped-feedback.json'));
+
+    await expect(
+      handler?.(
+        { intent: 'split bugHunt.ts', feedback_path: 'escaped-feedback.json' },
+        tmp,
+      ),
+    ).rejects.toThrow(/project root/i);
+  } finally {
+    await fs.rm(outsideDir, { recursive: true, force: true });
+  }
+});
+
 async function git(args: string[]): Promise<void> {
   await execFileAsync('git', args, { cwd: tmp });
 }

@@ -45,6 +45,22 @@ export async function buildDefaultSuiteConfig(
 
 export async function readSuiteConfig(root: string): Promise<BaseframeSuiteConfigV1 | null> {
   const resolvedRoot = path.resolve(root);
+  const baseframeDir = path.join(resolvedRoot, '.baseframe');
+  const dirStat = await lstatOptional(baseframeDir);
+  if (!dirStat) return null;
+  if (dirStat.isSymbolicLink()) {
+    throw new Error(`Refusing to read symlinked Baseframe directory: ${baseframeDir}`);
+  }
+  if (!dirStat.isDirectory()) {
+    throw new Error(`Baseframe directory path is not a directory: ${baseframeDir}`);
+  }
+  const rootReal = await fs.realpath(resolvedRoot);
+  const dirReal = await fs.realpath(baseframeDir);
+  const dirRel = path.relative(rootReal, dirReal);
+  if (dirRel === '..' || dirRel.startsWith(`..${path.sep}`) || path.isAbsolute(dirRel)) {
+    throw new Error(`Baseframe directory escapes repository root: ${baseframeDir}`);
+  }
+
   const configPath = path.join(resolvedRoot, BASEFRAME_SUITE_CONFIG_PATH);
   const stat = await lstatOptional(configPath);
   if (!stat) return null;
@@ -53,6 +69,11 @@ export async function readSuiteConfig(root: string): Promise<BaseframeSuiteConfi
   }
   if (!stat.isFile()) {
     throw new Error(`Baseframe suite config path is not a file: ${configPath}`);
+  }
+  const configReal = await fs.realpath(configPath);
+  const configRel = path.relative(rootReal, configReal);
+  if (configRel === '..' || configRel.startsWith(`..${path.sep}`) || path.isAbsolute(configRel)) {
+    throw new Error(`Baseframe suite config escapes repository root: ${configPath}`);
   }
 
   let parsed: unknown;

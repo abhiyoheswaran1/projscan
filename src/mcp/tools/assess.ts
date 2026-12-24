@@ -1,4 +1,5 @@
 import { computeAssess } from '../../core/assess.js';
+import { resolveContainedReadPath } from '../../utils/containedPath.js';
 import type { AssessMode } from '../../types/assess.js';
 import type { McpTool } from './_shared.js';
 
@@ -34,17 +35,26 @@ export const assessTool: McpTool = {
       },
     },
   },
-  handler: async (args, rootPath) => ({
-    assess: await computeAssess(rootPath, {
-      goal: typeof args.goal === 'string' ? args.goal : undefined,
-      mode: parseMode(args.mode),
-      maxCards:
-        typeof args.max_cards === 'number' && Number.isFinite(args.max_cards)
-          ? args.max_cards
-          : undefined,
-      feedbackPath: typeof args.feedback_path === 'string' ? args.feedback_path : undefined,
-    }),
-  }),
+  handler: async (args, rootPath) => {
+    const feedbackPath = typeof args.feedback_path === 'string' ? args.feedback_path : undefined;
+    if (feedbackPath !== undefined) {
+      await resolveContainedReadPath(rootPath, feedbackPath, {
+        rejectAbsolute: true,
+        label: 'feedback_path',
+      });
+    }
+    return {
+      assess: await computeAssess(rootPath, {
+        goal: typeof args.goal === 'string' ? args.goal : undefined,
+        mode: parseMode(args.mode),
+        maxCards:
+          typeof args.max_cards === 'number' && Number.isFinite(args.max_cards)
+            ? args.max_cards
+            : undefined,
+        feedbackPath,
+      }),
+    };
+  },
 };
 
 function parseMode(value: unknown): AssessMode | undefined {

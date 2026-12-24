@@ -358,4 +358,23 @@ describe('reportScope', () => {
       'Internal file redacted-path-1 differs from https://example.com/docs/src/private/secret.ts.',
     );
   });
+
+  it('redacts deeply nested non-matching paths in linear time without backtracking', () => {
+    const adversarial = `${'a/'.repeat(60)}other.js`;
+    const start = performance.now();
+    const scoped = applyReportControlsToIssues(
+      [
+        {
+          ...issue('redos-guard', ['src/private/target.ts']),
+          title: adversarial,
+          description: `See ${adversarial} and /${adversarial} in logs`,
+        },
+      ],
+      { scopes: ['src/private'], redactPaths: true },
+    );
+    const elapsedMs = performance.now() - start;
+
+    expect(elapsedMs).toBeLessThan(50);
+    expect(scoped).toHaveLength(1);
+  });
 });

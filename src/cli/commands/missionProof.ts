@@ -83,7 +83,10 @@ export function registerMissionProof(): void {
     .option('--summary', 'print one compact Mission Proof status line for terminal logs')
     .action(async (cmdOpts) => {
       setupLogLevel();
-      maybeCompactBanner();
+      const isJsonWrite =
+        typeof cmdOpts.write === 'string' &&
+        path.extname(cmdOpts.write.trim()).toLowerCase() === '.json';
+      maybeCompactBanner({ machineReadable: isJsonWrite });
       try {
         const rootPath = getRootPath();
         if (cmdOpts.list === true) {
