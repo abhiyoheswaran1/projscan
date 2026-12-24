@@ -7,7 +7,7 @@
   },
   "taskId": "projscan-marathon-01",
   "intent": "Fix 21 Pass 1+2 security and reliability bugs and release projscan 5.1.1",
-  "generatedAt": "2026-12-24T09:10:20.245Z",
+  "generatedAt": "2026-12-24T20:17:30.467Z",
   "repository": {
     "root": "/private/tmp/bf-assess-ps",
     "commit": "6207b645dd29a53675192b95cb0f6c0405de6801"
@@ -117,7 +117,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -125,7 +125,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -133,7 +133,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -141,7 +141,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -149,7 +149,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -157,7 +157,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -165,7 +165,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -173,7 +173,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -181,7 +181,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -189,7 +189,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -197,7 +197,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -205,7 +205,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -213,7 +213,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -221,7 +221,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -229,7 +229,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -237,7 +237,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -245,7 +245,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -253,7 +253,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -261,7 +261,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -269,7 +269,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -277,7 +277,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -285,7 +285,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -293,7 +293,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -301,7 +301,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -309,7 +309,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -317,7 +317,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -325,7 +325,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -333,7 +333,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -341,7 +341,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -349,7 +349,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -357,7 +357,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -365,7 +365,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -373,7 +373,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -389,7 +389,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -421,7 +421,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     },
     {
@@ -429,7 +429,7 @@
       "priority": "high",
       "reasons": [
         "Resolve preflight coordination signal",
-        "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+        "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
       ]
     }
   ],

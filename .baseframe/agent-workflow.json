@@ -2,8 +2,8 @@
   "schemaVersion": "1.0",
   "taskId": "projscan-marathon-01",
   "intent": "Fix 21 Pass 1+2 security and reliability bugs and release projscan 5.1.1",
-  "createdAt": "2026-12-24T09:13:27.817Z",
-  "updatedAt": "2026-12-24T09:14:42.849Z",
+  "createdAt": "2026-12-24T20:17:53.090Z",
+  "updatedAt": "2026-12-24T20:18:19.192Z",
   "tools": {
     "projscan": {
       "status": "completed",

@@ -8,7 +8,7 @@
   "taskId": "projscan-marathon-01",
   "intent": "Fix 21 Pass 1+2 security and reliability bugs and release projscan 5.1.1",
   "title": "Fix Pass 1+2 security and reliability bugs (v5.1.1)",
-  "createdAt": "2026-12-24T09:13:27.817Z",
+  "createdAt": "2026-12-24T20:17:53.090Z",
   "sourceAssessment": {
     "path": ".baseframe/evidence/projscan-marathon-01/projscan-assessment.json",
     "producerVersion": "5.1.1",
@@ -61,6 +61,7 @@
       "gate/**",
       "scripts/**",
       "docs/**",
+      ".github/mcp-registry/**",
       "CHANGELOG.md",
       "package.json",
       "package-lock.json"
@@ -70,231 +71,231 @@
         "path": ".agentflight/config.json",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/current/session.json",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-1.claim",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-2.claim",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-3.claim",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-4.claim",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-5.claim",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/.verification-6.claim",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-1.stderr.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-1.stdout.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-2.stderr.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-2.stdout.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-3.stderr.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-3.stdout.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-4.stderr.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-4.stdout.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-5.stderr.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-5.stdout.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-6.stderr.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/evidence/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan/verification-6.stdout.txt",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-review-passport.json",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/reports/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan-review-passport.md",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".agentflight/sessions/af-20261224-074412-dogfood-baseframe-verify-suite-and-merge-gate-action-on-projscan.json",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".baseframe/agent-workflow.json",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".baseframe/config.json",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".baseframe/evidence/dogfood-baseframe-verify-01/agentflight-result.json",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".baseframe/evidence/dogfood-baseframe-verify-01/agentloopkit-task.json",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".baseframe/evidence/dogfood-baseframe-verify-01/projscan-assessment.json",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".github/workflows/baseframe-gate.yml",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".veris/.gitignore",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": ".veris/config.json",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": "CLAUDE.md",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": "eslint.config.js",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
@@ -308,7 +309,7 @@
         "path": "src/core/baseframeAssessment.ts",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
@@ -336,14 +337,14 @@
         "path": "tests/core/baseframeAssessment.test.ts",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       },
       {
         "path": "vitest.config.ts",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ]
       }
     ],
@@ -354,7 +355,7 @@
   "acceptanceCriteria": [
     {
       "id": "AC-1",
-      "text": "Typecheck, lint, eslint, build, projscan ci, and docs/gate/core regression tests pass with exit code 0",
+      "text": "Typecheck, lint, eslint, build, projscan ci, and docs/gate/mcp/core regression tests pass with exit code 0",
       "status": "pending"
     }
   ],
@@ -396,7 +397,7 @@
     },
     {
       "id": "VG-6",
-      "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts",
+      "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts",
       "reason": "Explicit task verification command.",
       "required": true,
       "status": "passed"
@@ -577,9 +578,9 @@
     {
       "id": "AF-PROOF-2",
       "severity": "warning",
-      "message": "Acceptance criterion \"Typecheck, lint, eslint, build, projscan ci, and docs/gate/core regression tests pass with exit code 0\" is still pending."
+      "message": "Acceptance criterion \"Typecheck, lint, eslint, build, projscan ci, and docs/gate/mcp/core regression tests pass with exit code 0\" is still pending."
     }
   ],
   "status": "active",
-  "nativeTaskPath": ".agentloop/tasks/2026-12-24-fix-pass-1-2-security-and-reliability-bugs-v5-1-1.md"
+  "nativeTaskPath": ".agentloop/tasks/2026-12-24-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-2.md"
 }

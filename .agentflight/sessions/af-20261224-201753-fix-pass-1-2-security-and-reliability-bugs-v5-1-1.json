@@ -1,13 +1,13 @@
 {
-  "id": "af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1",
+  "id": "af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1",
   "task": {
     "title": "Fix Pass 1+2 security and reliability bugs (v5.1.1)"
   },
-  "startedAt": "2026-12-24T09:13:29.729Z",
+  "startedAt": "2026-12-24T20:17:53.663Z",
   "repoRoot": "/Users/abhi/Local dev folder/dev tools/projscan",
   "git": {
     "branch": "fix/marathon-pass1-security-and-bugs",
-    "commit": "3dfd54c",
+    "commit": "ec56f28",
     "dirty": true,
     "changedFiles": [
       ".baseframe/evidence/projscan-marathon-01/agentloopkit-task.json",
@@ -21,25 +21,26 @@
     "npx eslint .",
     "npm run build",
     "node dist/cli/index.js ci --min-score 90",
-    "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts"
+    "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts"
   ],
   "verificationRuns": [
     {
       "command": "npm run typecheck",
-      "startedAt": "2026-12-24T09:13:30.078Z",
-      "finishedAt": "2026-12-24T09:13:38.159Z",
-      "durationMs": 8081,
+      "startedAt": "2026-12-24T20:17:53.797Z",
+      "finishedAt": "2026-12-24T20:17:57.030Z",
+      "durationMs": 3233,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stderr.txt",
       "outputExcerpt": "\n> projscan@5.1.1 typecheck\n> tsc --noEmit",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-24T09:13:38.159Z",
-        "gitCommit": "3dfd54c",
+        "capturedAt": "2026-12-24T20:17:57.030Z",
+        "gitCommit": "ec56f28",
         "source": "git_status",
         "changedFiles": [
+          ".github/mcp-registry/server.json",
           "CHANGELOG.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "gate/action.yml",
@@ -120,6 +121,12 @@
         ],
         "hashAlgorithm": "sha256",
         "files": [
+          {
+            "path": ".github/mcp-registry/server.json",
+            "state": "present",
+            "size": 696,
+            "sha256": "d71d2078b79df143ad429f6b0fac91a919db2ee713d32a29c7ade8cf60479055"
+          },
           {
             "path": "CHANGELOG.md",
             "state": "present",
@@ -583,25 +590,26 @@
             "sha256": "2fc4137ab6bfc4e3bee34799c2600e597f70882f56c4ad86d3daf5f29f8984b3"
           }
         ],
-        "fingerprintHash": "f234a777edbb5f640d2f08718e5774c809f65b3146d88eaa8f687af310f3dda3"
+        "fingerprintHash": "90ec6d9022cd9f7a537ff304630bc7ba961efe637a4e75cfcef8b9864961382c"
       }
     },
     {
       "command": "npm run lint",
-      "startedAt": "2026-12-24T09:13:38.994Z",
-      "finishedAt": "2026-12-24T09:13:48.759Z",
-      "durationMs": 9765,
+      "startedAt": "2026-12-24T20:17:57.357Z",
+      "finishedAt": "2026-12-24T20:18:01.313Z",
+      "durationMs": 3956,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stderr.txt",
       "outputExcerpt": "\n> projscan@5.1.1 lint\n> eslint src/",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-24T09:13:48.759Z",
-        "gitCommit": "3dfd54c",
+        "capturedAt": "2026-12-24T20:18:01.313Z",
+        "gitCommit": "ec56f28",
         "source": "git_status",
         "changedFiles": [
+          ".github/mcp-registry/server.json",
           "CHANGELOG.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "gate/action.yml",
@@ -682,6 +690,12 @@
         ],
         "hashAlgorithm": "sha256",
         "files": [
+          {
+            "path": ".github/mcp-registry/server.json",
+            "state": "present",
+            "size": 696,
+            "sha256": "d71d2078b79df143ad429f6b0fac91a919db2ee713d32a29c7ade8cf60479055"
+          },
           {
             "path": "CHANGELOG.md",
             "state": "present",
@@ -1145,24 +1159,25 @@
             "sha256": "2fc4137ab6bfc4e3bee34799c2600e597f70882f56c4ad86d3daf5f29f8984b3"
           }
         ],
-        "fingerprintHash": "f234a777edbb5f640d2f08718e5774c809f65b3146d88eaa8f687af310f3dda3"
+        "fingerprintHash": "90ec6d9022cd9f7a537ff304630bc7ba961efe637a4e75cfcef8b9864961382c"
       }
     },
     {
       "command": "npx eslint .",
-      "startedAt": "2026-12-24T09:13:49.439Z",
-      "finishedAt": "2026-12-24T09:14:03.965Z",
-      "durationMs": 14526,
+      "startedAt": "2026-12-24T20:18:01.569Z",
+      "finishedAt": "2026-12-24T20:18:05.388Z",
+      "durationMs": 3819,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stderr.txt",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-24T09:14:03.965Z",
-        "gitCommit": "3dfd54c",
+        "capturedAt": "2026-12-24T20:18:05.388Z",
+        "gitCommit": "ec56f28",
         "source": "git_status",
         "changedFiles": [
+          ".github/mcp-registry/server.json",
           "CHANGELOG.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "gate/action.yml",
@@ -1243,6 +1258,12 @@
         ],
         "hashAlgorithm": "sha256",
         "files": [
+          {
+            "path": ".github/mcp-registry/server.json",
+            "state": "present",
+            "size": 696,
+            "sha256": "d71d2078b79df143ad429f6b0fac91a919db2ee713d32a29c7ade8cf60479055"
+          },
           {
             "path": "CHANGELOG.md",
             "state": "present",
@@ -1706,25 +1727,26 @@
             "sha256": "2fc4137ab6bfc4e3bee34799c2600e597f70882f56c4ad86d3daf5f29f8984b3"
           }
         ],
-        "fingerprintHash": "f234a777edbb5f640d2f08718e5774c809f65b3146d88eaa8f687af310f3dda3"
+        "fingerprintHash": "90ec6d9022cd9f7a537ff304630bc7ba961efe637a4e75cfcef8b9864961382c"
       }
     },
     {
       "command": "npm run build",
-      "startedAt": "2026-12-24T09:14:04.680Z",
-      "finishedAt": "2026-12-24T09:14:15.995Z",
-      "durationMs": 11315,
+      "startedAt": "2026-12-24T20:18:05.644Z",
+      "finishedAt": "2026-12-24T20:18:09.919Z",
+      "durationMs": 4275,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stderr.txt",
       "outputExcerpt": "copied web-tree-sitter.wasm (192.2 KB)\ncopied tree-sitter-python.wasm (447.2 KB)\ncopied tree-sitter-go.wasm (212.1 KB)\ncopied tree-sitter-java.wasm (404.9 KB)\ncopied tree-sitter-ruby.wasm (2057.0 KB)\ncopied tree-sitter-rust.wasm (1076.7 KB)\ncopied tree-sitter-php.wasm (785.2 KB)\ncopied tree-sitter-c_sharp.wasm (5225.2 KB)\ncopied tree-sitter-kotlin.wasm (3958.3 KB)\ncopied tree-sitter-swift.wasm (3660.8 KB)\ncopied tree-sitter-cpp.wasm (3354.4 KB)\ngenerated tool-manifest.json (51 tools, 64.8 KB)",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-24T09:14:15.995Z",
-        "gitCommit": "3dfd54c",
+        "capturedAt": "2026-12-24T20:18:09.919Z",
+        "gitCommit": "ec56f28",
         "source": "git_status",
         "changedFiles": [
+          ".github/mcp-registry/server.json",
           "CHANGELOG.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "gate/action.yml",
@@ -1805,6 +1827,12 @@
         ],
         "hashAlgorithm": "sha256",
         "files": [
+          {
+            "path": ".github/mcp-registry/server.json",
+            "state": "present",
+            "size": 696,
+            "sha256": "d71d2078b79df143ad429f6b0fac91a919db2ee713d32a29c7ade8cf60479055"
+          },
           {
             "path": "CHANGELOG.md",
             "state": "present",
@@ -2268,25 +2296,26 @@
             "sha256": "2fc4137ab6bfc4e3bee34799c2600e597f70882f56c4ad86d3daf5f29f8984b3"
           }
         ],
-        "fingerprintHash": "f234a777edbb5f640d2f08718e5774c809f65b3146d88eaa8f687af310f3dda3"
+        "fingerprintHash": "90ec6d9022cd9f7a537ff304630bc7ba961efe637a4e75cfcef8b9864961382c"
       }
     },
     {
       "command": "node dist/cli/index.js ci --min-score 90",
-      "startedAt": "2026-12-24T09:14:17.419Z",
-      "finishedAt": "2026-12-24T09:14:35.658Z",
-      "durationMs": 18239,
+      "startedAt": "2026-12-24T20:18:10.178Z",
+      "finishedAt": "2026-12-24T20:18:15.855Z",
+      "durationMs": 5677,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stderr.txt",
       "outputExcerpt": "  [config: .projscanrc.json]",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-24T09:14:35.658Z",
-        "gitCommit": "3dfd54c",
+        "capturedAt": "2026-12-24T20:18:15.855Z",
+        "gitCommit": "ec56f28",
         "source": "git_status",
         "changedFiles": [
+          ".github/mcp-registry/server.json",
           "CHANGELOG.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "gate/action.yml",
@@ -2367,6 +2396,12 @@
         ],
         "hashAlgorithm": "sha256",
         "files": [
+          {
+            "path": ".github/mcp-registry/server.json",
+            "state": "present",
+            "size": 696,
+            "sha256": "d71d2078b79df143ad429f6b0fac91a919db2ee713d32a29c7ade8cf60479055"
+          },
           {
             "path": "CHANGELOG.md",
             "state": "present",
@@ -2830,25 +2865,26 @@
             "sha256": "2fc4137ab6bfc4e3bee34799c2600e597f70882f56c4ad86d3daf5f29f8984b3"
           }
         ],
-        "fingerprintHash": "f234a777edbb5f640d2f08718e5774c809f65b3146d88eaa8f687af310f3dda3"
+        "fingerprintHash": "90ec6d9022cd9f7a537ff304630bc7ba961efe637a4e75cfcef8b9864961382c"
       }
     },
     {
-      "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts",
-      "startedAt": "2026-12-24T09:14:36.641Z",
-      "finishedAt": "2026-12-24T09:14:41.799Z",
-      "durationMs": 5158,
+      "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts",
+      "startedAt": "2026-12-24T20:18:16.309Z",
+      "finishedAt": "2026-12-24T20:18:18.484Z",
+      "durationMs": 2175,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stderr.txt",
-      "outputExcerpt": "\n RUN  v4.1.12 /Users/abhi/Local dev folder/dev tools/projscan\n\n ✓ tests/core/suiteConfig.test.ts (6 tests) 168ms\n ✓ tests/scripts/collectLeads.test.ts (6 tests) 35ms\n ✓ tests/docs/proveDocs.test.ts (1 test) 31ms\n ✓ tests/gate/action.test.ts (2 tests) 34ms\n ✓ tests/core/baseframeAssessment.test.ts (21 tests) 2322ms\n   ✓ keeps assessment JSON deterministic for identical inputs  326ms\n\n Test Files  5 passed (5)\n      Tests  36 passed (36)\n   Start at  10:14:38\n   Duration  2.92s (transform 476ms, setup 0ms, import 619ms, tests 2.59s, environment 0ms)",
+      "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stderr.txt",
+      "outputExcerpt": " RUN  v4.1.12 /Users/abhi/Local dev folder/dev tools/projscan\n\n ✓ tests/mcp/releaseWorkflow.test.ts (9 tests) 117ms\n ✓ tests/core/suiteConfig.test.ts (6 tests) 91ms\n ✓ tests/scripts/collectLeads.test.ts (6 tests) 26ms\n ✓ tests/gate/action.test.ts (2 tests) 5ms\n ✓ tests/docs/proveDocs.test.ts (1 test) 9ms\n ✓ tests/core/baseframeAssessment.test.ts (21 tests) 1047ms\n ✓ tests/mcp/registryDescriptor.test.ts (6 tests) 3ms\n\n Test Files  7 passed (7)\n      Tests  51 passed (51)\n   Start at  21:18:16\n   Duration  1.44s (transform 221ms, setup 0ms, import 308ms, tests 1.30s, environment 0ms)",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-24T09:14:41.799Z",
-        "gitCommit": "3dfd54c",
+        "capturedAt": "2026-12-24T20:18:18.484Z",
+        "gitCommit": "ec56f28",
         "source": "git_status",
         "changedFiles": [
+          ".github/mcp-registry/server.json",
           "CHANGELOG.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "gate/action.yml",
@@ -2929,6 +2965,12 @@
         ],
         "hashAlgorithm": "sha256",
         "files": [
+          {
+            "path": ".github/mcp-registry/server.json",
+            "state": "present",
+            "size": 696,
+            "sha256": "d71d2078b79df143ad429f6b0fac91a919db2ee713d32a29c7ade8cf60479055"
+          },
           {
             "path": "CHANGELOG.md",
             "state": "present",
@@ -3392,20 +3434,20 @@
             "sha256": "2fc4137ab6bfc4e3bee34799c2600e597f70882f56c4ad86d3daf5f29f8984b3"
           }
         ],
-        "fingerprintHash": "f234a777edbb5f640d2f08718e5774c809f65b3146d88eaa8f687af310f3dda3"
+        "fingerprintHash": "90ec6d9022cd9f7a537ff304630bc7ba961efe637a4e75cfcef8b9864961382c"
       }
     }
   ],
   "events": [
     {
-      "id": "evt-20261224-091329-session-started-001",
+      "id": "evt-20261224-201753-session-started-001",
       "type": "session_started",
-      "timestamp": "2026-12-24T09:13:29.729Z",
+      "timestamp": "2026-12-24T20:17:53.663Z",
       "title": "Session started",
       "metadata": {
         "git": {
           "branch": "fix/marathon-pass1-security-and-bugs",
-          "commit": "3dfd54c",
+          "commit": "ec56f28",
           "dirty": true,
           "changedFiles": [
             ".baseframe/evidence/projscan-marathon-01/agentloopkit-task.json",
@@ -3416,178 +3458,178 @@
       }
     },
     {
-      "id": "evt-20261224-091330-verification-started-002",
+      "id": "evt-20261224-201753-verification-started-002",
       "type": "verification_started",
-      "timestamp": "2026-12-24T09:13:30.028Z",
+      "timestamp": "2026-12-24T20:17:53.793Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run typecheck"
       }
     },
     {
-      "id": "evt-20261224-091338-verification-passed-003",
+      "id": "evt-20261224-201757-verification-passed-003",
       "type": "verification_passed",
-      "timestamp": "2026-12-24T09:13:38.159Z",
+      "timestamp": "2026-12-24T20:17:57.030Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run typecheck",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stderr.txt"
       }
     },
     {
-      "id": "evt-20261224-091338-verification-started-004",
+      "id": "evt-20261224-201757-verification-started-004",
       "type": "verification_started",
-      "timestamp": "2026-12-24T09:13:38.961Z",
+      "timestamp": "2026-12-24T20:17:57.350Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run lint"
       }
     },
     {
-      "id": "evt-20261224-091348-verification-passed-005",
+      "id": "evt-20261224-201801-verification-passed-005",
       "type": "verification_passed",
-      "timestamp": "2026-12-24T09:13:48.759Z",
+      "timestamp": "2026-12-24T20:18:01.313Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run lint",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stderr.txt"
       }
     },
     {
-      "id": "evt-20261224-091349-verification-started-006",
+      "id": "evt-20261224-201801-verification-started-006",
       "type": "verification_started",
-      "timestamp": "2026-12-24T09:13:49.384Z",
+      "timestamp": "2026-12-24T20:18:01.565Z",
       "title": "Verification started",
       "metadata": {
         "command": "npx eslint ."
       }
     },
     {
-      "id": "evt-20261224-091403-verification-passed-007",
+      "id": "evt-20261224-201805-verification-passed-007",
       "type": "verification_passed",
-      "timestamp": "2026-12-24T09:14:03.965Z",
+      "timestamp": "2026-12-24T20:18:05.388Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npx eslint .",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stderr.txt"
       }
     },
     {
-      "id": "evt-20261224-091404-verification-started-008",
+      "id": "evt-20261224-201805-verification-started-008",
       "type": "verification_started",
-      "timestamp": "2026-12-24T09:14:04.643Z",
+      "timestamp": "2026-12-24T20:18:05.639Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run build"
       }
     },
     {
-      "id": "evt-20261224-091415-verification-passed-009",
+      "id": "evt-20261224-201809-verification-passed-009",
       "type": "verification_passed",
-      "timestamp": "2026-12-24T09:14:15.995Z",
+      "timestamp": "2026-12-24T20:18:09.919Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run build",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stderr.txt"
       }
     },
     {
-      "id": "evt-20261224-091417-verification-started-010",
+      "id": "evt-20261224-201810-verification-started-010",
       "type": "verification_started",
-      "timestamp": "2026-12-24T09:14:17.361Z",
+      "timestamp": "2026-12-24T20:18:10.174Z",
       "title": "Verification started",
       "metadata": {
         "command": "node dist/cli/index.js ci --min-score 90"
       }
     },
     {
-      "id": "evt-20261224-091435-verification-passed-011",
+      "id": "evt-20261224-201815-verification-passed-011",
       "type": "verification_passed",
-      "timestamp": "2026-12-24T09:14:35.658Z",
+      "timestamp": "2026-12-24T20:18:15.855Z",
       "title": "Verification passed",
       "metadata": {
         "command": "node dist/cli/index.js ci --min-score 90",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stderr.txt"
       }
     },
     {
-      "id": "evt-20261224-091436-verification-started-012",
+      "id": "evt-20261224-201816-verification-started-012",
       "type": "verification_started",
-      "timestamp": "2026-12-24T09:14:36.561Z",
+      "timestamp": "2026-12-24T20:18:16.303Z",
       "title": "Verification started",
       "metadata": {
-        "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts"
+        "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts"
       }
     },
     {
-      "id": "evt-20261224-091441-verification-passed-013",
+      "id": "evt-20261224-201818-verification-passed-013",
       "type": "verification_passed",
-      "timestamp": "2026-12-24T09:14:41.799Z",
+      "timestamp": "2026-12-24T20:18:18.484Z",
       "title": "Verification passed",
       "metadata": {
-        "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts",
+        "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stderr.txt"
       }
     },
     {
-      "id": "evt-20261224-091442-report-generated-014",
+      "id": "evt-20261224-201819-report-generated-014",
       "type": "report_generated",
-      "timestamp": "2026-12-24T09:14:42.849Z",
+      "timestamp": "2026-12-24T20:18:19.192Z",
       "title": "Report generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-proof.md",
+        "path": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-proof.md",
         "readiness": {
           "state": "ready_for_review",
           "label": "Ready for review",
-          "riskLevel": "medium",
-          "changedFiles": 77,
+          "riskLevel": "high",
+          "changedFiles": 78,
           "verificationPassed": 6,
           "verificationFailed": 0
         }
       }
     },
     {
-      "id": "evt-20261224-091442-replay-generated-015",
+      "id": "evt-20261224-201819-replay-generated-015",
       "type": "replay_generated",
-      "timestamp": "2026-12-24T09:14:42.849Z",
+      "timestamp": "2026-12-24T20:18:19.192Z",
       "title": "Replay generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-replay.html",
+        "path": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-replay.html",
         "readiness": {
           "state": "ready_for_review",
           "label": "Ready for review",
-          "riskLevel": "medium",
-          "changedFiles": 77,
+          "riskLevel": "high",
+          "changedFiles": 78,
           "verificationPassed": 6,
           "verificationFailed": 0
         }
       }
     },
     {
-      "id": "evt-20261224-091442-resume-generated-016",
+      "id": "evt-20261224-201819-resume-generated-016",
       "type": "resume_generated",
-      "timestamp": "2026-12-24T09:14:42.849Z",
+      "timestamp": "2026-12-24T20:18:19.192Z",
       "title": "Resume prompt generated",
       "metadata": {
         "path": ".agentflight/current/resume-prompt.md"
       }
     },
     {
-      "id": "evt-20261224-091442-baseframe-result-generated-017",
+      "id": "evt-20261224-201819-baseframe-result-generated-017",
       "type": "baseframe_result_generated",
-      "timestamp": "2026-12-24T09:14:42.849Z",
+      "timestamp": "2026-12-24T20:18:19.192Z",
       "title": "Baseframe result generated",
       "metadata": {
         "path": ".baseframe/evidence/projscan-marathon-01/agentflight-result.json",
@@ -3596,13 +3638,13 @@
       }
     },
     {
-      "id": "evt-20261224-091442-review-passport-generated-018",
+      "id": "evt-20261224-201819-review-passport-generated-018",
       "type": "review_passport_generated",
-      "timestamp": "2026-12-24T09:14:42.849Z",
+      "timestamp": "2026-12-24T20:18:19.192Z",
       "title": "Review Passport generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-review-passport.json",
-        "markdownPath": ".agentflight/reports/af-20261224-091329-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-review-passport.md",
+        "path": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-review-passport.json",
+        "markdownPath": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-review-passport.md",
         "readiness": "ready_for_review"
       }
     }
@@ -3617,7 +3659,7 @@
     "agentloopkit": {
       "available": true,
       "version": "0.47.1",
-      "summary": "Using active AgentLoopKit task. Active task: .agentloop/tasks/2026-12-24-fix-pass-1-2-security-and-reliability-bugs-v5-1-1.md",
+      "summary": "Using active AgentLoopKit task. Active task: .agentloop/tasks/2026-12-24-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-2.md",
       "taskLinked": true,
       "warnings": []
     }
@@ -3675,6 +3717,7 @@
         "gate/**",
         "scripts/**",
         "docs/**",
+        ".github/mcp-registry/**",
         "CHANGELOG.md",
         "package.json",
         "package-lock.json"
@@ -3716,7 +3759,7 @@
       },
       {
         "id": "VG-6",
-        "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts",
+        "command": "npx vitest run tests/docs/proveDocs.test.ts tests/gate/action.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/core/suiteConfig.test.ts tests/core/baseframeAssessment.test.ts tests/scripts/collectLeads.test.ts",
         "reason": "Explicit task verification command.",
         "required": true
       },
@@ -3805,7 +3848,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3814,7 +3857,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3823,7 +3866,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3832,7 +3875,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3841,7 +3884,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3850,7 +3893,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3859,7 +3902,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3868,7 +3911,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3877,7 +3920,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3886,7 +3929,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3895,7 +3938,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3904,7 +3947,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3913,7 +3956,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3922,7 +3965,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3931,7 +3974,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3940,7 +3983,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3949,7 +3992,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3958,7 +4001,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3967,7 +4010,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3976,7 +4019,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3985,7 +4028,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -3994,7 +4037,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4003,7 +4046,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4012,7 +4055,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4021,7 +4064,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4030,7 +4073,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4039,7 +4082,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4048,7 +4091,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4057,7 +4100,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4066,7 +4109,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4075,7 +4118,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4084,7 +4127,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4093,7 +4136,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4111,7 +4154,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4147,7 +4190,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4156,7 +4199,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -4165,7 +4208,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4174,7 +4217,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4183,7 +4226,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4192,7 +4235,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4201,7 +4244,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4210,7 +4253,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4219,7 +4262,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4228,7 +4271,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4237,7 +4280,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4246,7 +4289,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4255,7 +4298,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4264,7 +4307,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4273,7 +4316,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4282,7 +4325,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4291,7 +4334,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4300,7 +4343,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4309,7 +4352,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4318,7 +4361,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4327,7 +4370,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4336,7 +4379,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4345,7 +4388,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4354,7 +4397,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4363,7 +4406,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4372,7 +4415,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4381,7 +4424,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4390,7 +4433,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4399,7 +4442,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4408,7 +4451,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4417,7 +4460,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4426,7 +4469,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4435,7 +4478,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4444,7 +4487,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4453,7 +4496,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4471,7 +4514,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4507,7 +4550,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -4516,7 +4559,7 @@
         "priority": "high",
         "reasons": [
           "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 1 high / 2 medium. Run `projscan coordinate` before merging."
+          "Swarm collision risk across 2 in-flight worktrees: 2 high / 2 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       }
