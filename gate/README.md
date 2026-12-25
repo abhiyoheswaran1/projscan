@@ -25,19 +25,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: abhiyoheswaran1/projscan/gate@v5.1.0
+      - uses: abhiyoheswaran1/projscan/gate@v5.2.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-*(Pin `abhiyoheswaran1/projscan/gate@v5.1.0` for reproducible CI runs, or use `abhiyoheswaran1/projscan/gate@main` for rolling updates.)*
+*(Pin `abhiyoheswaran1/projscan/gate@v5.2.0` for reproducible CI runs, or use `abhiyoheswaran1/projscan/gate@main` for rolling updates.)*
 
 ## What It Checks
 
-1. **VerisKit (`veris verify --github`)**: runs your repository's existing typecheck, unit tests, and linter, posts a sticky PR comment and GitHub Check Run, and returns exit `0` (`Verified`), `1` (`Failed`), or `2` (`Partial`).
+1. **VerisKit (`veris verify --github`)**: runs your repository's existing typecheck, unit tests, and linter, posts a sticky PR comment and GitHub Check Run, and returns exit `0` (`Verified`), `1` (`Failed`), or `2` (`Partial`). By default (`partial-ok: 'false'`), a **`Partial` verdict fails the merge gate**. If a repository explicitly configures `partial-ok: 'true'`, the GitHub Actions job summary visibly records `partial verdict accepted by configuration`.
 2. **AgentFlight (`agentflight guard --once`)**: validates recorded proof, freshness, and Baseframe gates against the pull request diff (`--base origin/<base_ref>` when available).
-3. **Review Passport artifact**: uploads `.agentflight/reports/*-review-passport.json`, `*-review-passport.md`, `.baseframe/evidence/**/*.json`, and `.veris/runs/**/evidence.json` via `actions/upload-artifact@v4`.
-4. **Hard gate**: exits `1` if VerisKit fails, AgentFlight Guard fails, or no Review Passport is present.
+3. **Metadata-only Review Passport artifact**: uploads only `.agentflight/reports/*-review-passport.json`, `*-review-passport.md` (or legacy `passport.json`/`passport.md`), `.baseframe/agent-workflow.json`, and `.baseframe/evidence/**/*.json` via `actions/upload-artifact@v4`. Full handoff/proof/replay reports and raw VerisKit run logs are **not** uploaded.
+4. **Hard gate**: exits `1` if VerisKit fails (or returns `Partial` under the default `partial-ok: 'false'`), AgentFlight Guard fails, or no Review Passport is present.
 
 ## Blocked vs. Passing Pull Requests
 
@@ -64,7 +64,7 @@ See the live public demonstration repository **[abhiyoheswaran1/baseframe-verify
 | `node-version` | `22` | Node.js version configured by `actions/setup-node@v4` |
 | `veriskit-version` | `latest` | npm version or tag of `veriskit` |
 | `agentflight-version` | `latest` | npm version or tag of `agentflight` |
-| `partial-ok` | `false` | Pass `--partial-ok` to `veris verify` |
+| `partial-ok` | `false` | Pass `--partial-ok` to `veris verify` (default `false` fails on `Partial` verdicts; when `true`, prints `partial verdict accepted by configuration` in the job summary) |
 | `publish-github` | `true` | Pass `--github` to `veris verify` (Check Run + PR comment) |
 | `base-ref` | `''` | Optional git base ref for `agentflight guard --once --base` |
 | `upload-artifact` | `true` | Upload Review Passport and evidence as a workflow artifact |

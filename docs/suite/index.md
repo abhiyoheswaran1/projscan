@@ -2,7 +2,7 @@
 
 **No AI-written code merges without proof.**
 
-Baseframe Verify connects five local-first developer tools from Baseframe Labs so engineering teams using Claude Code, Codex, Cursor, or other coding agents can orient a repository, scope work, verify changes, and hand off a Review Passport without sending source code off the machine.
+Baseframe Verify connects **four verification tools plus TokenTrace** from Baseframe Labs so engineering teams using Claude Code, Codex, Cursor, or other coding agents can orient a repository, scope work, verify changes, hand off a Review Passport, and inspect local AI cost without sending source code off the machine.
 
 ## How the Tools Fit Together
 
@@ -66,8 +66,9 @@ Example `.baseframe/config.json`:
 - **[5-Minute Quickstart](./quickstart.md)** — Go from a fresh repository to a Review Passport and VerisKit verdict in under five minutes.
 - **[Merge-Gate GitHub Action](../../gate/README.md)** — Block pull requests when proof is missing and upload the Review Passport as a workflow artifact ([live demo repo](https://github.com/abhiyoheswaran1/baseframe-verify-demo): [blocked PR #1](https://github.com/abhiyoheswaran1/baseframe-verify-demo/pull/1), [passing PR #2](https://github.com/abhiyoheswaran1/baseframe-verify-demo/pull/2)).
 - **[Toolchain Audit](./audit.md)** — Licences, versions, baseline CI status, and `.baseframe/` JSON schemas.
+- **[Commercial Architecture & Engineering Brief](./pro-architecture.md)** — Free vs. paid boundary, hosted control plane design, offline enterprise licensing, and staged build gates.
 - **[Baseframe Suite v1 JSON Contract](../integrations/baseframe-suite-v1.md)** — Detailed artifact schemas under `.baseframe/evidence/<task-id>/`.
 
 ## Using This at Work?
 
-All five CLIs and the single-repository GitHub Action are free and open source. If you are rolling out Baseframe Verify across a team (shared policy across repositories, hosted metadata-only Review Passport audit trail, cross-repo cost & verdict view, and hands-on setup), see **[baseframelabs.com/team](https://www.baseframelabs.com/team)**.
+All four verification tools plus TokenTrace and the single-repository GitHub Action are free and open source. If you are rolling out Baseframe Verify across a team (shared policy across repositories, hosted metadata-only Review Passport audit trail, bypass approvals, cross-repo cost & verdict view, and hands-on setup), see **[baseframelabs.com/team](https://www.baseframelabs.com/team)**.

@@ -1,92 +1,144 @@
-import crypto from 'node:crypto';
-
-import {
-  buildTelemetryStatus,
-  clearTelemetryQueue,
-  countTelemetryQueue,
-  DEFAULT_TELEMETRY_ENDPOINT,
-  getDefaultEndpoint,
-  readTelemetryConfig,
-  resolveTelemetryPaths,
-  TELEMETRY_COLLECTED,
-  TELEMETRY_ENDPOINT_ENV,
-  TELEMETRY_HOME_ENV,
-  TELEMETRY_NEVER_COLLECTED,
-  TELEMETRY_SCHEMA_VERSION,
-  toIso,
-  writeTelemetryConfig,
-  type StoredTelemetryConfig,
-  type TelemetryStatus,
-} from './telemetryConfig.js';
-import {
-  type CommandTelemetryInput,
-  type CountBucket,
-  type DurationBucket,
-  type MinutesSavedBucket,
-  type TelemetryCommandCategory,
-  type TelemetryEvent,
-  type TelemetryEventStatus,
-  type TelemetryFeedbackInput,
-  type TelemetryFeedbackSummary,
-} from './telemetryEvents.js';
-import {
-  flushTelemetry as flushQueuedTelemetry,
-  type TelemetryFlushRuntime,
-} from './telemetryFlushing.js';
-import {
-  recordCommandTelemetry as recordTelemetryCommand,
-  recordFeedbackTelemetry as recordTelemetryFeedback,
-  type RecordTelemetryResult,
-  type TelemetryOptions,
-  type TelemetryRecordingRuntime,
-} from './telemetryRecording.js';
-
-export {
-  DEFAULT_TELEMETRY_ENDPOINT,
-  TELEMETRY_COLLECTED,
-  TELEMETRY_ENDPOINT_ENV,
-  TELEMETRY_HOME_ENV,
-  TELEMETRY_NEVER_COLLECTED,
-};
-export { buildFeedbackTelemetry } from './telemetryEvents.js';
-export type { TelemetrySender } from './telemetrySender.js';
-export type {
-  CommandTelemetryInput,
-  CountBucket,
-  DurationBucket,
-  MinutesSavedBucket,
-  TelemetryCommandCategory,
-  TelemetryEvent,
-  TelemetryEventStatus,
-  TelemetryFeedbackInput,
-  TelemetryFeedbackSummary,
-};
-export type { TelemetryStatus };
-
+export const TELEMETRY_REMOVED_MESSAGE = 'telemetry was removed in this version';
+export const DEFAULT_TELEMETRY_ENDPOINT = '';
+export const TELEMETRY_HOME_ENV = 'PROJSCAN_TELEMETRY_HOME';
+export const TELEMETRY_ENDPOINT_ENV = 'PROJSCAN_TELEMETRY_ENDPOINT';
 export const TELEMETRY_DISABLED_ENV = 'PROJSCAN_TELEMETRY_DISABLED';
 export const TELEMETRY_NO_NETWORK_ENV = 'PROJSCAN_TELEMETRY_NO_NETWORK';
-const OFFLINE_ENV = 'PROJSCAN_OFFLINE';
+export const TELEMETRY_SCHEMA_VERSION = 1;
+
+export const TELEMETRY_COLLECTED: readonly string[] = [];
+
+export const TELEMETRY_NEVER_COLLECTED = [
+  'source_code',
+  'file_paths',
+  'repo_names',
+  'branch_names',
+  'package_names',
+  'usernames',
+  'emails',
+  'raw_findings',
+  'secrets',
+  'environment_variables',
+] as const;
+
+export type TelemetryCommandCategory = string;
+export type TelemetryEventStatus = 'success' | 'error';
+export type DurationBucket = string;
+export type MinutesSavedBucket = string;
+export type CountBucket = string;
+
+export interface CommandTelemetryInput {
+  commandName: string;
+  status: TelemetryEventStatus;
+  durationMs: number;
+  rootPath: string;
+  version: string;
+}
+
+export interface TelemetryFeedbackInput {
+  repo?: string;
+  pr?: string;
+  reviewer?: string;
+  useful?: boolean;
+  minutesSaved?: number;
+  preventedBadEdit?: boolean;
+  ownerRoutingClear?: boolean;
+  nextCommandClear?: boolean;
+  falsePositiveRules?: string[];
+  missingSignals?: string[];
+  noisyFindings?: string[];
+  note?: string;
+}
+
+export interface TelemetryFeedbackSummary {
+  useful?: boolean;
+  minutesSavedBucket?: string;
+  preventedBadEdit?: boolean;
+  falsePositiveReported?: boolean;
+}
+
+export interface TelemetryEvent {
+  schemaVersion: 1;
+  eventType: string;
+}
+
+export type TelemetrySender = (events: TelemetryEvent[]) => Promise<{ ok: boolean; status: number }>;
+
+export interface TelemetryOptions {
+  configDir?: string;
+  endpoint?: string;
+  now?: Date;
+  sender?: TelemetrySender;
+}
+
+export interface RecordTelemetryResult {
+  status: 'skipped';
+  reason: 'removed';
+}
+
+export interface TelemetryStatus {
+  schemaVersion: 1;
+  enabled: false;
+  removed: true;
+  mode: 'removed';
+  message: string;
+  anonymousId: null;
+  endpoint: null;
+  configPath: null;
+  queuePath: null;
+  queueLength: 0;
+  collected: string[];
+  neverCollected: string[];
+  controls: string[];
+  nextCommands: string[];
+}
 
 export interface TelemetryPolicy {
   schemaVersion: 1;
-  default: 'off';
+  default: 'removed';
+  removed: true;
+  message: string;
   prompt: string;
-  endpoint: string;
+  endpoint: null;
   collected: string[];
   neverCollected: string[];
   controls: string[];
   notes: string[];
 }
 
-export type { RecordTelemetryResult, TelemetryOptions };
+function buildRemovedStatus(): TelemetryStatus {
+  return {
+    schemaVersion: TELEMETRY_SCHEMA_VERSION,
+    enabled: false,
+    removed: true,
+    mode: 'removed',
+    message: TELEMETRY_REMOVED_MESSAGE,
+    anonymousId: null,
+    endpoint: null,
+    configPath: null,
+    queuePath: null,
+    queueLength: 0,
+    collected: [],
+    neverCollected: [...TELEMETRY_NEVER_COLLECTED],
+    controls: [
+      'projscan telemetry status',
+      'projscan telemetry enable',
+      'projscan telemetry disable',
+      'projscan telemetry explain',
+    ],
+    nextCommands: [],
+  };
+}
 
 export function explainTelemetryPolicy(): TelemetryPolicy {
   return {
     schemaVersion: TELEMETRY_SCHEMA_VERSION,
-    default: 'off',
-    prompt: getTelemetryOptInPrompt(),
-    endpoint: getDefaultEndpoint(),
-    collected: [...TELEMETRY_COLLECTED],
+    default: 'removed',
+    removed: true,
+    message: TELEMETRY_REMOVED_MESSAGE,
+    prompt: '',
+    endpoint: null,
+    collected: [],
     neverCollected: [...TELEMETRY_NEVER_COLLECTED],
     controls: [
       'projscan telemetry status',
@@ -95,119 +147,51 @@ export function explainTelemetryPolicy(): TelemetryPolicy {
       'projscan telemetry explain',
     ],
     notes: [
-      'Telemetry is never enabled silently.',
-      'Events are anonymous product-health signals, not scan data.',
-      'Disabling telemetry clears the local queue and removes the anonymous id.',
-      'Reviewer outcome feedback remains explicit through projscan feedback add; telemetry only buckets those answers when enabled.',
+      'Telemetry was removed in projscan 5.2.0.',
+      'No usage events are recorded, queued, or transmitted.',
+      'Existing `projscan telemetry` subcommands remain as non-breaking no-ops.',
     ],
   };
 }
 
 export function getTelemetryOptInPrompt(): string {
-  return 'Share anonymous usage metrics to improve projscan? No code, paths, package names, branch names, or secrets are collected. [y/N] ';
+  return '';
 }
 
-export async function getTelemetryStatus(options: TelemetryOptions = {}): Promise<TelemetryStatus> {
-  const paths = resolveTelemetryPaths(options);
-  const loaded = await readTelemetryConfig(paths.configPath, options.now);
-  const queueLength = await countTelemetryQueue(paths.queuePath);
-  const enabled = isRuntimeTelemetryDisabled() ? false : loaded.config.enabled === true;
-  return buildTelemetryStatus(paths, loaded.config, queueLength, enabled);
+export async function getTelemetryStatus(_options: TelemetryOptions = {}): Promise<TelemetryStatus> {
+  return buildRemovedStatus();
 }
 
 export async function enableTelemetry(
-  options: TelemetryOptions & { endpoint?: string } = {},
+  _options: TelemetryOptions & { endpoint?: string } = {},
 ): Promise<TelemetryStatus> {
-  const paths = resolveTelemetryPaths(options);
-  const loaded = await readTelemetryConfig(paths.configPath, options.now);
-  const now = toIso(options.now);
-  const config: StoredTelemetryConfig = {
-    ...loaded.config,
-    enabled: true,
-    anonymousId: loaded.config.anonymousId ?? generateAnonymousId(),
-    endpoint: options.endpoint ?? loaded.config.endpoint ?? getDefaultEndpoint(),
-    updatedAt: now,
-  };
-  await writeTelemetryConfig(paths.configPath, config);
-  return buildTelemetryStatus(
-    paths,
-    config,
-    await countTelemetryQueue(paths.queuePath),
-    !isRuntimeTelemetryDisabled(),
-  );
+  return buildRemovedStatus();
 }
 
-export async function disableTelemetry(options: TelemetryOptions = {}): Promise<TelemetryStatus> {
-  const paths = resolveTelemetryPaths(options);
-  const loaded = await readTelemetryConfig(paths.configPath, options.now);
-  const now = toIso(options.now);
-  const config: StoredTelemetryConfig = {
-    ...loaded.config,
-    enabled: false,
-    anonymousId: undefined,
-    updatedAt: now,
-  };
-  await writeTelemetryConfig(paths.configPath, config);
-  await clearTelemetryQueue(paths.queuePath);
-  return buildTelemetryStatus(paths, config, 0, false);
+export async function disableTelemetry(_options: TelemetryOptions = {}): Promise<TelemetryStatus> {
+  return buildRemovedStatus();
+}
+
+export function buildFeedbackTelemetry(_input: TelemetryFeedbackInput): TelemetryFeedbackSummary {
+  return {};
 }
 
 export async function recordCommandTelemetry(
-  input: CommandTelemetryInput,
-  options: TelemetryOptions = {},
+  _input: CommandTelemetryInput,
+  _options: TelemetryOptions = {},
 ): Promise<RecordTelemetryResult> {
-  return recordTelemetryCommand(input, options, telemetryRecordingRuntime());
+  return { status: 'skipped', reason: 'removed' };
 }
 
 export async function recordFeedbackTelemetry(
-  input: TelemetryFeedbackInput,
-  options: TelemetryOptions & { rootPath?: string; version?: string } = {},
+  _input: TelemetryFeedbackInput,
+  _options: TelemetryOptions & { rootPath?: string; version?: string } = {},
 ): Promise<RecordTelemetryResult> {
-  return recordTelemetryFeedback(input, options, telemetryRecordingRuntime());
+  return { status: 'skipped', reason: 'removed' };
 }
 
 export async function flushTelemetry(
-  options: TelemetryOptions = {},
+  _options: TelemetryOptions = {},
 ): Promise<RecordTelemetryResult> {
-  return flushQueuedTelemetry(options, telemetryFlushRuntime());
-}
-
-function telemetryRecordingRuntime(): TelemetryRecordingRuntime {
-  return {
-    flushTelemetry,
-    isOfflineMode,
-    isRuntimeTelemetryDisabled,
-    isTelemetryNetworkDisabled,
-    offlineReason: OFFLINE_ENV,
-    disabledReason: TELEMETRY_DISABLED_ENV,
-  };
-}
-
-function telemetryFlushRuntime(): TelemetryFlushRuntime {
-  return {
-    isOfflineMode,
-    isRuntimeTelemetryDisabled,
-    isTelemetryNetworkDisabled,
-    offlineReason: OFFLINE_ENV,
-    disabledReason: TELEMETRY_DISABLED_ENV,
-    noNetworkReason: TELEMETRY_NO_NETWORK_ENV,
-  };
-}
-
-function generateAnonymousId(): string {
-  return 'psn_' + crypto.randomUUID();
-}
-
-function isOfflineMode(): boolean {
-  const value = process.env[OFFLINE_ENV];
-  return value === '1' || value === 'true' || value === 'yes';
-}
-
-function isRuntimeTelemetryDisabled(): boolean {
-  const value = process.env[TELEMETRY_DISABLED_ENV];
-  return value === '1' || value === 'true';
-}
-
-function isTelemetryNetworkDisabled(): boolean {
-  return process.env[TELEMETRY_NO_NETWORK_ENV] === '1';
+  return { status: 'skipped', reason: 'removed' };
 }

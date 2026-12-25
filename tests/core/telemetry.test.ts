@@ -8,8 +8,12 @@ import {
   disableTelemetry,
   enableTelemetry,
   explainTelemetryPolicy,
+  flushTelemetry,
+  getTelemetryOptInPrompt,
   getTelemetryStatus,
   recordCommandTelemetry,
+  recordFeedbackTelemetry,
+  TELEMETRY_REMOVED_MESSAGE,
 } from '../../src/core/telemetry.js';
 
 let tmp: string;
@@ -22,121 +26,67 @@ afterEach(async () => {
   await fs.rm(tmp, { recursive: true, force: true });
 });
 
-test('telemetry is disabled by default and explains the privacy boundary', async () => {
+test('telemetry is permanently removed and never writes config or queue files', async () => {
   const status = await getTelemetryStatus({ configDir: tmp });
-
-  expect(status.enabled).toBe(false);
-  expect(status.anonymousId).toBeNull();
-  expect(status.queueLength).toBe(0);
-  await expect(fs.stat(path.join(tmp, 'telemetry.json'))).rejects.toThrow();
-  expect(status.neverCollected).toEqual(
-    expect.arrayContaining([
-      'source_code',
-      'file_paths',
-      'repo_names',
-      'branch_names',
-      'package_names',
-      'raw_findings',
-      'secrets',
-    ]),
-  );
-
-  const policy = explainTelemetryPolicy();
-  expect(policy.default).toBe('off');
-  expect(policy.collected).toContain('command_category');
-  expect(policy.neverCollected).toContain('source_code');
-});
-
-test('enable, record, and disable use anonymous sanitized product-health events only', async () => {
-  const enabled = await enableTelemetry({ configDir: tmp });
-  expect(enabled.enabled).toBe(true);
-  expect(enabled.anonymousId).toMatch(/^psn_/);
-
-  const sent: unknown[][] = [];
-  const result = await recordCommandTelemetry(
-    {
-      commandName: 'evidence-pack --pr-comment',
-      status: 'success',
-      durationMs: 1420,
-      version: '3.0.9',
-      rootPath: path.join(tmp, 'repo-with-sensitive-name'),
-    },
-    {
-      configDir: tmp,
-      sender: async (batch) => {
-        sent.push(batch);
-        return { ok: true, status: 202 };
-      },
-    },
-  );
-
-  expect(result.status).toBe('sent');
-  expect(sent).toHaveLength(1);
-  const expectedCi = process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true';
-  expect(sent[0][0]).toMatchObject({
-    eventType: 'command_run',
-    commandCategory: 'evidence',
-    commandName: 'evidence-pack --pr-comment',
-    version: '3.0.9',
-    status: 'success',
-    durationBucket: '1-5s',
-    platform: process.platform,
-    ci: expectedCi,
+  expect(status).toMatchObject({
+    schemaVersion: 1,
+    enabled: false,
+    removed: true,
+    mode: 'removed',
+    message: TELEMETRY_REMOVED_MESSAGE,
+    anonymousId: null,
+    endpoint: null,
+    queueLength: 0,
+    collected: [],
   });
-  const serialized = JSON.stringify(sent);
-  expect(serialized).not.toContain(tmp);
-  expect(serialized).not.toContain('repo-with-sensitive-name');
-  expect(serialized).not.toContain('packageNames');
-  expect(serialized).not.toContain('rawFindings');
+
+  const enabled = await enableTelemetry({ configDir: tmp, endpoint: 'https://example.invalid' });
+  expect(enabled.enabled).toBe(false);
+  expect(enabled.removed).toBe(true);
+  expect(enabled.anonymousId).toBeNull();
+  expect(enabled.endpoint).toBeNull();
 
   const disabled = await disableTelemetry({ configDir: tmp });
   expect(disabled.enabled).toBe(false);
-  expect(disabled.queueLength).toBe(0);
+  expect(disabled.removed).toBe(true);
+
+  const policy = explainTelemetryPolicy();
+  expect(policy.default).toBe('removed');
+  expect(policy.removed).toBe(true);
+  expect(policy.collected).toEqual([]);
+  expect(policy.endpoint).toBeNull();
+  expect(getTelemetryOptInPrompt()).toBe('');
+
+  await expect(fs.stat(path.join(tmp, 'telemetry.json'))).rejects.toThrow();
+  await expect(fs.stat(path.join(tmp, 'telemetry-queue.jsonl'))).rejects.toThrow();
 });
 
-test('offline mode suppresses telemetry sending even when explicitly enabled', async () => {
-  const previous = process.env.PROJSCAN_OFFLINE;
-  process.env.PROJSCAN_OFFLINE = '1';
-  try {
-    await enableTelemetry({ configDir: tmp });
-    let sent = false;
-    const result = await recordCommandTelemetry(
-      { commandName: 'doctor', status: 'success', durationMs: 10, version: '3.0.9', rootPath: tmp },
-      {
-        configDir: tmp,
-        sender: async () => {
-          sent = true;
-          return { ok: true, status: 202 };
-        },
-      },
-    );
+test('telemetry recording and flushing are pure no-ops that never invoke any sender', async () => {
+  let senderCalled = false;
+  const sender = async () => {
+    senderCalled = true;
+    return { ok: true, status: 202 };
+  };
 
-    expect(result).toEqual({ status: 'skipped', reason: 'PROJSCAN_OFFLINE' });
-    expect(sent).toBe(false);
-  } finally {
-    if (previous === undefined) delete process.env.PROJSCAN_OFFLINE;
-    else process.env.PROJSCAN_OFFLINE = previous;
-  }
-});
+  const cmdResult = await recordCommandTelemetry(
+    {
+      commandName: 'doctor',
+      status: 'success',
+      durationMs: 120,
+      version: '5.2.0',
+      rootPath: tmp,
+    },
+    { configDir: tmp, sender },
+  );
+  const fbResult = await recordFeedbackTelemetry(
+    { repo: 'secret', pr: '1', reviewer: '@alice', useful: true },
+    { configDir: tmp, sender },
+  );
+  const flushResult = await flushTelemetry({ configDir: tmp, sender });
 
-test('feedback telemetry buckets explicit outcomes without leaking repo, PR, or reviewer identity', () => {
-  const feedback = buildFeedbackTelemetry({
-    repo: 'secret-api',
-    pr: 'https://github.com/acme/secret-api/pull/42',
-    reviewer: '@alice',
-    useful: true,
-    minutesSaved: 14,
-    preventedBadEdit: true,
-    falsePositiveRules: ['owner:vague'],
-  });
-
-  expect(feedback).toEqual({
-    useful: true,
-    minutesSavedBucket: '10-20',
-    preventedBadEdit: true,
-    falsePositiveReported: true,
-  });
-  expect(JSON.stringify(feedback)).not.toContain('secret-api');
-  expect(JSON.stringify(feedback)).not.toContain('@alice');
-  expect(JSON.stringify(feedback)).not.toContain('github.com');
+  expect(cmdResult).toEqual({ status: 'skipped', reason: 'removed' });
+  expect(fbResult).toEqual({ status: 'skipped', reason: 'removed' });
+  expect(flushResult).toEqual({ status: 'skipped', reason: 'removed' });
+  expect(buildFeedbackTelemetry({ useful: true, minutesSaved: 10 })).toEqual({});
+  expect(senderCalled).toBe(false);
 });

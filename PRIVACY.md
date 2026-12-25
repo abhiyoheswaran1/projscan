@@ -23,7 +23,7 @@ Some workflows can involve network access because they call external tooling or 
 - commands or modes that explicitly ask for registry checks may contact the configured package registry
 - semantic search can download an optional local embedding model when the optional `@xenova/transformers` peer is installed and the user opts into semantic mode
 
-Set `PROJSCAN_OFFLINE=1`, pass `--offline`, or set `scan.offline: true` to block projscan's known network-capable features: telemetry sending, `projscan audit`, registry checks, and optional semantic model loading. This does not prevent npm or npx from contacting the registry before projscan starts.
+Set `PROJSCAN_OFFLINE=1`, pass `--offline`, or set `scan.offline: true` to block projscan's known network-capable features: `projscan audit`, registry checks, and optional semantic model loading. This does not prevent npm or npx from contacting the registry before projscan starts.
 
 - local analyzer or reporter plugins can do anything their code does; only enable plugins you trust
 
@@ -35,11 +35,11 @@ projscan may pass `process.env` to child processes such as Git or npm so those t
 
 Security analyzers may flag committed secret-looking strings in repository files. Those findings stay in local output unless you choose to copy, save, or publish them.
 
-## Optional telemetry
+## Telemetry
 
-Telemetry is off by default. Users can opt in with `projscan telemetry enable` or through the interactive `projscan init team` prompt. When enabled, projscan sends only anonymous product-health events: command category, success/failure, duration bucket, version/platform, setup booleans, repeat-use buckets, and optional feedback buckets. It does not send source code, file paths, repository names, branch names, package names, usernames, email addresses, raw findings, secrets, environment values, or scan reports.
+Telemetry was **removed in projscan 5.2.0**. projscan collects, queues, and sends zero telemetry or usage analytics. Legacy `projscan telemetry status|enable|disable|explain` subcommands remain as no-ops that print `telemetry was removed in this version` so existing scripts do not break.
 
-See `TELEMETRY.md` for the full allowlist, controls, endpoint, and environment variables.
+See `TELEMETRY.md` for details.
 
 ## Feedback artifacts
 
