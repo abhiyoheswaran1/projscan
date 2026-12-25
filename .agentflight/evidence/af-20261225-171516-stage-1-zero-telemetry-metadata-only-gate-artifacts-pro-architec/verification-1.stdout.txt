@@ -1,0 +1,4 @@
+
+> projscan@5.2.0 typecheck
+> tsc --noEmit
+

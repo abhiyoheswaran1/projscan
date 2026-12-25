@@ -10,5 +10,7 @@ coverage/
 .DS_Store
 .env
 leads.csv
+leads-cold.csv
 docs/suite/leads.csv
+docs/suite/leads-cold.csv
 leads-brief.md

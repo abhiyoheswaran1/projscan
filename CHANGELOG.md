@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [5.2.0]
+
+2026-12-25 - "Zero Telemetry, Metadata-Only Gate Artifacts, and Commercial Architecture Brief"
+
+### Changed
+
+- **Telemetry removed:** Removed ProjScan's opt-in telemetry subsystem, local queue, network sender, and interactive `projscan init team` prompt. Legacy `projscan telemetry`, `status`, `enable`, `disable`, and `explain` subcommands remain as non-breaking no-ops printing `telemetry was removed in this version` (exit `0`). Updated `PRIVACY.md`, `TELEMETRY.md`, and `projscan privacy-check` accordingly.
+- **Narrowed merge-gate artifact upload:** Narrowed `gate/action.yml` artifact uploads strictly to metadata-only Review Passports (`*-review-passport.json`, `*-review-passport.md`, `passport.json`, `passport.md`) and `.baseframe/` metadata (`.baseframe/agent-workflow.json`, `.baseframe/evidence/**/*.json`), removing `.agentflight/reports/**` (which previously uploaded full handoff/proof/replay/resume reports) and `.veris/runs/**/evidence.json`. Earlier wider artifacts were deleted from `abhiyoheswaran1/baseframe-verify-demo`.
+- **`partial-ok` visibility:** Kept `partial-ok` defaulting to `false` (a VerisKit `partial` verdict fails the merge gate by default) and added a visible `partial verdict accepted by configuration` notice to the GitHub Actions job summary whenever `partial-ok: true` is configured.
+
+### Added
+
+- Commercial architecture and staged build brief at `docs/suite/pro-architecture.md`.
+- Regression tests in `tests/gate/action.test.ts` verifying both `.json` and `.md` Review Passports contain metadata only (no source contents, diffs, stdout, or stderr) and validating `partial-ok` behavior and job summary disclosure.
+- Aligned suite wording across docs to `four verification tools plus TokenTrace`.
+
 ## [5.1.1]
 
 2026-12-24 - "Security, Cross-Tool Interop, and Merge-Gate Hardening"

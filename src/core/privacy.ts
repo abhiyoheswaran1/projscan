@@ -1,6 +1,6 @@
 import type { ProjscanConfig, ScanResult } from '../types.js';
 import { discoverPluginManifests, PLUGIN_PREVIEW_FLAG, pluginsEnabled } from './plugins.js';
-import { DEFAULT_TELEMETRY_ENDPOINT, getTelemetryStatus } from './telemetry.js';
+import { getTelemetryStatus } from './telemetry.js';
 
 export const OFFLINE_ENV = 'PROJSCAN_OFFLINE';
 const SCAN_ENV_VALUES_ENV = 'PROJSCAN_SCAN_ENV_VALUES';
@@ -23,9 +23,10 @@ export interface PrivacyCheckReport {
   schemaVersion: 1;
   summary: string;
   telemetry: {
-    enabled: boolean;
-    anonymousId: string | null;
-    queueLength: number;
+    enabled: false;
+    removed: true;
+    anonymousId: null;
+    queueLength: 0;
   };
   offline: {
     enabled: boolean;
@@ -73,12 +74,6 @@ export function enableOfflineMode(): void {
 
 export function knownNetworkEndpoints(offline = isOfflineMode()): NetworkEndpointInfo[] {
   return [
-    {
-      name: 'telemetry',
-      endpoint: DEFAULT_TELEMETRY_ENDPOINT,
-      trigger: 'explicit telemetry opt-in',
-      blockedByOffline: offline,
-    },
     {
       name: 'npm registry',
       endpoint: 'https://registry.npmjs.org',
@@ -160,9 +155,10 @@ export async function buildPrivacyCheckReport(
     schemaVersion: 1,
     summary: summarizePrivacyCheck(offline, telemetry.enabled, pluginExecutionEnabled),
     telemetry: {
-      enabled: telemetry.enabled,
-      anonymousId: telemetry.anonymousId,
-      queueLength: telemetry.queueLength,
+      enabled: false,
+      removed: true,
+      anonymousId: null,
+      queueLength: 0,
     },
     offline: {
       enabled: offline,

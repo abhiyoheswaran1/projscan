@@ -26,32 +26,32 @@ afterEach(async () => {
   await fs.rm(tmp, { recursive: true, force: true });
 });
 
-test('telemetry status enable explain and disable are explicit JSON controls', async () => {
-  const initial = await runCli(['telemetry', 'status', '--format', 'json', '--quiet']);
-  expect(initial.exitCode).toBe(0);
-  expect(JSON.parse(initial.stdout)).toMatchObject({
-    enabled: false,
-    anonymousId: null,
-    queueLength: 0,
-  });
+test('telemetry enable, disable, status, and explain are non-breaking no-ops printing removal notice', async () => {
+  for (const args of [
+    ['telemetry'],
+    ['telemetry', 'status'],
+    ['telemetry', 'enable'],
+    ['telemetry', 'disable'],
+    ['telemetry', 'explain'],
+  ]) {
+    const consoleRun = await runCli([...args, '--quiet']);
+    expect(consoleRun.exitCode).toBe(0);
+    expect(consoleRun.stdout).toContain('telemetry was removed in this version');
 
-  const explain = await runCli(['telemetry', 'explain', '--format', 'json', '--quiet']);
-  expect(explain.exitCode).toBe(0);
-  const policy = JSON.parse(explain.stdout);
-  expect(policy.default).toBe('off');
-  expect(policy.collected).toContain('command_category');
-  expect(policy.neverCollected).toContain('source_code');
+    const jsonRun = await runCli([...args, '--format', 'json', '--quiet']);
+    expect(jsonRun.exitCode).toBe(0);
+    const parsed = JSON.parse(jsonRun.stdout);
+    expect(parsed.removed).toBe(true);
+    expect(parsed.message).toBe('telemetry was removed in this version');
+    if ('enabled' in parsed) {
+      expect(parsed.enabled).toBe(false);
+    }
+  }
 
-  const enabled = await runCli(['telemetry', 'enable', '--format', 'json', '--quiet']);
-  expect(enabled.exitCode).toBe(0);
-  expect(JSON.parse(enabled.stdout)).toMatchObject({ enabled: true });
-
-  const disabled = await runCli(['telemetry', 'disable', '--format', 'json', '--quiet']);
-  expect(disabled.exitCode).toBe(0);
-  expect(JSON.parse(disabled.stdout)).toMatchObject({ enabled: false, queueLength: 0 });
+  await expect(fs.stat(telemetryHome)).rejects.toThrow();
 });
 
-test('init team surfaces the telemetry opt-in choice without enabling it in JSON automation', async () => {
+test('init team does not prompt for telemetry or include telemetry onboarding steps', async () => {
   const result = await runCli([
     'init',
     'team',
@@ -64,14 +64,11 @@ test('init team surfaces the telemetry opt-in choice without enabling it in JSON
 
   expect(result.exitCode).toBe(0);
   const payload = JSON.parse(result.stdout);
-  expect(payload.team.onboarding.map((step: { id: string }) => step.id)).toContain(
+  expect(payload.team.onboarding.map((step: { id: string }) => step.id)).not.toContain(
     'telemetry-opt-in',
   );
-  expect(payload.team.nextCommands).toContain('projscan telemetry explain');
-  expect(payload.telemetry.status.enabled).toBe(false);
-
-  const status = await runCli(['telemetry', 'status', '--format', 'json', '--quiet']);
-  expect(JSON.parse(status.stdout).enabled).toBe(false);
+  expect(payload.team.nextCommands).not.toContain('projscan telemetry explain');
+  expect(payload.telemetry).toBeUndefined();
 });
 
 async function runCli(
@@ -82,7 +79,6 @@ async function runCli(
     env: {
       ...process.env,
       PROJSCAN_TELEMETRY_HOME: telemetryHome,
-      PROJSCAN_TELEMETRY_NO_NETWORK: '1',
     },
   });
 }

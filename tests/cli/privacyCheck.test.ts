@@ -44,6 +44,7 @@ test('privacy-check reports the local trust boundary as JSON', async () => {
     'privacy-check: offline mode enabled; telemetry disabled; plugin execution disabled',
   );
   expect(payload.telemetry.enabled).toBe(false);
+  expect(payload.telemetry.removed).toBe(true);
   expect(payload.offline.enabled).toBe(true);
   expect(payload.scan.rootPath).toBe(tmp);
   expect(payload.scan.gitignoreRespected).toBe(true);
@@ -72,9 +73,11 @@ test('privacy-check reports the local trust boundary as JSON', async () => {
       userControlled: true,
     }),
   );
+  expect(payload.network.endpoints).not.toEqual(
+    expect.arrayContaining([expect.objectContaining({ name: 'telemetry' })]),
+  );
   expect(payload.network.endpoints).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ name: 'telemetry', blockedByOffline: true }),
       expect.objectContaining({ name: 'npm registry', blockedByOffline: true }),
       expect.objectContaining({ name: 'npm audit', blockedByOffline: true }),
     ]),

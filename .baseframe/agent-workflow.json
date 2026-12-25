@@ -1,23 +1,23 @@
 {
   "schemaVersion": "1.0",
-  "taskId": "projscan-marathon-01",
-  "intent": "Fix 21 Pass 1+2 security and reliability bugs and release projscan 5.1.1",
-  "createdAt": "2026-12-24T20:17:53.090Z",
-  "updatedAt": "2026-12-24T20:18:19.192Z",
+  "taskId": "projscan-stage1-v5-2-0",
+  "intent": "Stage 1 commercial brief, telemetry removal, metadata-only gate artifacts, and projscan 5.2.0 release",
+  "createdAt": "2026-12-25T17:15:15.128Z",
+  "updatedAt": "2026-12-25T17:17:32.518Z",
   "tools": {
     "projscan": {
       "status": "completed",
-      "assessmentPath": ".baseframe/evidence/projscan-marathon-01/projscan-assessment.json",
-      "version": "5.1.1"
+      "assessmentPath": ".baseframe/evidence/projscan-stage1-v5-2-0/projscan-assessment.json",
+      "version": "5.2.0"
     },
     "agentloopkit": {
       "status": "completed",
-      "taskPath": ".baseframe/evidence/projscan-marathon-01/agentloopkit-task.json",
+      "taskPath": ".baseframe/evidence/projscan-stage1-v5-2-0/agentloopkit-task.json",
       "version": "1.2.3"
     },
     "agentflight": {
       "status": "completed",
-      "resultPath": ".baseframe/evidence/projscan-marathon-01/agentflight-result.json",
+      "resultPath": ".baseframe/evidence/projscan-stage1-v5-2-0/agentflight-result.json",
       "version": "0.16.4"
     }
   }

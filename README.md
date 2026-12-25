@@ -52,7 +52,7 @@ Your agent / engineer
   |                         +- trust memory                        |
   |                         +- AgentLoopKit handoff                |
   |                                                                |
-  |  CLI + MCP tools, no account, telemetry off by default         |
+  |  CLI + MCP tools, no account, zero telemetry                   |
   +----------------------------------------------------------------+
        |   next safe action, exact proof commands, handoff packet
        v
@@ -697,8 +697,8 @@ JavaScript and TypeScript use `@babel/parser`. Non-JS languages use packaged tre
 | Source code  | Core scans read local files and keep results on your machine.                                                                                  |
 | `.gitignore` | Ignored files stay out of scans unless you pass `--include-ignored`.                                                                           |
 | `.env`       | projscan reports paths by default. It reads values after `--scan-env-values`.                                                                  |
-| Network      | `audit`, registry checks, opt-in telemetry, and optional semantic model download can contact the network.                                      |
-| Telemetry    | Off until you run `projscan telemetry enable` or accept the `init team` prompt.                                                                |
+| Network      | `audit`, registry checks, and optional semantic model download can contact the network.                                                        |
+| Telemetry    | Removed in `5.2.0`. Zero telemetry is collected or sent; legacy `projscan telemetry` commands are non-breaking no-ops.                        |
 | Plugins      | Local plugin code runs after `PROJSCAN_PLUGINS_PREVIEW=1` and an execution path such as `doctor`, `ci`, `analyze`, or `plugin test --execute`. |
 | Repo writes  | Source writes require explicit fix commands. Caches, saved missions, Proof Contracts, Proof Ledger rows, and proof logs stay under `.projscan*` local directories. |
 
@@ -745,7 +745,7 @@ The grammar packages are build-time sources, not global-install dependencies. Pu
 
 The `projscan` CLI, its MCP server, and the single-repository GitHub Action stay free, open source, and local-first.
 
-If you are rolling out **[Baseframe Verify](docs/suite/index.md)** across a team or organization, **[Baseframe Verify Team](https://www.baseframelabs.com/team)** adds org-wide policy across repositories, metadata-only Review Passport audit history, and hands-on setup.
+If you are rolling out **[Baseframe Verify](docs/suite/index.md)** (four verification tools plus TokenTrace) across a team or organization, **[Baseframe Verify Team](https://www.baseframelabs.com/team)** adds org-wide policy across repositories, hosted metadata-only Review Passport audit history, bypass approvals, and hands-on setup.
 
 ## Contributing
 

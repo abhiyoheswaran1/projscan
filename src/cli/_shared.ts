@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 import { explainFile as explainProjectFile } from '../core/fileInspector.js';
 import { setLogLevel } from '../utils/logger.js';
 import { showBanner, showCompactBanner } from '../utils/banner.js';
-import { recordCommandTelemetry } from '../core/telemetry.js';
 import { enableOfflineMode } from '../core/privacy.js';
 import { formatList } from '../utils/formatSupport.js';
 import type { PluginReporterCommand } from '../core/plugins.js';
@@ -46,7 +45,7 @@ program
   .option('--quiet', 'suppress non-essential output')
   .option('--no-work-hint', 'hide the Baseframe Team footer line');
 
-let activeTelemetryRun: { commandName: string; startedAt: number } | null = null;
+let activeCommandRun: { commandName: string; startedAt: number } | null = null;
 let workHintPrinted = false;
 
 program.hook('preAction', (_thisCommand, actionCommand) => {
@@ -54,15 +53,15 @@ program.hook('preAction', (_thisCommand, actionCommand) => {
   if (opts.offline) enableOfflineMode();
   if (opts.includeIgnored) process.env.PROJSCAN_INCLUDE_IGNORED = '1';
   if (opts.scanEnvValues) process.env.PROJSCAN_SCAN_ENV_VALUES = '1';
-  activeTelemetryRun = { commandName: cliCommandPath(actionCommand), startedAt: Date.now() };
+  activeCommandRun = { commandName: cliCommandPath(actionCommand), startedAt: Date.now() };
 });
 
 program.hook('postAction', async (_thisCommand, actionCommand) => {
-  const run = activeTelemetryRun ?? {
+  const run = activeCommandRun ?? {
     commandName: cliCommandPath(actionCommand),
     startedAt: Date.now(),
   };
-  activeTelemetryRun = null;
+  activeCommandRun = null;
 
   if (!workHintPrinted) {
     const opts = program.opts();
@@ -81,14 +80,6 @@ program.hook('postAction', async (_thisCommand, actionCommand) => {
     );
     if (printed) workHintPrinted = true;
   }
-
-  await recordCommandTelemetry({
-    commandName: run.commandName,
-    status: 'success',
-    durationMs: Date.now() - run.startedAt,
-    rootPath: getRootPath(),
-    version: pkg.version,
-  }).catch(() => undefined);
 });
 
 export function getFormat(): ReportFormat {
