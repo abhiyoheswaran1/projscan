@@ -1,0 +1,335 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentflight-result",
+  "producer": {
+    "name": "agentflight",
+    "version": "0.16.5"
+  },
+  "taskId": "projscan-pilot-fixes-01",
+  "generatedAt": "2026-12-25T19:22:24.631Z",
+  "source": {
+    "projscanAssessmentPath": ".baseframe/evidence/projscan-pilot-fixes-01/projscan-assessment.json",
+    "agentloopkitTaskPath": ".baseframe/evidence/projscan-pilot-fixes-01/agentloopkit-task.json"
+  },
+  "readiness": "ready_for_review",
+  "summary": "Readiness: ready_for_review. Repository assessment: proceed. Task contract: 6 required verification gates. 1 acceptance criterion still pending. Execution: 9 files changed.",
+  "changedFiles": [
+    ".github/mcp-registry/server.json",
+    "CHANGELOG.md",
+    "docs/WEBSITE-UPDATE-PROMPT.md",
+    "package-lock.json",
+    "package.json",
+    "src/cli/commands/assess.ts",
+    "src/core/baseframeAssessment.ts",
+    "tests/core/baseframeAssessment.test.ts",
+    "tests/docs/proveDocs.test.ts"
+  ],
+  "scopeDrift": [],
+  "verification": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run lint",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npx eslint .",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "node dist/cli/index.js ci --min-score 90",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/gate/action.test.ts",
+      "status": "passed",
+      "exitCode": 0
+    }
+  ],
+  "gates": [
+    {
+      "gateId": "VG-1",
+      "command": "npm run typecheck",
+      "status": "passed",
+      "verificationRunId": "verification-1"
+    },
+    {
+      "gateId": "VG-2",
+      "command": "npm run lint",
+      "status": "passed",
+      "verificationRunId": "verification-2"
+    },
+    {
+      "gateId": "VG-3",
+      "command": "npx eslint .",
+      "status": "passed",
+      "verificationRunId": "verification-3"
+    },
+    {
+      "gateId": "VG-4",
+      "command": "npm run build",
+      "status": "passed",
+      "verificationRunId": "verification-4"
+    },
+    {
+      "gateId": "VG-5",
+      "command": "node dist/cli/index.js ci --min-score 90",
+      "status": "passed",
+      "verificationRunId": "verification-5"
+    },
+    {
+      "gateId": "VG-6",
+      "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/gate/action.test.ts",
+      "status": "passed",
+      "verificationRunId": "verification-6"
+    },
+    {
+      "gateId": "VG-7",
+      "command": "projscan file src/core/prove.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-8",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/prove.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-9",
+      "command": "projscan quality-scorecard --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-10",
+      "command": "projscan file src/core/feedback.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-11",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/feedback.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-12",
+      "command": "projscan file src/cli/_shared.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-13",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-14",
+      "command": "projscan file tests/cli/start.test.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-15",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/cli/start.test.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-16",
+      "command": "projscan file src/types.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-17",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/types.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-18",
+      "command": "projscan assess --mode fix-first --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-19",
+      "command": "projscan preflight --mode before_commit --format json",
+      "status": "skipped"
+    }
+  ],
+  "proofGaps": [
+    {
+      "severity": "warning",
+      "message": "Acceptance criterion \"Typecheck, lint, eslint, build, projscan ci, and baseframe/docs/mcp/gate tests pass with exit code 0\" is still pending."
+    }
+  ],
+  "reviewFocus": [
+    {
+      "path": ".github/mcp-registry/server.json",
+      "priority": "high",
+      "reasons": [
+        "changed config file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/_shared.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/cli/_shared.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/core/feedback.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/core/feedback.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/core/prove.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/core/prove.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/types.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/types.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "tests/cli/start.test.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot tests/cli/start.test.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "package-lock.json",
+      "priority": "medium",
+      "reasons": [
+        "changed dependencies file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "package.json",
+      "priority": "medium",
+      "reasons": [
+        "changed dependencies file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/commands/assess.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/core/baseframeAssessment.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "CHANGELOG.md",
+      "priority": "low",
+      "reasons": [
+        "changed docs file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "docs/WEBSITE-UPDATE-PROMPT.md",
+      "priority": "low",
+      "reasons": [
+        "changed docs file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/core/baseframeAssessment.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/docs/proveDocs.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "report",
+      "path": ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-proof.md"
+    },
+    {
+      "kind": "replay",
+      "path": ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-replay.html"
+    },
+    {
+      "kind": "resume",
+      "path": ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-resume.md"
+    }
+  ]
+}

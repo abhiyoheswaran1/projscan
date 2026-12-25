@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [5.2.1]
+
+2026-12-25 - "Multi-PR Baseframe Workflow Rollover"
+
+### Added
+
+- Added `--replace-workflow` to `projscan assess --emit-baseframe` (and `replaceWorkflow?: boolean` on `createBaseframeAssessment`) so subsequent pull requests on a repository with an existing `.baseframe/agent-workflow.json` can cleanly start a fresh Baseframe task without manually deleting the previous workflow manifest.
+- Improved the task-ID collision error message to explicitly recommend `--replace-workflow` (or removing `.baseframe/agent-workflow.json`).
+
 ## [5.2.0]
 
 2026-12-25 - "Zero Telemetry, Metadata-Only Gate Artifacts, and Commercial Architecture Brief"

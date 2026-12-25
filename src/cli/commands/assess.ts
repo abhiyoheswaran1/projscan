@@ -27,6 +27,10 @@ export function registerAssess(): void {
     .option('--intent <text>', 'Baseframe task intent to include in the assessment artifact')
     .option('--task-id <id>', 'Baseframe task ID for the assessment artifact')
     .option('--emit-baseframe', 'write the Baseframe ProjScan assessment artifact')
+    .option(
+      '--replace-workflow',
+      'replace an existing .baseframe/agent-workflow.json from a previous task when starting a new task',
+    )
     .option('--output <path>', 'explicit ProjScan-owned Baseframe assessment output path')
     .action(async (cmdOpts) => {
       setupLogLevel();
@@ -41,6 +45,7 @@ export function registerAssess(): void {
             intent,
             taskId,
             outputPath: cmdOpts.output,
+            replaceWorkflow: cmdOpts.replaceWorkflow === true,
           });
           console.log(baseframeAssessmentRelativePath(root, taskId, cmdOpts.output));
           return;

@@ -362,6 +362,43 @@ test('does not write an orphaned assessment when workflow manifest belongs to an
   ).rejects.toThrow();
 });
 
+test('replaces workflow manifest cleanly when replaceWorkflow is true for a new task', async () => {
+  await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
+  await fs.writeFile(
+    path.join(tmp, '.baseframe/agent-workflow.json'),
+    `${JSON.stringify(
+      {
+        schemaVersion: '1.0',
+        taskId: 'existing-task-20260626-01',
+        intent: 'Existing task',
+        createdAt: '2026-06-26T08:00:00.000Z',
+        updatedAt: '2026-06-26T09:00:00.000Z',
+        tools: {
+          agentloopkit: { status: 'completed' },
+        },
+      },
+      null,
+      2,
+    )}\n`,
+  );
+
+  const assessment = await createBaseframeAssessment({
+    root: tmp,
+    taskId: 'next-pr-task-20260626-02',
+    intent: 'Start second PR task',
+    replaceWorkflow: true,
+  });
+
+  expect(assessment.taskId).toBe('next-pr-task-20260626-02');
+  const manifest = JSON.parse(
+    await fs.readFile(path.join(tmp, '.baseframe/agent-workflow.json'), 'utf-8'),
+  );
+  expect(manifest.taskId).toBe('next-pr-task-20260626-02');
+  expect(manifest.intent).toBe('Start second PR task');
+  expect(manifest.tools.agentloopkit).toBeUndefined();
+  expect(manifest.tools.projscan.status).toBe('completed');
+});
+
 test('does not write an orphaned assessment when workflow manifest is invalid JSON', async () => {
   await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
   await fs.writeFile(path.join(tmp, '.baseframe/agent-workflow.json'), '{not json\n');
