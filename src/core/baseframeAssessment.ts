@@ -26,6 +26,7 @@ export interface CreateBaseframeAssessmentOptions {
   taskId: string;
   intent: string;
   outputPath?: string;
+  replaceWorkflow?: boolean;
 }
 
 interface BaseframeSignals {
@@ -73,7 +74,9 @@ export async function createBaseframeAssessment(
     signals,
   });
 
-  const existingManifest = await readValidatedWorkflowManifest(root, options.taskId);
+  const existingManifest = await readValidatedWorkflowManifest(root, options.taskId, {
+    replaceWorkflow: options.replaceWorkflow === true,
+  });
   await prepareAssessmentWrite(root, options.taskId, outputPath);
   await assertWritableAssessmentOutput(outputPath, options.taskId);
   await atomicWriteJson(outputPath, assessment);
@@ -465,6 +468,7 @@ function isMatchingAssessment(value: unknown, taskId: string): boolean {
 async function readValidatedWorkflowManifest(
   root: string,
   taskId: string,
+  options: { replaceWorkflow?: boolean } = {},
 ): Promise<Record<string, unknown>> {
   const baseframeDir = path.join(root, BASEFRAME_DIR);
   const dirStat = await lstatOptional(baseframeDir);
@@ -488,8 +492,11 @@ async function readValidatedWorkflowManifest(
 
   const existing = await readManifest(manifestPath);
   if (typeof existing.taskId === 'string' && existing.taskId !== taskId) {
+    if (options.replaceWorkflow === true) {
+      return {};
+    }
     throw new Error(
-      `Workflow manifest already belongs to task ${existing.taskId}; refusing to mix task ${taskId}.`,
+      `Workflow manifest already belongs to task ${existing.taskId}; refusing to mix task ${taskId}. Pass --replace-workflow (or remove .baseframe/agent-workflow.json) to start a new task.`,
     );
   }
   return existing;
