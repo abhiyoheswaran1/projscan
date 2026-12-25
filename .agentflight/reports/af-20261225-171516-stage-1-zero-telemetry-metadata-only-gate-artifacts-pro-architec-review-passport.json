@@ -1,0 +1,853 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentflight-review-passport",
+  "producer": {
+    "name": "agentflight",
+    "version": "0.16.4"
+  },
+  "generatedAt": "2026-12-25T17:17:32.518Z",
+  "session": {
+    "id": "af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec",
+    "task": "Stage 1: zero telemetry, metadata-only gate artifacts, pro-architecture brief (v5.2.0)",
+    "startedAt": "2026-12-25T17:15:16.696Z",
+    "branch": "feat/stage1-pro-architecture-and-telemetry-removal",
+    "commit": "0951e61",
+    "packageManager": "npm"
+  },
+  "readiness": {
+    "state": "ready_for_review",
+    "label": "Ready for review",
+    "reason": "Verification evidence matches the observed review risk.",
+    "nextAction": "Share the Review Passport and handoff packet for scoped review."
+  },
+  "summary": "Ready for review. 31 changed file(s), risk high, 6 verification run(s) passed, 0 failed, 0 proof gap(s).",
+  "changedFiles": [
+    ".github/mcp-registry/server.json",
+    ".gitignore",
+    "CHANGELOG.md",
+    "PRIVACY.md",
+    "README.md",
+    "TELEMETRY.md",
+    "docs/WEBSITE-UPDATE-PROMPT.md",
+    "docs/suite/index.md",
+    "docs/suite/pro-architecture.md",
+    "gate/README.md",
+    "gate/action.yml",
+    "package-lock.json",
+    "package.json",
+    "src/cli/_shared.ts",
+    "src/cli/commands/feedback.ts",
+    "src/cli/commands/init.ts",
+    "src/cli/commands/telemetry.ts",
+    "src/core/adoption.ts",
+    "src/core/privacy.ts",
+    "src/core/telemetry.ts",
+    "src/core/telemetryConfig.ts",
+    "src/core/telemetryEvents.ts",
+    "src/core/telemetryFlushing.ts",
+    "src/core/telemetryRecording.ts",
+    "src/core/telemetrySender.ts",
+    "tests/cli/privacyCheck.test.ts",
+    "tests/cli/telemetry.test.ts",
+    "tests/core/telemetry.test.ts",
+    "tests/core/telemetryArchitecture.test.ts",
+    "tests/docs/proveDocs.test.ts",
+    "tests/gate/action.test.ts"
+  ],
+  "risk": {
+    "level": "high",
+    "reasons": [
+      "Configuration or CI files changed.",
+      "Dependency or package metadata changed.",
+      "Application source files changed."
+    ],
+    "categories": [
+      {
+        "category": "config",
+        "files": [
+          ".github/mcp-registry/server.json"
+        ]
+      },
+      {
+        "category": "unknown",
+        "files": [
+          ".gitignore",
+          "gate/action.yml"
+        ]
+      },
+      {
+        "category": "docs",
+        "files": [
+          "CHANGELOG.md",
+          "PRIVACY.md",
+          "README.md",
+          "TELEMETRY.md",
+          "docs/WEBSITE-UPDATE-PROMPT.md",
+          "docs/suite/index.md",
+          "docs/suite/pro-architecture.md",
+          "gate/README.md"
+        ]
+      },
+      {
+        "category": "dependencies",
+        "files": [
+          "package-lock.json",
+          "package.json"
+        ]
+      },
+      {
+        "category": "source",
+        "files": [
+          "src/cli/_shared.ts",
+          "src/cli/commands/feedback.ts",
+          "src/cli/commands/init.ts",
+          "src/cli/commands/telemetry.ts",
+          "src/core/adoption.ts",
+          "src/core/privacy.ts",
+          "src/core/telemetry.ts",
+          "src/core/telemetryConfig.ts",
+          "src/core/telemetryEvents.ts",
+          "src/core/telemetryFlushing.ts",
+          "src/core/telemetryRecording.ts",
+          "src/core/telemetrySender.ts"
+        ]
+      },
+      {
+        "category": "tests",
+        "files": [
+          "tests/cli/privacyCheck.test.ts",
+          "tests/cli/telemetry.test.ts",
+          "tests/core/telemetry.test.ts",
+          "tests/core/telemetryArchitecture.test.ts",
+          "tests/docs/proveDocs.test.ts",
+          "tests/gate/action.test.ts"
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "passed": 6,
+    "failed": 0,
+    "unresolvedFailed": 0,
+    "resolvedFailed": 0,
+    "runs": [
+      {
+        "command": "npm run typecheck",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-25T17:15:17.060Z",
+        "finishedAt": "2026-12-25T17:15:29.829Z",
+        "durationMs": 12769
+      },
+      {
+        "command": "npm run lint",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-25T17:15:31.045Z",
+        "finishedAt": "2026-12-25T17:15:49.790Z",
+        "durationMs": 18745
+      },
+      {
+        "command": "npx eslint .",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-25T17:15:50.819Z",
+        "finishedAt": "2026-12-25T17:16:13.720Z",
+        "durationMs": 22901
+      },
+      {
+        "command": "npm run build",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-25T17:16:14.591Z",
+        "finishedAt": "2026-12-25T17:16:36.715Z",
+        "durationMs": 22124
+      },
+      {
+        "command": "node dist/cli/index.js ci --min-score 90",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-25T17:16:37.655Z",
+        "finishedAt": "2026-12-25T17:17:08.336Z",
+        "durationMs": 30681
+      },
+      {
+        "command": "npx vitest run tests/core/telemetry.test.ts tests/core/telemetryArchitecture.test.ts tests/cli/telemetry.test.ts tests/cli/privacyCheck.test.ts tests/gate/action.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-25T17:17:09.006Z",
+        "finishedAt": "2026-12-25T17:17:31.238Z",
+        "durationMs": 22232
+      }
+    ]
+  },
+  "proofGaps": [],
+  "reviewFocus": [
+    {
+      "rank": 1,
+      "path": ".github/mcp-registry/server.json",
+      "category": "config",
+      "proofStatus": "current",
+      "reasons": [
+        "configuration or CI path",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check build, CI, and runtime configuration impact first."
+    },
+    {
+      "rank": 2,
+      "path": "package-lock.json",
+      "category": "dependencies",
+      "proofStatus": "current",
+      "reasons": [
+        "dependency metadata changed",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check install/build impact and dependency risk first."
+    },
+    {
+      "rank": 3,
+      "path": "package.json",
+      "category": "dependencies",
+      "proofStatus": "current",
+      "reasons": [
+        "dependency metadata changed",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check install/build impact and dependency risk first."
+    },
+    {
+      "rank": 4,
+      "path": ".gitignore",
+      "category": "unknown",
+      "proofStatus": "current",
+      "reasons": [
+        "unknown file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Inspect manually because AgentFlight could not classify this file."
+    },
+    {
+      "rank": 5,
+      "path": "gate/action.yml",
+      "category": "unknown",
+      "proofStatus": "current",
+      "reasons": [
+        "unknown file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Inspect manually because AgentFlight could not classify this file."
+    },
+    {
+      "rank": 6,
+      "path": "src/cli/_shared.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 7,
+      "path": "src/cli/commands/feedback.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 8,
+      "path": "src/cli/commands/init.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 9,
+      "path": "src/cli/commands/telemetry.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 10,
+      "path": "src/core/adoption.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 11,
+      "path": "src/core/privacy.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 12,
+      "path": "src/core/telemetry.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 13,
+      "path": "src/core/telemetryConfig.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 14,
+      "path": "src/core/telemetryEvents.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 15,
+      "path": "src/core/telemetryFlushing.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 16,
+      "path": "src/core/telemetryRecording.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 17,
+      "path": "src/core/telemetrySender.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 18,
+      "path": "tests/cli/privacyCheck.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 19,
+      "path": "tests/cli/telemetry.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 20,
+      "path": "tests/core/telemetry.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 21,
+      "path": "tests/core/telemetryArchitecture.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 22,
+      "path": "tests/docs/proveDocs.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 23,
+      "path": "tests/gate/action.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 24,
+      "path": "CHANGELOG.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    },
+    {
+      "rank": 25,
+      "path": "docs/suite/index.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    },
+    {
+      "rank": 26,
+      "path": "docs/suite/pro-architecture.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    },
+    {
+      "rank": 27,
+      "path": "docs/WEBSITE-UPDATE-PROMPT.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    },
+    {
+      "rank": 28,
+      "path": "gate/README.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    },
+    {
+      "rank": 29,
+      "path": "PRIVACY.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    },
+    {
+      "rank": 30,
+      "path": "README.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    },
+    {
+      "rank": 31,
+      "path": "TELEMETRY.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    }
+  ],
+  "reviewQueue": [
+    {
+      "rank": 1,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Dependency review.",
+      "relatedFiles": [
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "rank": 2,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Configuration and CI review.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json"
+      ]
+    },
+    {
+      "rank": 3,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Documentation review.",
+      "relatedFiles": [
+        "CHANGELOG.md",
+        "PRIVACY.md",
+        "README.md",
+        "TELEMETRY.md",
+        "docs/WEBSITE-UPDATE-PROMPT.md",
+        "docs/suite/index.md",
+        "docs/suite/pro-architecture.md",
+        "gate/README.md"
+      ]
+    },
+    {
+      "rank": 4,
+      "action": "inspect_file",
+      "label": "Inspect .github/mcp-registry/server.json",
+      "detail": "Check build, CI, and runtime configuration impact first.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json"
+      ]
+    },
+    {
+      "rank": 5,
+      "action": "inspect_file",
+      "label": "Inspect package-lock.json",
+      "detail": "Check install/build impact and dependency risk first.",
+      "relatedFiles": [
+        "package-lock.json"
+      ]
+    },
+    {
+      "rank": 6,
+      "action": "inspect_file",
+      "label": "Inspect package.json",
+      "detail": "Check install/build impact and dependency risk first.",
+      "relatedFiles": [
+        "package.json"
+      ]
+    }
+  ],
+  "reviewRoutes": [
+    {
+      "role": "maintainer",
+      "label": "Maintainer",
+      "status": "needs_review",
+      "summary": "Start with the highest-signal changed files and trust-state summary.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "role": "verification",
+      "label": "Verification",
+      "status": "clear",
+      "summary": "Recorded proof is current for the proof-relevant change.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "role": "security",
+      "label": "Security",
+      "status": "needs_review",
+      "summary": "Security-sensitive paths need focused manual inspection.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "role": "docs_dx",
+      "label": "Docs/DX",
+      "status": "needs_review",
+      "summary": "User-facing docs, examples, or command/report copy changed.",
+      "relatedFiles": [
+        "CHANGELOG.md",
+        "docs/suite/index.md",
+        "docs/suite/pro-architecture.md",
+        "docs/WEBSITE-UPDATE-PROMPT.md",
+        "gate/README.md",
+        "PRIVACY.md",
+        "README.md",
+        "TELEMETRY.md"
+      ]
+    },
+    {
+      "role": "release",
+      "label": "Release",
+      "status": "needs_review",
+      "summary": "Release-facing metadata or review acceptance needs manual signoff.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "CHANGELOG.md",
+        "package-lock.json",
+        "package.json"
+      ]
+    }
+  ],
+  "trustDelta": {
+    "summary": "Ready for review; manual review remains.",
+    "items": [
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Dependency review.",
+        "relatedFiles": [
+          "package-lock.json",
+          "package.json"
+        ]
+      },
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Configuration and CI review.",
+        "relatedFiles": [
+          ".github/mcp-registry/server.json"
+        ]
+      },
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Documentation review.",
+        "relatedFiles": [
+          "CHANGELOG.md",
+          "PRIVACY.md",
+          "README.md",
+          "TELEMETRY.md",
+          "docs/WEBSITE-UPDATE-PROMPT.md",
+          "docs/suite/index.md",
+          "docs/suite/pro-architecture.md",
+          "gate/README.md"
+        ]
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "kind": "passport-json",
+      "path": ".agentflight/reports/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec-review-passport.json"
+    },
+    {
+      "kind": "passport-markdown",
+      "path": ".agentflight/reports/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec-review-passport.md"
+    },
+    {
+      "kind": "handoff",
+      "path": ".agentflight/reports/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec-handoff.md"
+    },
+    {
+      "kind": "report",
+      "path": ".agentflight/reports/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec-proof.md"
+    },
+    {
+      "kind": "replay",
+      "path": ".agentflight/reports/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec-replay.html"
+    },
+    {
+      "kind": "resume",
+      "path": ".agentflight/reports/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec-resume.md"
+    },
+    {
+      "kind": "baseframe-result",
+      "path": ".baseframe/evidence/projscan-stage1-v5-2-0/agentflight-result.json"
+    }
+  ],
+  "integrity": {
+    "hashAlgorithm": "sha256",
+    "inputs": [
+      {
+        "kind": "session",
+        "sha256": "0dc80b19ee4df6f42bfde896e7d1cd26217e56550811a799e9d5b69414ee1648"
+      },
+      {
+        "kind": "changed-files",
+        "sha256": "b93a49b02ffe66c6d5985cc45b7ca5fe78e4f6a6488e451d3c92c47f29d1e87d"
+      },
+      {
+        "kind": "verification",
+        "sha256": "1323988a54f5b2adec210d7cbdb0b459be4007fc4b4c2788ae70e115cef8348a"
+      },
+      {
+        "kind": "review",
+        "sha256": "7df0063b97a4dd46ff3d274f735ab186faffad21612df599c2c5cbe0dcf87ad5"
+      },
+      {
+        "kind": "baseframe",
+        "sha256": "ee30eed93406e5ee2daa967aca5f57eb0d60baf987bc25a3b1956329accabc7a"
+      },
+      {
+        "kind": "artifacts",
+        "sha256": "d7a858fecd422324add122719525fd0e5962d14a6b9de4c9c6f02753b7bb0ed4"
+      }
+    ],
+    "fingerprintHash": "ce226904dc7d4a574b07f50a494ac438ae03bea718730a8d481a9e5aaeda510c"
+  },
+  "baseframe": {
+    "taskId": "projscan-stage1-v5-2-0",
+    "readiness": "ready_for_review",
+    "resultPath": ".baseframe/evidence/projscan-stage1-v5-2-0/agentflight-result.json",
+    "gates": [
+      {
+        "gateId": "VG-1",
+        "command": "npm run typecheck",
+        "status": "passed",
+        "verificationRunId": "verification-1"
+      },
+      {
+        "gateId": "VG-2",
+        "command": "npm run lint",
+        "status": "passed",
+        "verificationRunId": "verification-2"
+      },
+      {
+        "gateId": "VG-3",
+        "command": "npx eslint .",
+        "status": "passed",
+        "verificationRunId": "verification-3"
+      },
+      {
+        "gateId": "VG-4",
+        "command": "npm run build",
+        "status": "passed",
+        "verificationRunId": "verification-4"
+      },
+      {
+        "gateId": "VG-5",
+        "command": "node dist/cli/index.js ci --min-score 90",
+        "status": "passed",
+        "verificationRunId": "verification-5"
+      },
+      {
+        "gateId": "VG-6",
+        "command": "npx vitest run tests/core/telemetry.test.ts tests/core/telemetryArchitecture.test.ts tests/cli/telemetry.test.ts tests/cli/privacyCheck.test.ts tests/gate/action.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts",
+        "status": "passed",
+        "verificationRunId": "verification-6"
+      },
+      {
+        "gateId": "VG-7",
+        "command": "projscan preflight --mode before_commit --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-8",
+        "command": "projscan doctor --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-9",
+        "command": "projscan bug-hunt --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-10",
+        "command": "projscan file src/core/prove.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-11",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/prove.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-12",
+        "command": "projscan quality-scorecard --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-13",
+        "command": "projscan file src/core/feedback.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-14",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/feedback.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-15",
+        "command": "projscan file src/cli/_shared.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-16",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-17",
+        "command": "projscan file tests/cli/start.test.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-18",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/cli/start.test.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-19",
+        "command": "projscan assess --mode fix-first --format json",
+        "status": "skipped"
+      }
+    ],
+    "scopeDrift": []
+  }
+}
