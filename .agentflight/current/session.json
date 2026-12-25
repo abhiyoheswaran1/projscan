@@ -1,17 +1,17 @@
 {
-  "id": "af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec",
+  "id": "af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1",
   "task": {
-    "title": "Stage 1: zero telemetry, metadata-only gate artifacts, pro-architecture brief (v5.2.0)"
+    "title": "Add --replace-workflow to projscan assess (v5.2.1)"
   },
-  "startedAt": "2026-12-25T17:15:16.696Z",
+  "startedAt": "2026-12-25T19:22:01.271Z",
   "repoRoot": "/Users/abhi/Local dev folder/dev tools/projscan",
   "git": {
-    "branch": "feat/stage1-pro-architecture-and-telemetry-removal",
-    "commit": "0951e61",
+    "branch": "fix/assess-replace-workflow",
+    "commit": "a11da53",
     "dirty": true,
     "changedFiles": [
-      ".baseframe/evidence/projscan-stage1-v5-2-0/agentloopkit-task.json",
-      ".baseframe/evidence/projscan-stage1-v5-2-0/projscan-assessment.json"
+      ".baseframe/evidence/projscan-pilot-fixes-01/agentloopkit-task.json",
+      ".baseframe/evidence/projscan-pilot-fixes-01/projscan-assessment.json"
     ]
   },
   "packageManager": "npm",
@@ -21,56 +21,34 @@
     "npx eslint .",
     "npm run build",
     "node dist/cli/index.js ci --min-score 90",
-    "npx vitest run tests/core/telemetry.test.ts tests/core/telemetryArchitecture.test.ts tests/cli/telemetry.test.ts tests/cli/privacyCheck.test.ts tests/gate/action.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts"
+    "npx vitest run tests/core/baseframeAssessment.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/gate/action.test.ts"
   ],
   "verificationRuns": [
     {
       "command": "npm run typecheck",
-      "startedAt": "2026-12-25T17:15:17.060Z",
-      "finishedAt": "2026-12-25T17:15:29.829Z",
-      "durationMs": 12769,
+      "startedAt": "2026-12-25T19:22:01.462Z",
+      "finishedAt": "2026-12-25T19:22:04.770Z",
+      "durationMs": 3308,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-1.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-1.stderr.txt",
-      "outputExcerpt": "\n> projscan@5.2.0 typecheck\n> tsc --noEmit",
+      "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-1.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-1.stderr.txt",
+      "outputExcerpt": "\n> projscan@5.2.1 typecheck\n> tsc --noEmit",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T17:15:29.829Z",
-        "gitCommit": "0951e61",
+        "capturedAt": "2026-12-25T19:22:04.770Z",
+        "gitCommit": "a11da53",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
-          ".gitignore",
           "CHANGELOG.md",
-          "docs/suite/index.md",
-          "docs/suite/pro-architecture.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
-          "gate/action.yml",
-          "gate/README.md",
           "package-lock.json",
           "package.json",
-          "PRIVACY.md",
-          "README.md",
-          "src/cli/_shared.ts",
-          "src/cli/commands/feedback.ts",
-          "src/cli/commands/init.ts",
-          "src/cli/commands/telemetry.ts",
-          "src/core/adoption.ts",
-          "src/core/privacy.ts",
-          "src/core/telemetry.ts",
-          "src/core/telemetryConfig.ts",
-          "src/core/telemetryEvents.ts",
-          "src/core/telemetryFlushing.ts",
-          "src/core/telemetryRecording.ts",
-          "src/core/telemetrySender.ts",
-          "TELEMETRY.md",
-          "tests/cli/privacyCheck.test.ts",
-          "tests/cli/telemetry.test.ts",
-          "tests/core/telemetry.test.ts",
-          "tests/core/telemetryArchitecture.test.ts",
-          "tests/docs/proveDocs.test.ts",
-          "tests/gate/action.test.ts"
+          "src/cli/commands/assess.ts",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "tests/docs/proveDocs.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -78,229 +56,85 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "978aaeb8ea27411a668744379925c69338b1e62f1e5a5e99ba51dfed74185dc9"
-          },
-          {
-            "path": ".gitignore",
-            "state": "present",
-            "size": 207,
-            "sha256": "72fda20aada189511ab13989b50d5472c0c409cbbf4fb7aeb1949958c4102510"
+            "sha256": "4beb36829086d06be15b4fe64536b2cfc1248f004a060c28dbd18f185560d80c"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 169178,
-            "sha256": "524382364092c1bfe4c11976f98e691e9355a26892748a2128e4214458fd30e5"
-          },
-          {
-            "path": "docs/suite/index.md",
-            "state": "present",
-            "size": 4469,
-            "sha256": "c20a35e1931fe147b2533a28d1c12493173289294f3d9edd5c5e0de3c9539e76"
-          },
-          {
-            "path": "docs/suite/pro-architecture.md",
-            "state": "present",
-            "size": 16632,
-            "sha256": "bf5605e3cc55b3bba215a42e55e701b7dc520f2005366b0de4cf5d8621712171"
+            "size": 169720,
+            "sha256": "4453d6c83f06f62fff8c233c2bca3c0a5c41b7b85690009e80af62de29f19cb2"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10834,
-            "sha256": "7fcd03b6cda66c5a77da2ecb3b8a14f09c1e9b10b613e3633395a39fafbc5758"
-          },
-          {
-            "path": "gate/action.yml",
-            "state": "present",
-            "size": 8905,
-            "sha256": "59b68d89e2436bc434ca9a835b6ee7f81fb9eaa2bb364d52ff9f048a08347d6c"
-          },
-          {
-            "path": "gate/README.md",
-            "state": "present",
-            "size": 5091,
-            "sha256": "dde6bc52500905b2b3f04e308baee6b12c316b5047d35cf75315a0828b9dee62"
+            "size": 10695,
+            "sha256": "4ffb06c42733088238cc52a363f39d1bde8031e366f34b8051531055005ced9f"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "ea1a9f093e5ec479d33ea88dc0021f8b5652b8f2c84e3978a8123bc74e94ed42"
+            "sha256": "506ad32e053d55fa2409b4f0287f0f00c75b8465661c07e9ffbce23e17d8f16e"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "57d8061d77745617fcfa63e53b36465f3430d0138e68c8807d711e1f65379589"
+            "sha256": "a194688d981fab11b5df21fda49e739543273e7d2806d4496f68c832908be6f6"
           },
           {
-            "path": "PRIVACY.md",
+            "path": "src/cli/commands/assess.ts",
             "state": "present",
-            "size": 3992,
-            "sha256": "8ccb51668d5a58253b39326a4780147183dc6a17276d156b083394ce4c3a9258"
+            "size": 9273,
+            "sha256": "05e1a878f7bd10e657cc13eeb83a04e311dc241a2be0c0906e1c50f1b6c861a8"
           },
           {
-            "path": "README.md",
+            "path": "src/core/baseframeAssessment.ts",
             "state": "present",
-            "size": 41921,
-            "sha256": "30bab87a0820be79a6d6141b645c27c12a303e083451af69bb1a8b4f5d6a1389"
+            "size": 21233,
+            "sha256": "c82cb6671e6c809e2ed9790ea03141bcc7a7755ae44ca216f9a9dde060c7f27b"
           },
           {
-            "path": "src/cli/_shared.ts",
+            "path": "tests/core/baseframeAssessment.test.ts",
             "state": "present",
-            "size": 6479,
-            "sha256": "92d5ae5441b81b6b81238035452fb0ad311b90dc26adb5d7a3a78dd6ab65d14c"
-          },
-          {
-            "path": "src/cli/commands/feedback.ts",
-            "state": "present",
-            "size": 11149,
-            "sha256": "8969f476d2adc4762b09b9430393fd5cda4e62ea58061a0a7fd2020829d75597"
-          },
-          {
-            "path": "src/cli/commands/init.ts",
-            "state": "present",
-            "size": 10911,
-            "sha256": "cab2cc5d7b0e4f035b618ae3284ebb3b69dc7d7f2658c89933a13afeab53b4f7"
-          },
-          {
-            "path": "src/cli/commands/telemetry.ts",
-            "state": "present",
-            "size": 2037,
-            "sha256": "b7a8dcdd2bed01a23d84132be91da526706c82a18af457dc7e06c5aedd8b62ee"
-          },
-          {
-            "path": "src/core/adoption.ts",
-            "state": "present",
-            "size": 16569,
-            "sha256": "acf58b18e78a5d9a345a2e1a69aec069f1bc08cb910671e7b363e14858256d28"
-          },
-          {
-            "path": "src/core/privacy.ts",
-            "state": "present",
-            "size": 6378,
-            "sha256": "e6a88d141c1703cad4b6f76cadf69dfdb18c89151c43790f70b6c99e80e2d1ef"
-          },
-          {
-            "path": "src/core/telemetry.ts",
-            "state": "present",
-            "size": 5071,
-            "sha256": "0f71630d6a48fa437a2e97ba874aa2740d5d8b5214fe86e83e0120fb14cb2086"
-          },
-          {
-            "path": "src/core/telemetryConfig.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryEvents.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryFlushing.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryRecording.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetrySender.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "TELEMETRY.md",
-            "state": "present",
-            "size": 736,
-            "sha256": "cb05dbc0b65b1552c13c73b26dab247839e12b0f09f99b88b14d1be838ffa5b9"
-          },
-          {
-            "path": "tests/cli/privacyCheck.test.ts",
-            "state": "present",
-            "size": 4322,
-            "sha256": "54e91b0d1f21b35e57b4b2b441fc1a7c00055c6c758e52e2a6083692dfe90705"
-          },
-          {
-            "path": "tests/cli/telemetry.test.ts",
-            "state": "present",
-            "size": 2661,
-            "sha256": "5fd25c0d7b598beeeb92d08519656080e2b1fcdf490dbb25572ef5b803b82d50"
-          },
-          {
-            "path": "tests/core/telemetry.test.ts",
-            "state": "present",
-            "size": 2878,
-            "sha256": "f496203fa431e5bec24ec8465fbb7144ea136daf10c6a221180befb4812d42c0"
-          },
-          {
-            "path": "tests/core/telemetryArchitecture.test.ts",
-            "state": "present",
-            "size": 1733,
-            "sha256": "a1ac16a9c5de0035e40df876525bece14d4b28c61f86a00a52c8f68302c06dac"
+            "size": 21971,
+            "sha256": "2cf6e62df4a7d536f300d756599943fb5d0243d0f8777545193c6803ccf1b266"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7778,
-            "sha256": "e53db5bdfa2267400c9a7fc46f532a44aa5cad12adf1a3234a67ada141dc22ad"
-          },
-          {
-            "path": "tests/gate/action.test.ts",
-            "state": "present",
-            "size": 10408,
-            "sha256": "b87a2e717439add2171a7b1fa1139d0a0a2d56b746d31dc5dcd0795ba5b834cc"
+            "size": 7755,
+            "sha256": "07f9397b002c66628bc0d88e089f685fecc5abf52b6edfd850e081ec0e1d97d3"
           }
         ],
-        "fingerprintHash": "928865238afa169a0d5924f66fa677be7f9f00ef80d884e2e309adafb493f0eb"
+        "fingerprintHash": "37ccfeeb7976144cd1723e83561b909024dfccea819caad5bd5b5f4a8dd8c4b4"
       }
     },
     {
       "command": "npm run lint",
-      "startedAt": "2026-12-25T17:15:31.045Z",
-      "finishedAt": "2026-12-25T17:15:49.790Z",
-      "durationMs": 18745,
+      "startedAt": "2026-12-25T19:22:05.027Z",
+      "finishedAt": "2026-12-25T19:22:09.353Z",
+      "durationMs": 4326,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-2.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-2.stderr.txt",
-      "outputExcerpt": "\n> projscan@5.2.0 lint\n> eslint src/",
+      "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-2.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-2.stderr.txt",
+      "outputExcerpt": "\n> projscan@5.2.1 lint\n> eslint src/",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T17:15:49.790Z",
-        "gitCommit": "0951e61",
+        "capturedAt": "2026-12-25T19:22:09.353Z",
+        "gitCommit": "a11da53",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
-          ".gitignore",
           "CHANGELOG.md",
-          "docs/suite/index.md",
-          "docs/suite/pro-architecture.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
-          "gate/action.yml",
-          "gate/README.md",
           "package-lock.json",
           "package.json",
-          "PRIVACY.md",
-          "README.md",
-          "src/cli/_shared.ts",
-          "src/cli/commands/feedback.ts",
-          "src/cli/commands/init.ts",
-          "src/cli/commands/telemetry.ts",
-          "src/core/adoption.ts",
-          "src/core/privacy.ts",
-          "src/core/telemetry.ts",
-          "src/core/telemetryConfig.ts",
-          "src/core/telemetryEvents.ts",
-          "src/core/telemetryFlushing.ts",
-          "src/core/telemetryRecording.ts",
-          "src/core/telemetrySender.ts",
-          "TELEMETRY.md",
-          "tests/cli/privacyCheck.test.ts",
-          "tests/cli/telemetry.test.ts",
-          "tests/core/telemetry.test.ts",
-          "tests/core/telemetryArchitecture.test.ts",
-          "tests/docs/proveDocs.test.ts",
-          "tests/gate/action.test.ts"
+          "src/cli/commands/assess.ts",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "tests/docs/proveDocs.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -308,228 +142,84 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "978aaeb8ea27411a668744379925c69338b1e62f1e5a5e99ba51dfed74185dc9"
-          },
-          {
-            "path": ".gitignore",
-            "state": "present",
-            "size": 207,
-            "sha256": "72fda20aada189511ab13989b50d5472c0c409cbbf4fb7aeb1949958c4102510"
+            "sha256": "4beb36829086d06be15b4fe64536b2cfc1248f004a060c28dbd18f185560d80c"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 169178,
-            "sha256": "524382364092c1bfe4c11976f98e691e9355a26892748a2128e4214458fd30e5"
-          },
-          {
-            "path": "docs/suite/index.md",
-            "state": "present",
-            "size": 4469,
-            "sha256": "c20a35e1931fe147b2533a28d1c12493173289294f3d9edd5c5e0de3c9539e76"
-          },
-          {
-            "path": "docs/suite/pro-architecture.md",
-            "state": "present",
-            "size": 16632,
-            "sha256": "bf5605e3cc55b3bba215a42e55e701b7dc520f2005366b0de4cf5d8621712171"
+            "size": 169720,
+            "sha256": "4453d6c83f06f62fff8c233c2bca3c0a5c41b7b85690009e80af62de29f19cb2"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10834,
-            "sha256": "7fcd03b6cda66c5a77da2ecb3b8a14f09c1e9b10b613e3633395a39fafbc5758"
-          },
-          {
-            "path": "gate/action.yml",
-            "state": "present",
-            "size": 8905,
-            "sha256": "59b68d89e2436bc434ca9a835b6ee7f81fb9eaa2bb364d52ff9f048a08347d6c"
-          },
-          {
-            "path": "gate/README.md",
-            "state": "present",
-            "size": 5091,
-            "sha256": "dde6bc52500905b2b3f04e308baee6b12c316b5047d35cf75315a0828b9dee62"
+            "size": 10695,
+            "sha256": "4ffb06c42733088238cc52a363f39d1bde8031e366f34b8051531055005ced9f"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "ea1a9f093e5ec479d33ea88dc0021f8b5652b8f2c84e3978a8123bc74e94ed42"
+            "sha256": "506ad32e053d55fa2409b4f0287f0f00c75b8465661c07e9ffbce23e17d8f16e"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "57d8061d77745617fcfa63e53b36465f3430d0138e68c8807d711e1f65379589"
+            "sha256": "a194688d981fab11b5df21fda49e739543273e7d2806d4496f68c832908be6f6"
           },
           {
-            "path": "PRIVACY.md",
+            "path": "src/cli/commands/assess.ts",
             "state": "present",
-            "size": 3992,
-            "sha256": "8ccb51668d5a58253b39326a4780147183dc6a17276d156b083394ce4c3a9258"
+            "size": 9273,
+            "sha256": "05e1a878f7bd10e657cc13eeb83a04e311dc241a2be0c0906e1c50f1b6c861a8"
           },
           {
-            "path": "README.md",
+            "path": "src/core/baseframeAssessment.ts",
             "state": "present",
-            "size": 41921,
-            "sha256": "30bab87a0820be79a6d6141b645c27c12a303e083451af69bb1a8b4f5d6a1389"
+            "size": 21233,
+            "sha256": "c82cb6671e6c809e2ed9790ea03141bcc7a7755ae44ca216f9a9dde060c7f27b"
           },
           {
-            "path": "src/cli/_shared.ts",
+            "path": "tests/core/baseframeAssessment.test.ts",
             "state": "present",
-            "size": 6479,
-            "sha256": "92d5ae5441b81b6b81238035452fb0ad311b90dc26adb5d7a3a78dd6ab65d14c"
-          },
-          {
-            "path": "src/cli/commands/feedback.ts",
-            "state": "present",
-            "size": 11149,
-            "sha256": "8969f476d2adc4762b09b9430393fd5cda4e62ea58061a0a7fd2020829d75597"
-          },
-          {
-            "path": "src/cli/commands/init.ts",
-            "state": "present",
-            "size": 10911,
-            "sha256": "cab2cc5d7b0e4f035b618ae3284ebb3b69dc7d7f2658c89933a13afeab53b4f7"
-          },
-          {
-            "path": "src/cli/commands/telemetry.ts",
-            "state": "present",
-            "size": 2037,
-            "sha256": "b7a8dcdd2bed01a23d84132be91da526706c82a18af457dc7e06c5aedd8b62ee"
-          },
-          {
-            "path": "src/core/adoption.ts",
-            "state": "present",
-            "size": 16569,
-            "sha256": "acf58b18e78a5d9a345a2e1a69aec069f1bc08cb910671e7b363e14858256d28"
-          },
-          {
-            "path": "src/core/privacy.ts",
-            "state": "present",
-            "size": 6378,
-            "sha256": "e6a88d141c1703cad4b6f76cadf69dfdb18c89151c43790f70b6c99e80e2d1ef"
-          },
-          {
-            "path": "src/core/telemetry.ts",
-            "state": "present",
-            "size": 5071,
-            "sha256": "0f71630d6a48fa437a2e97ba874aa2740d5d8b5214fe86e83e0120fb14cb2086"
-          },
-          {
-            "path": "src/core/telemetryConfig.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryEvents.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryFlushing.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryRecording.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetrySender.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "TELEMETRY.md",
-            "state": "present",
-            "size": 736,
-            "sha256": "cb05dbc0b65b1552c13c73b26dab247839e12b0f09f99b88b14d1be838ffa5b9"
-          },
-          {
-            "path": "tests/cli/privacyCheck.test.ts",
-            "state": "present",
-            "size": 4322,
-            "sha256": "54e91b0d1f21b35e57b4b2b441fc1a7c00055c6c758e52e2a6083692dfe90705"
-          },
-          {
-            "path": "tests/cli/telemetry.test.ts",
-            "state": "present",
-            "size": 2661,
-            "sha256": "5fd25c0d7b598beeeb92d08519656080e2b1fcdf490dbb25572ef5b803b82d50"
-          },
-          {
-            "path": "tests/core/telemetry.test.ts",
-            "state": "present",
-            "size": 2878,
-            "sha256": "f496203fa431e5bec24ec8465fbb7144ea136daf10c6a221180befb4812d42c0"
-          },
-          {
-            "path": "tests/core/telemetryArchitecture.test.ts",
-            "state": "present",
-            "size": 1733,
-            "sha256": "a1ac16a9c5de0035e40df876525bece14d4b28c61f86a00a52c8f68302c06dac"
+            "size": 21971,
+            "sha256": "2cf6e62df4a7d536f300d756599943fb5d0243d0f8777545193c6803ccf1b266"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7778,
-            "sha256": "e53db5bdfa2267400c9a7fc46f532a44aa5cad12adf1a3234a67ada141dc22ad"
-          },
-          {
-            "path": "tests/gate/action.test.ts",
-            "state": "present",
-            "size": 10408,
-            "sha256": "b87a2e717439add2171a7b1fa1139d0a0a2d56b746d31dc5dcd0795ba5b834cc"
+            "size": 7755,
+            "sha256": "07f9397b002c66628bc0d88e089f685fecc5abf52b6edfd850e081ec0e1d97d3"
           }
         ],
-        "fingerprintHash": "928865238afa169a0d5924f66fa677be7f9f00ef80d884e2e309adafb493f0eb"
+        "fingerprintHash": "37ccfeeb7976144cd1723e83561b909024dfccea819caad5bd5b5f4a8dd8c4b4"
       }
     },
     {
       "command": "npx eslint .",
-      "startedAt": "2026-12-25T17:15:50.819Z",
-      "finishedAt": "2026-12-25T17:16:13.720Z",
-      "durationMs": 22901,
+      "startedAt": "2026-12-25T19:22:09.635Z",
+      "finishedAt": "2026-12-25T19:22:13.149Z",
+      "durationMs": 3514,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-3.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-3.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-3.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-3.stderr.txt",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T17:16:13.720Z",
-        "gitCommit": "0951e61",
+        "capturedAt": "2026-12-25T19:22:13.149Z",
+        "gitCommit": "a11da53",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
-          ".gitignore",
           "CHANGELOG.md",
-          "docs/suite/index.md",
-          "docs/suite/pro-architecture.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
-          "gate/action.yml",
-          "gate/README.md",
           "package-lock.json",
           "package.json",
-          "PRIVACY.md",
-          "README.md",
-          "src/cli/_shared.ts",
-          "src/cli/commands/feedback.ts",
-          "src/cli/commands/init.ts",
-          "src/cli/commands/telemetry.ts",
-          "src/core/adoption.ts",
-          "src/core/privacy.ts",
-          "src/core/telemetry.ts",
-          "src/core/telemetryConfig.ts",
-          "src/core/telemetryEvents.ts",
-          "src/core/telemetryFlushing.ts",
-          "src/core/telemetryRecording.ts",
-          "src/core/telemetrySender.ts",
-          "TELEMETRY.md",
-          "tests/cli/privacyCheck.test.ts",
-          "tests/cli/telemetry.test.ts",
-          "tests/core/telemetry.test.ts",
-          "tests/core/telemetryArchitecture.test.ts",
-          "tests/docs/proveDocs.test.ts",
-          "tests/gate/action.test.ts"
+          "src/cli/commands/assess.ts",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "tests/docs/proveDocs.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -537,229 +227,85 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "978aaeb8ea27411a668744379925c69338b1e62f1e5a5e99ba51dfed74185dc9"
-          },
-          {
-            "path": ".gitignore",
-            "state": "present",
-            "size": 207,
-            "sha256": "72fda20aada189511ab13989b50d5472c0c409cbbf4fb7aeb1949958c4102510"
+            "sha256": "4beb36829086d06be15b4fe64536b2cfc1248f004a060c28dbd18f185560d80c"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 169178,
-            "sha256": "524382364092c1bfe4c11976f98e691e9355a26892748a2128e4214458fd30e5"
-          },
-          {
-            "path": "docs/suite/index.md",
-            "state": "present",
-            "size": 4469,
-            "sha256": "c20a35e1931fe147b2533a28d1c12493173289294f3d9edd5c5e0de3c9539e76"
-          },
-          {
-            "path": "docs/suite/pro-architecture.md",
-            "state": "present",
-            "size": 16632,
-            "sha256": "bf5605e3cc55b3bba215a42e55e701b7dc520f2005366b0de4cf5d8621712171"
+            "size": 169720,
+            "sha256": "4453d6c83f06f62fff8c233c2bca3c0a5c41b7b85690009e80af62de29f19cb2"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10834,
-            "sha256": "7fcd03b6cda66c5a77da2ecb3b8a14f09c1e9b10b613e3633395a39fafbc5758"
-          },
-          {
-            "path": "gate/action.yml",
-            "state": "present",
-            "size": 8905,
-            "sha256": "59b68d89e2436bc434ca9a835b6ee7f81fb9eaa2bb364d52ff9f048a08347d6c"
-          },
-          {
-            "path": "gate/README.md",
-            "state": "present",
-            "size": 5091,
-            "sha256": "dde6bc52500905b2b3f04e308baee6b12c316b5047d35cf75315a0828b9dee62"
+            "size": 10695,
+            "sha256": "4ffb06c42733088238cc52a363f39d1bde8031e366f34b8051531055005ced9f"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "ea1a9f093e5ec479d33ea88dc0021f8b5652b8f2c84e3978a8123bc74e94ed42"
+            "sha256": "506ad32e053d55fa2409b4f0287f0f00c75b8465661c07e9ffbce23e17d8f16e"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "57d8061d77745617fcfa63e53b36465f3430d0138e68c8807d711e1f65379589"
+            "sha256": "a194688d981fab11b5df21fda49e739543273e7d2806d4496f68c832908be6f6"
           },
           {
-            "path": "PRIVACY.md",
+            "path": "src/cli/commands/assess.ts",
             "state": "present",
-            "size": 3992,
-            "sha256": "8ccb51668d5a58253b39326a4780147183dc6a17276d156b083394ce4c3a9258"
+            "size": 9273,
+            "sha256": "05e1a878f7bd10e657cc13eeb83a04e311dc241a2be0c0906e1c50f1b6c861a8"
           },
           {
-            "path": "README.md",
+            "path": "src/core/baseframeAssessment.ts",
             "state": "present",
-            "size": 41921,
-            "sha256": "30bab87a0820be79a6d6141b645c27c12a303e083451af69bb1a8b4f5d6a1389"
+            "size": 21233,
+            "sha256": "c82cb6671e6c809e2ed9790ea03141bcc7a7755ae44ca216f9a9dde060c7f27b"
           },
           {
-            "path": "src/cli/_shared.ts",
+            "path": "tests/core/baseframeAssessment.test.ts",
             "state": "present",
-            "size": 6479,
-            "sha256": "92d5ae5441b81b6b81238035452fb0ad311b90dc26adb5d7a3a78dd6ab65d14c"
-          },
-          {
-            "path": "src/cli/commands/feedback.ts",
-            "state": "present",
-            "size": 11149,
-            "sha256": "8969f476d2adc4762b09b9430393fd5cda4e62ea58061a0a7fd2020829d75597"
-          },
-          {
-            "path": "src/cli/commands/init.ts",
-            "state": "present",
-            "size": 10911,
-            "sha256": "cab2cc5d7b0e4f035b618ae3284ebb3b69dc7d7f2658c89933a13afeab53b4f7"
-          },
-          {
-            "path": "src/cli/commands/telemetry.ts",
-            "state": "present",
-            "size": 2037,
-            "sha256": "b7a8dcdd2bed01a23d84132be91da526706c82a18af457dc7e06c5aedd8b62ee"
-          },
-          {
-            "path": "src/core/adoption.ts",
-            "state": "present",
-            "size": 16569,
-            "sha256": "acf58b18e78a5d9a345a2e1a69aec069f1bc08cb910671e7b363e14858256d28"
-          },
-          {
-            "path": "src/core/privacy.ts",
-            "state": "present",
-            "size": 6378,
-            "sha256": "e6a88d141c1703cad4b6f76cadf69dfdb18c89151c43790f70b6c99e80e2d1ef"
-          },
-          {
-            "path": "src/core/telemetry.ts",
-            "state": "present",
-            "size": 5071,
-            "sha256": "0f71630d6a48fa437a2e97ba874aa2740d5d8b5214fe86e83e0120fb14cb2086"
-          },
-          {
-            "path": "src/core/telemetryConfig.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryEvents.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryFlushing.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryRecording.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetrySender.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "TELEMETRY.md",
-            "state": "present",
-            "size": 736,
-            "sha256": "cb05dbc0b65b1552c13c73b26dab247839e12b0f09f99b88b14d1be838ffa5b9"
-          },
-          {
-            "path": "tests/cli/privacyCheck.test.ts",
-            "state": "present",
-            "size": 4322,
-            "sha256": "54e91b0d1f21b35e57b4b2b441fc1a7c00055c6c758e52e2a6083692dfe90705"
-          },
-          {
-            "path": "tests/cli/telemetry.test.ts",
-            "state": "present",
-            "size": 2661,
-            "sha256": "5fd25c0d7b598beeeb92d08519656080e2b1fcdf490dbb25572ef5b803b82d50"
-          },
-          {
-            "path": "tests/core/telemetry.test.ts",
-            "state": "present",
-            "size": 2878,
-            "sha256": "f496203fa431e5bec24ec8465fbb7144ea136daf10c6a221180befb4812d42c0"
-          },
-          {
-            "path": "tests/core/telemetryArchitecture.test.ts",
-            "state": "present",
-            "size": 1733,
-            "sha256": "a1ac16a9c5de0035e40df876525bece14d4b28c61f86a00a52c8f68302c06dac"
+            "size": 21971,
+            "sha256": "2cf6e62df4a7d536f300d756599943fb5d0243d0f8777545193c6803ccf1b266"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7778,
-            "sha256": "e53db5bdfa2267400c9a7fc46f532a44aa5cad12adf1a3234a67ada141dc22ad"
-          },
-          {
-            "path": "tests/gate/action.test.ts",
-            "state": "present",
-            "size": 10408,
-            "sha256": "b87a2e717439add2171a7b1fa1139d0a0a2d56b746d31dc5dcd0795ba5b834cc"
+            "size": 7755,
+            "sha256": "07f9397b002c66628bc0d88e089f685fecc5abf52b6edfd850e081ec0e1d97d3"
           }
         ],
-        "fingerprintHash": "928865238afa169a0d5924f66fa677be7f9f00ef80d884e2e309adafb493f0eb"
+        "fingerprintHash": "37ccfeeb7976144cd1723e83561b909024dfccea819caad5bd5b5f4a8dd8c4b4"
       }
     },
     {
       "command": "npm run build",
-      "startedAt": "2026-12-25T17:16:14.591Z",
-      "finishedAt": "2026-12-25T17:16:36.715Z",
-      "durationMs": 22124,
+      "startedAt": "2026-12-25T19:22:13.414Z",
+      "finishedAt": "2026-12-25T19:22:17.581Z",
+      "durationMs": 4167,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-4.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-4.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-4.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-4.stderr.txt",
       "outputExcerpt": "copied web-tree-sitter.wasm (192.2 KB)\ncopied tree-sitter-python.wasm (447.2 KB)\ncopied tree-sitter-go.wasm (212.1 KB)\ncopied tree-sitter-java.wasm (404.9 KB)\ncopied tree-sitter-ruby.wasm (2057.0 KB)\ncopied tree-sitter-rust.wasm (1076.7 KB)\ncopied tree-sitter-php.wasm (785.2 KB)\ncopied tree-sitter-c_sharp.wasm (5225.2 KB)\ncopied tree-sitter-kotlin.wasm (3958.3 KB)\ncopied tree-sitter-swift.wasm (3660.8 KB)\ncopied tree-sitter-cpp.wasm (3354.4 KB)\ngenerated tool-manifest.json (51 tools, 64.8 KB)",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T17:16:36.715Z",
-        "gitCommit": "0951e61",
+        "capturedAt": "2026-12-25T19:22:17.581Z",
+        "gitCommit": "a11da53",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
-          ".gitignore",
           "CHANGELOG.md",
-          "docs/suite/index.md",
-          "docs/suite/pro-architecture.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
-          "gate/action.yml",
-          "gate/README.md",
           "package-lock.json",
           "package.json",
-          "PRIVACY.md",
-          "README.md",
-          "src/cli/_shared.ts",
-          "src/cli/commands/feedback.ts",
-          "src/cli/commands/init.ts",
-          "src/cli/commands/telemetry.ts",
-          "src/core/adoption.ts",
-          "src/core/privacy.ts",
-          "src/core/telemetry.ts",
-          "src/core/telemetryConfig.ts",
-          "src/core/telemetryEvents.ts",
-          "src/core/telemetryFlushing.ts",
-          "src/core/telemetryRecording.ts",
-          "src/core/telemetrySender.ts",
-          "TELEMETRY.md",
-          "tests/cli/privacyCheck.test.ts",
-          "tests/cli/telemetry.test.ts",
-          "tests/core/telemetry.test.ts",
-          "tests/core/telemetryArchitecture.test.ts",
-          "tests/docs/proveDocs.test.ts",
-          "tests/gate/action.test.ts"
+          "src/cli/commands/assess.ts",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "tests/docs/proveDocs.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -767,229 +313,85 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "978aaeb8ea27411a668744379925c69338b1e62f1e5a5e99ba51dfed74185dc9"
-          },
-          {
-            "path": ".gitignore",
-            "state": "present",
-            "size": 207,
-            "sha256": "72fda20aada189511ab13989b50d5472c0c409cbbf4fb7aeb1949958c4102510"
+            "sha256": "4beb36829086d06be15b4fe64536b2cfc1248f004a060c28dbd18f185560d80c"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 169178,
-            "sha256": "524382364092c1bfe4c11976f98e691e9355a26892748a2128e4214458fd30e5"
-          },
-          {
-            "path": "docs/suite/index.md",
-            "state": "present",
-            "size": 4469,
-            "sha256": "c20a35e1931fe147b2533a28d1c12493173289294f3d9edd5c5e0de3c9539e76"
-          },
-          {
-            "path": "docs/suite/pro-architecture.md",
-            "state": "present",
-            "size": 16632,
-            "sha256": "bf5605e3cc55b3bba215a42e55e701b7dc520f2005366b0de4cf5d8621712171"
+            "size": 169720,
+            "sha256": "4453d6c83f06f62fff8c233c2bca3c0a5c41b7b85690009e80af62de29f19cb2"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10834,
-            "sha256": "7fcd03b6cda66c5a77da2ecb3b8a14f09c1e9b10b613e3633395a39fafbc5758"
-          },
-          {
-            "path": "gate/action.yml",
-            "state": "present",
-            "size": 8905,
-            "sha256": "59b68d89e2436bc434ca9a835b6ee7f81fb9eaa2bb364d52ff9f048a08347d6c"
-          },
-          {
-            "path": "gate/README.md",
-            "state": "present",
-            "size": 5091,
-            "sha256": "dde6bc52500905b2b3f04e308baee6b12c316b5047d35cf75315a0828b9dee62"
+            "size": 10695,
+            "sha256": "4ffb06c42733088238cc52a363f39d1bde8031e366f34b8051531055005ced9f"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "ea1a9f093e5ec479d33ea88dc0021f8b5652b8f2c84e3978a8123bc74e94ed42"
+            "sha256": "506ad32e053d55fa2409b4f0287f0f00c75b8465661c07e9ffbce23e17d8f16e"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "57d8061d77745617fcfa63e53b36465f3430d0138e68c8807d711e1f65379589"
+            "sha256": "a194688d981fab11b5df21fda49e739543273e7d2806d4496f68c832908be6f6"
           },
           {
-            "path": "PRIVACY.md",
+            "path": "src/cli/commands/assess.ts",
             "state": "present",
-            "size": 3992,
-            "sha256": "8ccb51668d5a58253b39326a4780147183dc6a17276d156b083394ce4c3a9258"
+            "size": 9273,
+            "sha256": "05e1a878f7bd10e657cc13eeb83a04e311dc241a2be0c0906e1c50f1b6c861a8"
           },
           {
-            "path": "README.md",
+            "path": "src/core/baseframeAssessment.ts",
             "state": "present",
-            "size": 41921,
-            "sha256": "30bab87a0820be79a6d6141b645c27c12a303e083451af69bb1a8b4f5d6a1389"
+            "size": 21233,
+            "sha256": "c82cb6671e6c809e2ed9790ea03141bcc7a7755ae44ca216f9a9dde060c7f27b"
           },
           {
-            "path": "src/cli/_shared.ts",
+            "path": "tests/core/baseframeAssessment.test.ts",
             "state": "present",
-            "size": 6479,
-            "sha256": "92d5ae5441b81b6b81238035452fb0ad311b90dc26adb5d7a3a78dd6ab65d14c"
-          },
-          {
-            "path": "src/cli/commands/feedback.ts",
-            "state": "present",
-            "size": 11149,
-            "sha256": "8969f476d2adc4762b09b9430393fd5cda4e62ea58061a0a7fd2020829d75597"
-          },
-          {
-            "path": "src/cli/commands/init.ts",
-            "state": "present",
-            "size": 10911,
-            "sha256": "cab2cc5d7b0e4f035b618ae3284ebb3b69dc7d7f2658c89933a13afeab53b4f7"
-          },
-          {
-            "path": "src/cli/commands/telemetry.ts",
-            "state": "present",
-            "size": 2037,
-            "sha256": "b7a8dcdd2bed01a23d84132be91da526706c82a18af457dc7e06c5aedd8b62ee"
-          },
-          {
-            "path": "src/core/adoption.ts",
-            "state": "present",
-            "size": 16569,
-            "sha256": "acf58b18e78a5d9a345a2e1a69aec069f1bc08cb910671e7b363e14858256d28"
-          },
-          {
-            "path": "src/core/privacy.ts",
-            "state": "present",
-            "size": 6378,
-            "sha256": "e6a88d141c1703cad4b6f76cadf69dfdb18c89151c43790f70b6c99e80e2d1ef"
-          },
-          {
-            "path": "src/core/telemetry.ts",
-            "state": "present",
-            "size": 5071,
-            "sha256": "0f71630d6a48fa437a2e97ba874aa2740d5d8b5214fe86e83e0120fb14cb2086"
-          },
-          {
-            "path": "src/core/telemetryConfig.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryEvents.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryFlushing.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryRecording.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetrySender.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "TELEMETRY.md",
-            "state": "present",
-            "size": 736,
-            "sha256": "cb05dbc0b65b1552c13c73b26dab247839e12b0f09f99b88b14d1be838ffa5b9"
-          },
-          {
-            "path": "tests/cli/privacyCheck.test.ts",
-            "state": "present",
-            "size": 4322,
-            "sha256": "54e91b0d1f21b35e57b4b2b441fc1a7c00055c6c758e52e2a6083692dfe90705"
-          },
-          {
-            "path": "tests/cli/telemetry.test.ts",
-            "state": "present",
-            "size": 2661,
-            "sha256": "5fd25c0d7b598beeeb92d08519656080e2b1fcdf490dbb25572ef5b803b82d50"
-          },
-          {
-            "path": "tests/core/telemetry.test.ts",
-            "state": "present",
-            "size": 2878,
-            "sha256": "f496203fa431e5bec24ec8465fbb7144ea136daf10c6a221180befb4812d42c0"
-          },
-          {
-            "path": "tests/core/telemetryArchitecture.test.ts",
-            "state": "present",
-            "size": 1733,
-            "sha256": "a1ac16a9c5de0035e40df876525bece14d4b28c61f86a00a52c8f68302c06dac"
+            "size": 21971,
+            "sha256": "2cf6e62df4a7d536f300d756599943fb5d0243d0f8777545193c6803ccf1b266"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7778,
-            "sha256": "e53db5bdfa2267400c9a7fc46f532a44aa5cad12adf1a3234a67ada141dc22ad"
-          },
-          {
-            "path": "tests/gate/action.test.ts",
-            "state": "present",
-            "size": 10408,
-            "sha256": "b87a2e717439add2171a7b1fa1139d0a0a2d56b746d31dc5dcd0795ba5b834cc"
+            "size": 7755,
+            "sha256": "07f9397b002c66628bc0d88e089f685fecc5abf52b6edfd850e081ec0e1d97d3"
           }
         ],
-        "fingerprintHash": "928865238afa169a0d5924f66fa677be7f9f00ef80d884e2e309adafb493f0eb"
+        "fingerprintHash": "37ccfeeb7976144cd1723e83561b909024dfccea819caad5bd5b5f4a8dd8c4b4"
       }
     },
     {
       "command": "node dist/cli/index.js ci --min-score 90",
-      "startedAt": "2026-12-25T17:16:37.655Z",
-      "finishedAt": "2026-12-25T17:17:08.336Z",
-      "durationMs": 30681,
+      "startedAt": "2026-12-25T19:22:17.835Z",
+      "finishedAt": "2026-12-25T19:22:22.280Z",
+      "durationMs": 4445,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-5.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-5.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-5.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-5.stderr.txt",
       "outputExcerpt": "  [config: .projscanrc.json]",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T17:17:08.336Z",
-        "gitCommit": "0951e61",
+        "capturedAt": "2026-12-25T19:22:22.280Z",
+        "gitCommit": "a11da53",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
-          ".gitignore",
           "CHANGELOG.md",
-          "docs/suite/index.md",
-          "docs/suite/pro-architecture.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
-          "gate/action.yml",
-          "gate/README.md",
           "package-lock.json",
           "package.json",
-          "PRIVACY.md",
-          "README.md",
-          "src/cli/_shared.ts",
-          "src/cli/commands/feedback.ts",
-          "src/cli/commands/init.ts",
-          "src/cli/commands/telemetry.ts",
-          "src/core/adoption.ts",
-          "src/core/privacy.ts",
-          "src/core/telemetry.ts",
-          "src/core/telemetryConfig.ts",
-          "src/core/telemetryEvents.ts",
-          "src/core/telemetryFlushing.ts",
-          "src/core/telemetryRecording.ts",
-          "src/core/telemetrySender.ts",
-          "TELEMETRY.md",
-          "tests/cli/privacyCheck.test.ts",
-          "tests/cli/telemetry.test.ts",
-          "tests/core/telemetry.test.ts",
-          "tests/core/telemetryArchitecture.test.ts",
-          "tests/docs/proveDocs.test.ts",
-          "tests/gate/action.test.ts"
+          "src/cli/commands/assess.ts",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "tests/docs/proveDocs.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -997,229 +399,85 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "978aaeb8ea27411a668744379925c69338b1e62f1e5a5e99ba51dfed74185dc9"
-          },
-          {
-            "path": ".gitignore",
-            "state": "present",
-            "size": 207,
-            "sha256": "72fda20aada189511ab13989b50d5472c0c409cbbf4fb7aeb1949958c4102510"
+            "sha256": "4beb36829086d06be15b4fe64536b2cfc1248f004a060c28dbd18f185560d80c"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 169178,
-            "sha256": "524382364092c1bfe4c11976f98e691e9355a26892748a2128e4214458fd30e5"
-          },
-          {
-            "path": "docs/suite/index.md",
-            "state": "present",
-            "size": 4469,
-            "sha256": "c20a35e1931fe147b2533a28d1c12493173289294f3d9edd5c5e0de3c9539e76"
-          },
-          {
-            "path": "docs/suite/pro-architecture.md",
-            "state": "present",
-            "size": 16632,
-            "sha256": "bf5605e3cc55b3bba215a42e55e701b7dc520f2005366b0de4cf5d8621712171"
+            "size": 169720,
+            "sha256": "4453d6c83f06f62fff8c233c2bca3c0a5c41b7b85690009e80af62de29f19cb2"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10834,
-            "sha256": "7fcd03b6cda66c5a77da2ecb3b8a14f09c1e9b10b613e3633395a39fafbc5758"
-          },
-          {
-            "path": "gate/action.yml",
-            "state": "present",
-            "size": 8905,
-            "sha256": "59b68d89e2436bc434ca9a835b6ee7f81fb9eaa2bb364d52ff9f048a08347d6c"
-          },
-          {
-            "path": "gate/README.md",
-            "state": "present",
-            "size": 5091,
-            "sha256": "dde6bc52500905b2b3f04e308baee6b12c316b5047d35cf75315a0828b9dee62"
+            "size": 10695,
+            "sha256": "4ffb06c42733088238cc52a363f39d1bde8031e366f34b8051531055005ced9f"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "ea1a9f093e5ec479d33ea88dc0021f8b5652b8f2c84e3978a8123bc74e94ed42"
+            "sha256": "506ad32e053d55fa2409b4f0287f0f00c75b8465661c07e9ffbce23e17d8f16e"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "57d8061d77745617fcfa63e53b36465f3430d0138e68c8807d711e1f65379589"
+            "sha256": "a194688d981fab11b5df21fda49e739543273e7d2806d4496f68c832908be6f6"
           },
           {
-            "path": "PRIVACY.md",
+            "path": "src/cli/commands/assess.ts",
             "state": "present",
-            "size": 3992,
-            "sha256": "8ccb51668d5a58253b39326a4780147183dc6a17276d156b083394ce4c3a9258"
+            "size": 9273,
+            "sha256": "05e1a878f7bd10e657cc13eeb83a04e311dc241a2be0c0906e1c50f1b6c861a8"
           },
           {
-            "path": "README.md",
+            "path": "src/core/baseframeAssessment.ts",
             "state": "present",
-            "size": 41921,
-            "sha256": "30bab87a0820be79a6d6141b645c27c12a303e083451af69bb1a8b4f5d6a1389"
+            "size": 21233,
+            "sha256": "c82cb6671e6c809e2ed9790ea03141bcc7a7755ae44ca216f9a9dde060c7f27b"
           },
           {
-            "path": "src/cli/_shared.ts",
+            "path": "tests/core/baseframeAssessment.test.ts",
             "state": "present",
-            "size": 6479,
-            "sha256": "92d5ae5441b81b6b81238035452fb0ad311b90dc26adb5d7a3a78dd6ab65d14c"
-          },
-          {
-            "path": "src/cli/commands/feedback.ts",
-            "state": "present",
-            "size": 11149,
-            "sha256": "8969f476d2adc4762b09b9430393fd5cda4e62ea58061a0a7fd2020829d75597"
-          },
-          {
-            "path": "src/cli/commands/init.ts",
-            "state": "present",
-            "size": 10911,
-            "sha256": "cab2cc5d7b0e4f035b618ae3284ebb3b69dc7d7f2658c89933a13afeab53b4f7"
-          },
-          {
-            "path": "src/cli/commands/telemetry.ts",
-            "state": "present",
-            "size": 2037,
-            "sha256": "b7a8dcdd2bed01a23d84132be91da526706c82a18af457dc7e06c5aedd8b62ee"
-          },
-          {
-            "path": "src/core/adoption.ts",
-            "state": "present",
-            "size": 16569,
-            "sha256": "acf58b18e78a5d9a345a2e1a69aec069f1bc08cb910671e7b363e14858256d28"
-          },
-          {
-            "path": "src/core/privacy.ts",
-            "state": "present",
-            "size": 6378,
-            "sha256": "e6a88d141c1703cad4b6f76cadf69dfdb18c89151c43790f70b6c99e80e2d1ef"
-          },
-          {
-            "path": "src/core/telemetry.ts",
-            "state": "present",
-            "size": 5071,
-            "sha256": "0f71630d6a48fa437a2e97ba874aa2740d5d8b5214fe86e83e0120fb14cb2086"
-          },
-          {
-            "path": "src/core/telemetryConfig.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryEvents.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryFlushing.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryRecording.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetrySender.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "TELEMETRY.md",
-            "state": "present",
-            "size": 736,
-            "sha256": "cb05dbc0b65b1552c13c73b26dab247839e12b0f09f99b88b14d1be838ffa5b9"
-          },
-          {
-            "path": "tests/cli/privacyCheck.test.ts",
-            "state": "present",
-            "size": 4322,
-            "sha256": "54e91b0d1f21b35e57b4b2b441fc1a7c00055c6c758e52e2a6083692dfe90705"
-          },
-          {
-            "path": "tests/cli/telemetry.test.ts",
-            "state": "present",
-            "size": 2661,
-            "sha256": "5fd25c0d7b598beeeb92d08519656080e2b1fcdf490dbb25572ef5b803b82d50"
-          },
-          {
-            "path": "tests/core/telemetry.test.ts",
-            "state": "present",
-            "size": 2878,
-            "sha256": "f496203fa431e5bec24ec8465fbb7144ea136daf10c6a221180befb4812d42c0"
-          },
-          {
-            "path": "tests/core/telemetryArchitecture.test.ts",
-            "state": "present",
-            "size": 1733,
-            "sha256": "a1ac16a9c5de0035e40df876525bece14d4b28c61f86a00a52c8f68302c06dac"
+            "size": 21971,
+            "sha256": "2cf6e62df4a7d536f300d756599943fb5d0243d0f8777545193c6803ccf1b266"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7778,
-            "sha256": "e53db5bdfa2267400c9a7fc46f532a44aa5cad12adf1a3234a67ada141dc22ad"
-          },
-          {
-            "path": "tests/gate/action.test.ts",
-            "state": "present",
-            "size": 10408,
-            "sha256": "b87a2e717439add2171a7b1fa1139d0a0a2d56b746d31dc5dcd0795ba5b834cc"
+            "size": 7755,
+            "sha256": "07f9397b002c66628bc0d88e089f685fecc5abf52b6edfd850e081ec0e1d97d3"
           }
         ],
-        "fingerprintHash": "928865238afa169a0d5924f66fa677be7f9f00ef80d884e2e309adafb493f0eb"
+        "fingerprintHash": "37ccfeeb7976144cd1723e83561b909024dfccea819caad5bd5b5f4a8dd8c4b4"
       }
     },
     {
-      "command": "npx vitest run tests/core/telemetry.test.ts tests/core/telemetryArchitecture.test.ts tests/cli/telemetry.test.ts tests/cli/privacyCheck.test.ts tests/gate/action.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts",
-      "startedAt": "2026-12-25T17:17:09.006Z",
-      "finishedAt": "2026-12-25T17:17:31.238Z",
-      "durationMs": 22232,
+      "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/gate/action.test.ts",
+      "startedAt": "2026-12-25T19:22:22.529Z",
+      "finishedAt": "2026-12-25T19:22:24.169Z",
+      "durationMs": 1640,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-6.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-6.stderr.txt",
-      "outputExcerpt": " ✓ tests/mcp/releaseWorkflow.test.ts (9 tests) 166ms\n ✓ tests/gate/action.test.ts (5 tests) 179ms\n ✓ tests/core/telemetry.test.ts (2 tests) 26ms\n ✓ tests/docs/proveDocs.test.ts (1 test) 32ms\n ✓ tests/core/telemetryArchitecture.test.ts (3 tests) 19ms\n ✓ tests/mcp/registryDescriptor.test.ts (6 tests) 7ms\n ✓ tests/cli/telemetry.test.ts (2 tests) 17016ms\n   ✓ telemetry enable, disable, status, and explain are non-breaking no-ops printing removal notice  14653ms\n   ✓ init team does not prompt for telemetry or include telemetry onboarding steps  2362ms\n\n Test Files  8 passed (8)\n      Tests  31 passed (31)\n   Start at  18:17:13\n   Duration  17.63s (transform 170ms, setup 0ms, import 390ms, tests 23.35s, environment 2ms)",
+      "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-6.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-6.stderr.txt",
+      "outputExcerpt": "\n RUN  v4.1.12 /Users/abhi/Local dev folder/dev tools/projscan\n\n ✓ tests/mcp/releaseWorkflow.test.ts (9 tests) 116ms\n ✓ tests/gate/action.test.ts (5 tests) 43ms\n ✓ tests/docs/proveDocs.test.ts (1 test) 9ms\n ✓ tests/mcp/registryDescriptor.test.ts (6 tests) 3ms\n ✓ tests/core/baseframeAssessment.test.ts (22 tests) 740ms\n\n Test Files  5 passed (5)\n      Tests  43 passed (43)\n   Start at  20:22:23\n   Duration  966ms (transform 136ms, setup 0ms, import 189ms, tests 911ms, environment 0ms)",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-25T17:17:31.238Z",
-        "gitCommit": "0951e61",
+        "capturedAt": "2026-12-25T19:22:24.169Z",
+        "gitCommit": "a11da53",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
-          ".gitignore",
           "CHANGELOG.md",
-          "docs/suite/index.md",
-          "docs/suite/pro-architecture.md",
           "docs/WEBSITE-UPDATE-PROMPT.md",
-          "gate/action.yml",
-          "gate/README.md",
           "package-lock.json",
           "package.json",
-          "PRIVACY.md",
-          "README.md",
-          "src/cli/_shared.ts",
-          "src/cli/commands/feedback.ts",
-          "src/cli/commands/init.ts",
-          "src/cli/commands/telemetry.ts",
-          "src/core/adoption.ts",
-          "src/core/privacy.ts",
-          "src/core/telemetry.ts",
-          "src/core/telemetryConfig.ts",
-          "src/core/telemetryEvents.ts",
-          "src/core/telemetryFlushing.ts",
-          "src/core/telemetryRecording.ts",
-          "src/core/telemetrySender.ts",
-          "TELEMETRY.md",
-          "tests/cli/privacyCheck.test.ts",
-          "tests/cli/telemetry.test.ts",
-          "tests/core/telemetry.test.ts",
-          "tests/core/telemetryArchitecture.test.ts",
-          "tests/docs/proveDocs.test.ts",
-          "tests/gate/action.test.ts"
+          "src/cli/commands/assess.ts",
+          "src/core/baseframeAssessment.ts",
+          "tests/core/baseframeAssessment.test.ts",
+          "tests/docs/proveDocs.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -1227,390 +485,268 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "978aaeb8ea27411a668744379925c69338b1e62f1e5a5e99ba51dfed74185dc9"
-          },
-          {
-            "path": ".gitignore",
-            "state": "present",
-            "size": 207,
-            "sha256": "72fda20aada189511ab13989b50d5472c0c409cbbf4fb7aeb1949958c4102510"
+            "sha256": "4beb36829086d06be15b4fe64536b2cfc1248f004a060c28dbd18f185560d80c"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 169178,
-            "sha256": "524382364092c1bfe4c11976f98e691e9355a26892748a2128e4214458fd30e5"
-          },
-          {
-            "path": "docs/suite/index.md",
-            "state": "present",
-            "size": 4469,
-            "sha256": "c20a35e1931fe147b2533a28d1c12493173289294f3d9edd5c5e0de3c9539e76"
-          },
-          {
-            "path": "docs/suite/pro-architecture.md",
-            "state": "present",
-            "size": 16632,
-            "sha256": "bf5605e3cc55b3bba215a42e55e701b7dc520f2005366b0de4cf5d8621712171"
+            "size": 169720,
+            "sha256": "4453d6c83f06f62fff8c233c2bca3c0a5c41b7b85690009e80af62de29f19cb2"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10834,
-            "sha256": "7fcd03b6cda66c5a77da2ecb3b8a14f09c1e9b10b613e3633395a39fafbc5758"
-          },
-          {
-            "path": "gate/action.yml",
-            "state": "present",
-            "size": 8905,
-            "sha256": "59b68d89e2436bc434ca9a835b6ee7f81fb9eaa2bb364d52ff9f048a08347d6c"
-          },
-          {
-            "path": "gate/README.md",
-            "state": "present",
-            "size": 5091,
-            "sha256": "dde6bc52500905b2b3f04e308baee6b12c316b5047d35cf75315a0828b9dee62"
+            "size": 10695,
+            "sha256": "4ffb06c42733088238cc52a363f39d1bde8031e366f34b8051531055005ced9f"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "ea1a9f093e5ec479d33ea88dc0021f8b5652b8f2c84e3978a8123bc74e94ed42"
+            "sha256": "506ad32e053d55fa2409b4f0287f0f00c75b8465661c07e9ffbce23e17d8f16e"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "57d8061d77745617fcfa63e53b36465f3430d0138e68c8807d711e1f65379589"
+            "sha256": "a194688d981fab11b5df21fda49e739543273e7d2806d4496f68c832908be6f6"
           },
           {
-            "path": "PRIVACY.md",
+            "path": "src/cli/commands/assess.ts",
             "state": "present",
-            "size": 3992,
-            "sha256": "8ccb51668d5a58253b39326a4780147183dc6a17276d156b083394ce4c3a9258"
+            "size": 9273,
+            "sha256": "05e1a878f7bd10e657cc13eeb83a04e311dc241a2be0c0906e1c50f1b6c861a8"
           },
           {
-            "path": "README.md",
+            "path": "src/core/baseframeAssessment.ts",
             "state": "present",
-            "size": 41921,
-            "sha256": "30bab87a0820be79a6d6141b645c27c12a303e083451af69bb1a8b4f5d6a1389"
+            "size": 21233,
+            "sha256": "c82cb6671e6c809e2ed9790ea03141bcc7a7755ae44ca216f9a9dde060c7f27b"
           },
           {
-            "path": "src/cli/_shared.ts",
+            "path": "tests/core/baseframeAssessment.test.ts",
             "state": "present",
-            "size": 6479,
-            "sha256": "92d5ae5441b81b6b81238035452fb0ad311b90dc26adb5d7a3a78dd6ab65d14c"
-          },
-          {
-            "path": "src/cli/commands/feedback.ts",
-            "state": "present",
-            "size": 11149,
-            "sha256": "8969f476d2adc4762b09b9430393fd5cda4e62ea58061a0a7fd2020829d75597"
-          },
-          {
-            "path": "src/cli/commands/init.ts",
-            "state": "present",
-            "size": 10911,
-            "sha256": "cab2cc5d7b0e4f035b618ae3284ebb3b69dc7d7f2658c89933a13afeab53b4f7"
-          },
-          {
-            "path": "src/cli/commands/telemetry.ts",
-            "state": "present",
-            "size": 2037,
-            "sha256": "b7a8dcdd2bed01a23d84132be91da526706c82a18af457dc7e06c5aedd8b62ee"
-          },
-          {
-            "path": "src/core/adoption.ts",
-            "state": "present",
-            "size": 16569,
-            "sha256": "acf58b18e78a5d9a345a2e1a69aec069f1bc08cb910671e7b363e14858256d28"
-          },
-          {
-            "path": "src/core/privacy.ts",
-            "state": "present",
-            "size": 6378,
-            "sha256": "e6a88d141c1703cad4b6f76cadf69dfdb18c89151c43790f70b6c99e80e2d1ef"
-          },
-          {
-            "path": "src/core/telemetry.ts",
-            "state": "present",
-            "size": 5071,
-            "sha256": "0f71630d6a48fa437a2e97ba874aa2740d5d8b5214fe86e83e0120fb14cb2086"
-          },
-          {
-            "path": "src/core/telemetryConfig.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryEvents.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryFlushing.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetryRecording.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "src/core/telemetrySender.ts",
-            "state": "deleted"
-          },
-          {
-            "path": "TELEMETRY.md",
-            "state": "present",
-            "size": 736,
-            "sha256": "cb05dbc0b65b1552c13c73b26dab247839e12b0f09f99b88b14d1be838ffa5b9"
-          },
-          {
-            "path": "tests/cli/privacyCheck.test.ts",
-            "state": "present",
-            "size": 4322,
-            "sha256": "54e91b0d1f21b35e57b4b2b441fc1a7c00055c6c758e52e2a6083692dfe90705"
-          },
-          {
-            "path": "tests/cli/telemetry.test.ts",
-            "state": "present",
-            "size": 2661,
-            "sha256": "5fd25c0d7b598beeeb92d08519656080e2b1fcdf490dbb25572ef5b803b82d50"
-          },
-          {
-            "path": "tests/core/telemetry.test.ts",
-            "state": "present",
-            "size": 2878,
-            "sha256": "f496203fa431e5bec24ec8465fbb7144ea136daf10c6a221180befb4812d42c0"
-          },
-          {
-            "path": "tests/core/telemetryArchitecture.test.ts",
-            "state": "present",
-            "size": 1733,
-            "sha256": "a1ac16a9c5de0035e40df876525bece14d4b28c61f86a00a52c8f68302c06dac"
+            "size": 21971,
+            "sha256": "2cf6e62df4a7d536f300d756599943fb5d0243d0f8777545193c6803ccf1b266"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7778,
-            "sha256": "e53db5bdfa2267400c9a7fc46f532a44aa5cad12adf1a3234a67ada141dc22ad"
-          },
-          {
-            "path": "tests/gate/action.test.ts",
-            "state": "present",
-            "size": 10408,
-            "sha256": "b87a2e717439add2171a7b1fa1139d0a0a2d56b746d31dc5dcd0795ba5b834cc"
+            "size": 7755,
+            "sha256": "07f9397b002c66628bc0d88e089f685fecc5abf52b6edfd850e081ec0e1d97d3"
           }
         ],
-        "fingerprintHash": "928865238afa169a0d5924f66fa677be7f9f00ef80d884e2e309adafb493f0eb"
+        "fingerprintHash": "37ccfeeb7976144cd1723e83561b909024dfccea819caad5bd5b5f4a8dd8c4b4"
       }
     }
   ],
   "events": [
     {
-      "id": "evt-20261225-171516-session-started-001",
+      "id": "evt-20261225-192201-session-started-001",
       "type": "session_started",
-      "timestamp": "2026-12-25T17:15:16.696Z",
+      "timestamp": "2026-12-25T19:22:01.271Z",
       "title": "Session started",
       "metadata": {
         "git": {
-          "branch": "feat/stage1-pro-architecture-and-telemetry-removal",
-          "commit": "0951e61",
+          "branch": "fix/assess-replace-workflow",
+          "commit": "a11da53",
           "dirty": true,
           "changedFiles": [
-            ".baseframe/evidence/projscan-stage1-v5-2-0/agentloopkit-task.json",
-            ".baseframe/evidence/projscan-stage1-v5-2-0/projscan-assessment.json"
+            ".baseframe/evidence/projscan-pilot-fixes-01/agentloopkit-task.json",
+            ".baseframe/evidence/projscan-pilot-fixes-01/projscan-assessment.json"
           ]
         },
         "packageManager": "npm"
       }
     },
     {
-      "id": "evt-20261225-171517-verification-started-002",
+      "id": "evt-20261225-192201-verification-started-002",
       "type": "verification_started",
-      "timestamp": "2026-12-25T17:15:17.038Z",
+      "timestamp": "2026-12-25T19:22:01.453Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run typecheck"
       }
     },
     {
-      "id": "evt-20261225-171529-verification-passed-003",
+      "id": "evt-20261225-192204-verification-passed-003",
       "type": "verification_passed",
-      "timestamp": "2026-12-25T17:15:29.829Z",
+      "timestamp": "2026-12-25T19:22:04.770Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run typecheck",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-1.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-1.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-1.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-1.stderr.txt"
       }
     },
     {
-      "id": "evt-20261225-171531-verification-started-004",
+      "id": "evt-20261225-192205-verification-started-004",
       "type": "verification_started",
-      "timestamp": "2026-12-25T17:15:31.018Z",
+      "timestamp": "2026-12-25T19:22:05.022Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run lint"
       }
     },
     {
-      "id": "evt-20261225-171549-verification-passed-005",
+      "id": "evt-20261225-192209-verification-passed-005",
       "type": "verification_passed",
-      "timestamp": "2026-12-25T17:15:49.790Z",
+      "timestamp": "2026-12-25T19:22:09.353Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run lint",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-2.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-2.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-2.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-2.stderr.txt"
       }
     },
     {
-      "id": "evt-20261225-171550-verification-started-006",
+      "id": "evt-20261225-192209-verification-started-006",
       "type": "verification_started",
-      "timestamp": "2026-12-25T17:15:50.794Z",
+      "timestamp": "2026-12-25T19:22:09.630Z",
       "title": "Verification started",
       "metadata": {
         "command": "npx eslint ."
       }
     },
     {
-      "id": "evt-20261225-171613-verification-passed-007",
+      "id": "evt-20261225-192213-verification-passed-007",
       "type": "verification_passed",
-      "timestamp": "2026-12-25T17:16:13.720Z",
+      "timestamp": "2026-12-25T19:22:13.149Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npx eslint .",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-3.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-3.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-3.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-3.stderr.txt"
       }
     },
     {
-      "id": "evt-20261225-171614-verification-started-008",
+      "id": "evt-20261225-192213-verification-started-008",
       "type": "verification_started",
-      "timestamp": "2026-12-25T17:16:14.573Z",
+      "timestamp": "2026-12-25T19:22:13.410Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run build"
       }
     },
     {
-      "id": "evt-20261225-171636-verification-passed-009",
+      "id": "evt-20261225-192217-verification-passed-009",
       "type": "verification_passed",
-      "timestamp": "2026-12-25T17:16:36.715Z",
+      "timestamp": "2026-12-25T19:22:17.581Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run build",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-4.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-4.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-4.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-4.stderr.txt"
       }
     },
     {
-      "id": "evt-20261225-171637-verification-started-010",
+      "id": "evt-20261225-192217-verification-started-010",
       "type": "verification_started",
-      "timestamp": "2026-12-25T17:16:37.639Z",
+      "timestamp": "2026-12-25T19:22:17.831Z",
       "title": "Verification started",
       "metadata": {
         "command": "node dist/cli/index.js ci --min-score 90"
       }
     },
     {
-      "id": "evt-20261225-171708-verification-passed-011",
+      "id": "evt-20261225-192222-verification-passed-011",
       "type": "verification_passed",
-      "timestamp": "2026-12-25T17:17:08.336Z",
+      "timestamp": "2026-12-25T19:22:22.280Z",
       "title": "Verification passed",
       "metadata": {
         "command": "node dist/cli/index.js ci --min-score 90",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-5.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-5.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-5.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-5.stderr.txt"
       }
     },
     {
-      "id": "evt-20261225-171708-verification-started-012",
+      "id": "evt-20261225-192222-verification-started-012",
       "type": "verification_started",
-      "timestamp": "2026-12-25T17:17:08.977Z",
+      "timestamp": "2026-12-25T19:22:22.526Z",
       "title": "Verification started",
       "metadata": {
-        "command": "npx vitest run tests/core/telemetry.test.ts tests/core/telemetryArchitecture.test.ts tests/cli/telemetry.test.ts tests/cli/privacyCheck.test.ts tests/gate/action.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts"
+        "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/gate/action.test.ts"
       }
     },
     {
-      "id": "evt-20261225-171731-verification-passed-013",
+      "id": "evt-20261225-192224-verification-passed-013",
       "type": "verification_passed",
-      "timestamp": "2026-12-25T17:17:31.238Z",
+      "timestamp": "2026-12-25T19:22:24.169Z",
       "title": "Verification passed",
       "metadata": {
-        "command": "npx vitest run tests/core/telemetry.test.ts tests/core/telemetryArchitecture.test.ts tests/cli/telemetry.test.ts tests/cli/privacyCheck.test.ts tests/gate/action.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts",
+        "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/gate/action.test.ts",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-6.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec/verification-6.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-6.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1/verification-6.stderr.txt"
       }
     },
     {
-      "id": "evt-20261225-171732-report-generated-014",
+      "id": "evt-20261225-192224-report-generated-014",
       "type": "report_generated",
-      "timestamp": "2026-12-25T17:17:32.518Z",
+      "timestamp": "2026-12-25T19:22:24.631Z",
       "title": "Report generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec-proof.md",
+        "path": ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-proof.md",
         "readiness": {
           "state": "ready_for_review",
           "label": "Ready for review",
           "riskLevel": "high",
-          "changedFiles": 31,
+          "changedFiles": 9,
           "verificationPassed": 6,
           "verificationFailed": 0
         }
       }
     },
     {
-      "id": "evt-20261225-171732-replay-generated-015",
+      "id": "evt-20261225-192224-replay-generated-015",
       "type": "replay_generated",
-      "timestamp": "2026-12-25T17:17:32.518Z",
+      "timestamp": "2026-12-25T19:22:24.631Z",
       "title": "Replay generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec-replay.html",
+        "path": ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-replay.html",
         "readiness": {
           "state": "ready_for_review",
           "label": "Ready for review",
           "riskLevel": "high",
-          "changedFiles": 31,
+          "changedFiles": 9,
           "verificationPassed": 6,
           "verificationFailed": 0
         }
       }
     },
     {
-      "id": "evt-20261225-171732-resume-generated-016",
+      "id": "evt-20261225-192224-resume-generated-016",
       "type": "resume_generated",
-      "timestamp": "2026-12-25T17:17:32.518Z",
+      "timestamp": "2026-12-25T19:22:24.631Z",
       "title": "Resume prompt generated",
       "metadata": {
         "path": ".agentflight/current/resume-prompt.md"
       }
     },
     {
-      "id": "evt-20261225-171732-baseframe-result-generated-017",
+      "id": "evt-20261225-192224-baseframe-result-generated-017",
       "type": "baseframe_result_generated",
-      "timestamp": "2026-12-25T17:17:32.518Z",
+      "timestamp": "2026-12-25T19:22:24.631Z",
       "title": "Baseframe result generated",
       "metadata": {
-        "path": ".baseframe/evidence/projscan-stage1-v5-2-0/agentflight-result.json",
+        "path": ".baseframe/evidence/projscan-pilot-fixes-01/agentflight-result.json",
         "readiness": "ready_for_review",
-        "taskId": "projscan-stage1-v5-2-0"
+        "taskId": "projscan-pilot-fixes-01"
       }
     },
     {
-      "id": "evt-20261225-171732-review-passport-generated-018",
+      "id": "evt-20261225-192224-review-passport-generated-018",
       "type": "review_passport_generated",
-      "timestamp": "2026-12-25T17:17:32.518Z",
+      "timestamp": "2026-12-25T19:22:24.631Z",
       "title": "Review Passport generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec-review-passport.json",
-        "markdownPath": ".agentflight/reports/af-20261225-171516-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architec-review-passport.md",
+        "path": ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-review-passport.json",
+        "markdownPath": ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-review-passport.md",
         "readiness": "ready_for_review"
       }
     }
@@ -1625,7 +761,7 @@
     "agentloopkit": {
       "available": true,
       "version": "0.47.1",
-      "summary": "Using active AgentLoopKit task. Active task: .agentloop/tasks/2026-12-25-stage-1-zero-telemetry-metadata-only-gate-artifacts-pro-architecture-brief-v5-2-0.md",
+      "summary": "Using active AgentLoopKit task. Active task: .agentloop/tasks/2026-12-25-add-replace-workflow-to-projscan-assess-v5-2-1.md",
       "taskLinked": true,
       "warnings": []
     }
@@ -1633,63 +769,23 @@
   "baseRef": "main",
   "baseframeIntegration": {
     "schemaVersion": "1.0",
-    "taskId": "projscan-stage1-v5-2-0",
-    "projscanAssessmentPath": ".baseframe/evidence/projscan-stage1-v5-2-0/projscan-assessment.json",
-    "agentloopkitTaskPath": ".baseframe/evidence/projscan-stage1-v5-2-0/agentloopkit-task.json",
+    "taskId": "projscan-pilot-fixes-01",
+    "projscanAssessmentPath": ".baseframe/evidence/projscan-pilot-fixes-01/projscan-assessment.json",
+    "agentloopkitTaskPath": ".baseframe/evidence/projscan-pilot-fixes-01/agentloopkit-task.json",
     "expectedScope": {
       "allowedPaths": [
-        ".agentflight/current/session.json",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stderr.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stdout.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stderr.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stdout.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stderr.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stdout.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stderr.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stdout.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stderr.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stdout.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stderr.txt",
-        ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stdout.txt",
-        ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-review-passport.json",
-        ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-review-passport.md",
-        ".agentflight/sessions/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1.json",
-        ".baseframe/agent-workflow.json",
-        ".baseframe/evidence/projscan-marathon-01/agentflight-result.json",
-        ".baseframe/evidence/projscan-marathon-01/agentloopkit-task.json",
-        ".baseframe/evidence/projscan-marathon-01/projscan-assessment.json",
-        ".github/mcp-registry/server.json",
-        "CHANGELOG.md",
-        "docs/WEBSITE-UPDATE-PROMPT.md",
-        "gate/action.yml",
-        "package-lock.json",
-        "package.json",
-        "scripts/collect-leads.mjs",
-        "src/analyzers/architectureCheck.ts",
         "src/cli/_shared.ts",
-        "src/cli/architectureLayers.ts",
-        "src/cli/bannerDisplay.ts",
-        "src/cli/commands/ci.ts",
-        "src/cli/commands/evidencePack.ts",
-        "src/cli/commands/installHook.ts",
-        "src/cli/commands/missionProof.ts",
-        "src/cli/commands/proofBroker.ts",
-        "src/cli/commands/reviewGate.ts",
-        "src/cli/commands/startAction.ts",
-        "src/cli/workHint.ts",
-        "src/core/assess.ts",
         "src/core/feedback.ts",
         "src/core/prove.ts",
+        "src/types.ts",
         "tests/cli/start.test.ts",
         "src/**",
         "tests/**",
-        "gate/**",
         "docs/**",
         ".github/mcp-registry/**",
-        ".gitignore",
-        "PRIVACY.md",
-        "README.md",
-        "TELEMETRY.md"
+        "CHANGELOG.md",
+        "package.json",
+        "package-lock.json"
       ],
       "excludedPaths": [
         ".github/workflows/**"
@@ -1728,449 +824,96 @@
       },
       {
         "id": "VG-6",
-        "command": "npx vitest run tests/core/telemetry.test.ts tests/core/telemetryArchitecture.test.ts tests/cli/telemetry.test.ts tests/cli/privacyCheck.test.ts tests/gate/action.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts",
+        "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/gate/action.test.ts",
         "reason": "Explicit task verification command.",
         "required": true
       },
       {
         "id": "VG-7",
-        "command": "projscan preflight --mode before_commit --format json",
-        "reason": "Proof-card verification for Resolve preflight coordination signal.",
-        "required": false
-      },
-      {
-        "id": "VG-8",
-        "command": "projscan doctor --format json",
-        "reason": "Proof-card verification for Resolve preflight coordination signal.",
-        "required": false
-      },
-      {
-        "id": "VG-9",
-        "command": "projscan bug-hunt --format json",
-        "reason": "Proof-card verification for Resolve preflight coordination signal.",
-        "required": false
-      },
-      {
-        "id": "VG-10",
         "command": "projscan file src/core/prove.ts --format json",
         "reason": "Proof-card verification for Hotspot src/core/prove.ts.",
         "required": false
       },
       {
-        "id": "VG-11",
+        "id": "VG-8",
         "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/prove.ts\" --format json",
         "reason": "Proof-card verification for Hotspot src/core/prove.ts.",
         "required": false
       },
       {
-        "id": "VG-12",
+        "id": "VG-9",
         "command": "projscan quality-scorecard --format json",
-        "reason": "Proof-card verification for Hotspot tests/cli/start.test.ts.",
+        "reason": "Proof-card verification for Hotspot src/types.ts.",
         "required": false
       },
       {
-        "id": "VG-13",
+        "id": "VG-10",
         "command": "projscan file src/core/feedback.ts --format json",
         "reason": "Proof-card verification for Hotspot src/core/feedback.ts.",
         "required": false
       },
       {
-        "id": "VG-14",
+        "id": "VG-11",
         "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/feedback.ts\" --format json",
         "reason": "Proof-card verification for Hotspot src/core/feedback.ts.",
         "required": false
       },
       {
-        "id": "VG-15",
+        "id": "VG-12",
         "command": "projscan file src/cli/_shared.ts --format json",
         "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
         "required": false
       },
       {
-        "id": "VG-16",
+        "id": "VG-13",
         "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
         "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
         "required": false
       },
       {
-        "id": "VG-17",
+        "id": "VG-14",
         "command": "projscan file tests/cli/start.test.ts --format json",
         "reason": "Proof-card verification for Hotspot tests/cli/start.test.ts.",
         "required": false
       },
       {
-        "id": "VG-18",
+        "id": "VG-15",
         "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/cli/start.test.ts\" --format json",
         "reason": "Proof-card verification for Hotspot tests/cli/start.test.ts.",
         "required": false
       },
       {
-        "id": "VG-19",
+        "id": "VG-16",
+        "command": "projscan file src/types.ts --format json",
+        "reason": "Proof-card verification for Hotspot src/types.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-17",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/types.ts\" --format json",
+        "reason": "Proof-card verification for Hotspot src/types.ts.",
+        "required": false
+      },
+      {
+        "id": "VG-18",
         "command": "projscan assess --mode fix-first --format json",
+        "reason": "ProjScan assessment follow-up.",
+        "required": false
+      },
+      {
+        "id": "VG-19",
+        "command": "projscan preflight --mode before_commit --format json",
         "reason": "ProjScan assessment follow-up.",
         "required": false
       }
     ],
     "importedReviewFocus": [
       {
-        "path": ".agentflight/current/session.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-review-passport.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-review-passport.md",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".agentflight/sessions/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".baseframe/agent-workflow.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".baseframe/evidence/projscan-marathon-01/agentflight-result.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".baseframe/evidence/projscan-marathon-01/agentloopkit-task.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".baseframe/evidence/projscan-marathon-01/projscan-assessment.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": ".github/mcp-registry/server.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "CHANGELOG.md",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "docs/WEBSITE-UPDATE-PROMPT.md",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "gate/action.yml",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "package-lock.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "package.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "scripts/collect-leads.mjs",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/analyzers/architectureCheck.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
         "path": "src/cli/_shared.ts",
-        "priority": "high",
+        "priority": "medium",
         "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging.",
           "Hotspot src/cli/_shared.ts",
           "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/cli/architectureLayers.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/cli/bannerDisplay.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/cli/commands/ci.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/cli/commands/evidencePack.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/cli/commands/installHook.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/cli/commands/missionProof.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/cli/commands/proofBroker.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/cli/commands/reviewGate.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/cli/commands/startAction.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/cli/workHint.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "projscan"
-      },
-      {
-        "path": "src/core/assess.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
         ],
         "source": "projscan"
       },
@@ -2188,6 +931,15 @@
         "priority": "high",
         "reasons": [
           "Hotspot src/core/prove.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "projscan"
+      },
+      {
+        "path": "src/types.ts",
+        "priority": "medium",
+        "reasons": [
+          "Hotspot src/types.ts",
           "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
         ],
         "source": "projscan"
@@ -2202,364 +954,11 @@
         "source": "projscan"
       },
       {
-        "path": ".agentflight/current/session.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-1.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-2.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-3.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-4.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-5.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stderr.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/evidence/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1/verification-6.stdout.txt",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-review-passport.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/reports/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1-review-passport.md",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".agentflight/sessions/af-20261224-201753-fix-pass-1-2-security-and-reliability-bugs-v5-1-1.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".baseframe/agent-workflow.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".baseframe/evidence/projscan-marathon-01/agentflight-result.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".baseframe/evidence/projscan-marathon-01/agentloopkit-task.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".baseframe/evidence/projscan-marathon-01/projscan-assessment.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": ".github/mcp-registry/server.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "CHANGELOG.md",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "docs/WEBSITE-UPDATE-PROMPT.md",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "gate/action.yml",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "package-lock.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "package.json",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "scripts/collect-leads.mjs",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/analyzers/architectureCheck.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
         "path": "src/cli/_shared.ts",
         "priority": "high",
         "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging.",
           "Hotspot src/cli/_shared.ts",
           "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/cli/architectureLayers.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/cli/bannerDisplay.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/cli/commands/ci.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/cli/commands/evidencePack.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/cli/commands/installHook.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/cli/commands/missionProof.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/cli/commands/proofBroker.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/cli/commands/reviewGate.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/cli/commands/startAction.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/cli/workHint.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
-        ],
-        "source": "agentloopkit"
-      },
-      {
-        "path": "src/core/assess.ts",
-        "priority": "high",
-        "reasons": [
-          "Resolve preflight coordination signal",
-          "Swarm collision risk across 2 in-flight worktrees: 10 high / 5 medium. Run `projscan coordinate` before merging."
         ],
         "source": "agentloopkit"
       },
@@ -2577,6 +976,15 @@
         "priority": "high",
         "reasons": [
           "Hotspot src/core/prove.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ],
+        "source": "agentloopkit"
+      },
+      {
+        "path": "src/types.ts",
+        "priority": "high",
+        "reasons": [
+          "Hotspot src/types.ts",
           "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
         ],
         "source": "agentloopkit"
