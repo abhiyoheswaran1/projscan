@@ -6,7 +6,7 @@
 
 - **Team page:** https://www.baseframelabs.com/team
 - **Book a 20-minute setup call:** https://calendar.google.com/calendar/appointments/schedules/AcZssZ0DXX1fv0LeyLLP0j9w5RRSLRdScy8SkFcndmSLmasBqio_8WAsLU7Fxnj_lIo3-rQEbaujIhxI
-- **Lock a design-partner spot (USD 149/mo, 12-month price lock, up to 15 devs):** https://buy.stripe.com/4gM5kx09HbzY2NG4Xx6Zy00
+- **Lock a design-partner spot (USD 149/mo for first 10 teams, 12-month lock, then USD 299/mo; up to 15 devs):** https://buy.stripe.com/4gM5kx09HbzY2NG4Xx6Zy00
 - **Manage subscription (Stripe portal):** https://billing.stripe.com/p/login/4gM5kx09HbzY2NG4Xx6Zy00
 - **Live merge-gate demo repo:** https://github.com/abhiyoheswaran1/baseframe-verify-demo ([blocked PR #1](https://github.com/abhiyoheswaran1/baseframe-verify-demo/pull/1) · [passing PR #2](https://github.com/abhiyoheswaran1/baseframe-verify-demo/pull/2))
 
@@ -19,14 +19,14 @@
 >
 > Quick question: are you using it solo or with a team shipping code with Claude Code / Codex?
 >
-> I'm putting together a small design-partner group (up to 10 teams) for **Baseframe Verify Team** — enforcing "no AI-written code merges without proof" across repos, starting with our free merge-gate GitHub Action (`abhiyoheswaran1/projscan/gate@v5.1.0`, live demo: https://github.com/abhiyoheswaran1/baseframe-verify-demo) and hands-on rollout.
+> I'm putting together a small design-partner group (up to 10 teams) for **Baseframe Verify Team** — enforcing "no AI-written code merges without proof" across repos, starting with our free merge-gate GitHub Action (`abhiyoheswaran1/projscan/gate@v5.2.0`, live demo: https://github.com/abhiyoheswaran1/baseframe-verify-demo) and hands-on rollout.
 >
 > Would love to hear what's breaking in your PR review flow right now — happy to grab 20 minutes if useful: https://calendar.google.com/calendar/appointments/schedules/AcZssZ0DXX1fv0LeyLLP0j9w5RRSLRdScy8SkFcndmSLmasBqio_8WAsLU7Fxnj_lIo3-rQEbaujIhxI
 
 ### B. Engineering Lead / CTO (LinkedIn — posting about reviewing AI-written PRs)
 > Hi [Name] — your post on reviewing AI-generated PRs resonated. The pattern I keep seeing on 10–200 person teams using Claude Code/Codex is agents claiming "done, tests pass" while skipping checks, drifting outside scope, or editing files after the last test run.
 >
-> I built a small open-source local verification suite (**Baseframe Verify**: ProjScan + AgentFlight + VerisKit) and a free GitHub Action (`abhiyoheswaran1/projscan/gate@v5.1.0`) that blocks PRs unless real verification ran and attaches a Review Passport artifact — zero telemetry, no LLM calls, no source leaving your repo. Here is a live blocked vs. passing PR demo: https://github.com/abhiyoheswaran1/baseframe-verify-demo
+> I built a small open-source local verification suite (**Baseframe Verify**: four verification tools plus TokenTrace) and a free GitHub Action (`abhiyoheswaran1/projscan/gate@v5.2.0`) that blocks PRs unless real verification ran and attaches a metadata-only Review Passport artifact — zero telemetry, no LLM calls, no source leaving your repo. Here is a live blocked vs. passing PR demo: https://github.com/abhiyoheswaran1/baseframe-verify-demo
 >
 > If you're trying to put guardrails on AI-written PRs across multiple repos, I'd love 20 minutes to show how it works and learn what your team actually needs: https://calendar.google.com/calendar/appointments/schedules/AcZssZ0DXX1fv0LeyLLP0j9w5RRSLRdScy8SkFcndmSLmasBqio_8WAsLU7Fxnj_lIo3-rQEbaujIhxI
 
@@ -41,7 +41,7 @@
 
 When a developer or coding agent commits code on a branch and pushes a PR, `git status --porcelain` in CI is **empty** — because the changes are already committed! A guard that only inspects working-tree changes sees 0 modified files, reports `clean_worktree`, and exits `0` — passing the PR even when zero verification ran.
 
-We caught this while building our free merge-gate GitHub Action (`abhiyoheswaran1/projscan/gate@v5.1.0`). In `agentflight@0.16.2`, `agentflight guard --once --base origin/<base_ref>` now diffs the actual PR commit range against recorded proof and blocks the merge unless a fresh Review Passport exists.
+We caught this while building our free merge-gate GitHub Action (`abhiyoheswaran1/projscan/gate@v5.2.0`). In `agentflight@0.16.4`, `agentflight guard --once --base origin/<base_ref>` now diffs the actual PR commit range against recorded proof and blocks the merge unless a fresh Review Passport exists.
 
 Every CLI stays MIT / Apache-2.0 and runs locally. Try the free Action: https://github.com/abhiyoheswaran1/projscan/blob/main/gate/README.md
 
@@ -78,10 +78,10 @@ Use this structure before every 20-minute prospect call (keep personal notes loc
 - **Coding agents in use:** <Claude Code / Codex / Cursor / Copilot>
 - **Pain hypothesis:** <review bottleneck / unproven PRs / compliance audit trail>
 - **Live demo plan (5 min):**
-  1. Show live blocked PR (#1) vs. passing PR (#2) in https://github.com/abhiyoheswaran1/baseframe-verify-demo (`abhiyoheswaran1/projscan/gate@v5.1.0`)
+  1. Show live blocked PR (#1) vs. passing PR (#2) in https://github.com/abhiyoheswaran1/baseframe-verify-demo (`abhiyoheswaran1/projscan/gate@v5.2.0`)
   2. Show Review Passport metadata (paths, commands, exit codes, hashes — zero source code)
 - **Close before the call ends:**
-  - Ask for a paid design-partner spot: USD 149/mo per team (up to 15 devs), locked for 12 months, includes hands-on multi-repo setup today + first say on hosted audit history & shared policy.
+  - Ask for a paid design-partner spot: USD 149/mo per team (up to 15 devs), locked for 12 months (then USD 299/mo standard; Business USD 799/mo up to 50 devs; Enterprise from USD 15,000/yr), includes hands-on multi-repo setup today + first say on hosted audit history, bypass approvals, and shared policy.
   - Share the Stripe checkout link live on the call / follow-up email: https://buy.stripe.com/4gM5kx09HbzY2NG4Xx6Zy00
   - Team page reference: https://www.baseframelabs.com/team
 ```

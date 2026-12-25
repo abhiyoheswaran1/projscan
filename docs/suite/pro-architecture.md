@@ -155,9 +155,9 @@ Because the Action needs team policy and bypass state **before** running checks 
 ### Pricing Tiers (Hypotheses Validated on Customer Calls)
 | Tier | Price | Band | Includes |
 | --- | --- | --- | --- |
-| **Team** | USD 149 / month | Up to 15 developers | Hosted history, bypass approvals, cost roll-up, shared policy, direct support (first 10 design partners locked for 12 months) |
-| **Business** | USD 449 / month | Up to 50 developers | Everything in Team, extended retention, priority support ("Talk to us") |
-| **Enterprise** | From USD 15,000 / year | 50+ developers | SSO, self-hosted `@baseframe/pro`, DPA, support SLA, invoice billing ("Talk to us") |
+| **Team** | **USD 149 / month** (first 10 design partners, locked for 12 months); **USD 299 / month** standard | Up to 15 developers | Hosted history (planned), bypass approvals (planned), cost roll-up (planned), shared policy (planned), direct support & hands-on rollout |
+| **Business** | **USD 799 / month** | Up to 50 developers | Everything in Team, longer retention for hosted history (planned), priority support ("Talk to us") |
+| **Enterprise** | **From USD 15,000 / year** | More than 50 developers | SSO (planned), self-hosted `@baseframe/pro` (planned), DPA (planned), support SLA, invoice billing ("Talk to us") |
 
 - Annual billing: 2 months free. CI runners: free and unlimited in every tier.
 - Billing stack: existing Stripe payment link now; evaluate Merchant of Record (Polar or Stripe Managed Payments) as VAT/sales-tax volume grows. (Lemon Squeezy is closed to new sellers and shutting down on 31 March 2027.)
