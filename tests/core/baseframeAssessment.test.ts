@@ -399,6 +399,153 @@ test('replaces workflow manifest cleanly when replaceWorkflow is true for a new 
   expect(manifest.tools.projscan.status).toBe('completed');
 });
 
+test.each([
+  ['invalid JSON', '{not json\n'],
+  ['JSON array', '[]\n'],
+  ['empty object', '{}\n'],
+  [
+    'same taskId with stale metadata',
+    `${JSON.stringify(
+      {
+        schemaVersion: '1.0',
+        taskId: 'replace-target-task-20260626-01',
+        intent: 'Old intent',
+        createdAt: '2026-06-20T08:00:00.000Z',
+        updatedAt: '2026-06-20T09:00:00.000Z',
+        tools: {
+          agentloopkit: { status: 'completed' },
+          agentflight: { status: 'completed' },
+        },
+        reviewerNote: 'stale note',
+      },
+      null,
+      2,
+    )}\n`,
+  ],
+])(
+  'replaces workflow manifest cleanly when replaceWorkflow is true for %s',
+  async (_label, existingContent) => {
+    await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
+    await fs.writeFile(path.join(tmp, '.baseframe/agent-workflow.json'), existingContent);
+
+    const assessment = await createBaseframeAssessment({
+      root: tmp,
+      taskId: 'replace-target-task-20260626-01',
+      intent: 'Fresh assessment intent',
+      replaceWorkflow: true,
+    });
+
+    const manifest = JSON.parse(
+      await fs.readFile(path.join(tmp, '.baseframe/agent-workflow.json'), 'utf-8'),
+    );
+    expect(manifest).toEqual({
+      schemaVersion: '1.0',
+      taskId: 'replace-target-task-20260626-01',
+      intent: 'Fresh assessment intent',
+      createdAt: '2026-06-26T12:00:00.000Z',
+      updatedAt: '2026-06-26T12:00:00.000Z',
+      tools: {
+        projscan: {
+          status: 'completed',
+          assessmentPath:
+            '.baseframe/evidence/replace-target-task-20260626-01/projscan-assessment.json',
+          version: assessment.producer.version,
+        },
+      },
+    });
+  },
+);
+
+test('rejects symlinked workflow manifest even when replaceWorkflow is true', async () => {
+  outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-baseframe-replace-symlink-'));
+  const outsideManifest = path.join(outside, 'agent-workflow.json');
+  await fs.writeFile(outsideManifest, '{not json\n');
+  await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
+  try {
+    await fs.symlink(outsideManifest, path.join(tmp, '.baseframe/agent-workflow.json'));
+  } catch {
+    return;
+  }
+
+  await expect(
+    createBaseframeAssessment({
+      root: tmp,
+      taskId: 'symlink-replace-task-20260626-01',
+      intent: 'Symlink replace task',
+      replaceWorkflow: true,
+    }),
+  ).rejects.toThrow(/symlink/i);
+
+  expect(await fs.readFile(outsideManifest, 'utf-8')).toBe('{not json\n');
+  await expect(
+    fs.access(
+      path.join(
+        tmp,
+        '.baseframe/evidence/symlink-replace-task-20260626-01/projscan-assessment.json',
+      ),
+    ),
+  ).rejects.toThrow();
+});
+
+test.each([
+  ['missing taskId', { schemaVersion: '1.0', tools: {} }],
+  ['non-string taskId', { schemaVersion: '1.0', taskId: 42, tools: {} }],
+  ['empty taskId', { schemaVersion: '1.0', taskId: '   ', tools: {} }],
+  ['schemaVersion 2.0', { schemaVersion: '2.0', taskId: 'invalid-manifest-task', tools: {} }],
+  ['array tools', { schemaVersion: '1.0', taskId: 'invalid-manifest-task', tools: [] }],
+])(
+  'rejects invalid workflow manifest object (%s) without writing an orphaned assessment',
+  async (_label, manifestBody) => {
+    await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
+    await fs.writeFile(
+      path.join(tmp, '.baseframe/agent-workflow.json'),
+      `${JSON.stringify(manifestBody, null, 2)}\n`,
+    );
+
+    await expect(
+      createBaseframeAssessment({
+        root: tmp,
+        taskId: 'invalid-manifest-task',
+        intent: 'Invalid manifest task',
+      }),
+    ).rejects.toThrow(/Could not read workflow manifest/);
+
+    await expect(
+      fs.access(path.join(tmp, '.baseframe/evidence/invalid-manifest-task')),
+    ).rejects.toThrow();
+  },
+);
+
+test('replaces empty or whitespace createdAt with updatedAt when updating a valid manifest', async () => {
+  await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
+  await fs.writeFile(
+    path.join(tmp, '.baseframe/agent-workflow.json'),
+    `${JSON.stringify(
+      {
+        schemaVersion: '1.0',
+        taskId: 'blank-created-at-task',
+        intent: 'Blank createdAt task',
+        createdAt: '   ',
+        updatedAt: '2026-06-26T09:00:00.000Z',
+        tools: {},
+      },
+      null,
+      2,
+    )}\n`,
+  );
+
+  await createBaseframeAssessment({
+    root: tmp,
+    taskId: 'blank-created-at-task',
+    intent: 'Blank createdAt task',
+  });
+
+  const manifest = JSON.parse(
+    await fs.readFile(path.join(tmp, '.baseframe/agent-workflow.json'), 'utf-8'),
+  );
+  expect(manifest.createdAt).toBe('2026-06-26T12:00:00.000Z');
+});
+
 test('does not write an orphaned assessment when workflow manifest is invalid JSON', async () => {
   await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
   await fs.writeFile(path.join(tmp, '.baseframe/agent-workflow.json'), '{not json\n');
@@ -471,6 +618,84 @@ test('rejects symlinked Baseframe directories', async () => {
       intent: 'Implement password reset',
     }),
   ).rejects.toThrow(/symlink/i);
+});
+
+test('rejects symlinked Baseframe evidence directory', async () => {
+  outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-baseframe-evidence-outside-'));
+  await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
+  try {
+    await fs.symlink(outside, path.join(tmp, '.baseframe/evidence'), 'dir');
+  } catch {
+    return;
+  }
+
+  await expect(
+    createBaseframeAssessment({
+      root: tmp,
+      taskId: 'symlink-evidence-task-20260626-01',
+      intent: 'Implement password reset',
+    }),
+  ).rejects.toThrow(/symlink/i);
+
+  await expect(
+    fs.access(path.join(outside, 'symlink-evidence-task-20260626-01')),
+  ).rejects.toThrow();
+});
+
+test('rejects symlinked task evidence directory', async () => {
+  outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-baseframe-task-outside-'));
+  const taskId = 'symlink-task-dir-20260626-01';
+  await fs.mkdir(path.join(tmp, '.baseframe/evidence'), { recursive: true });
+  try {
+    await fs.symlink(outside, path.join(tmp, `.baseframe/evidence/${taskId}`), 'dir');
+  } catch {
+    return;
+  }
+
+  await expect(
+    createBaseframeAssessment({
+      root: tmp,
+      taskId,
+      intent: 'Implement password reset',
+    }),
+  ).rejects.toThrow(/symlink/i);
+
+  await expect(
+    fs.access(path.join(outside, 'projscan-assessment.json')),
+  ).rejects.toThrow();
+});
+
+test('rejects symlinked assessment output file', async () => {
+  outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-baseframe-output-outside-'));
+  const taskId = 'symlink-output-20260626-01';
+  const outsideOutput = path.join(outside, 'projscan-assessment.json');
+  const existingContent = `${JSON.stringify(
+    {
+      schemaVersion: '1.0',
+      kind: 'projscan-assessment',
+      taskId,
+    },
+    null,
+    2,
+  )}\n`;
+  await fs.writeFile(outsideOutput, existingContent);
+  const taskDir = path.join(tmp, `.baseframe/evidence/${taskId}`);
+  await fs.mkdir(taskDir, { recursive: true });
+  try {
+    await fs.symlink(outsideOutput, path.join(taskDir, 'projscan-assessment.json'));
+  } catch {
+    return;
+  }
+
+  await expect(
+    createBaseframeAssessment({
+      root: tmp,
+      taskId,
+      intent: 'Implement password reset',
+    }),
+  ).rejects.toThrow(/symlink/i);
+
+  expect(await fs.readFile(outsideOutput, 'utf-8')).toBe(existingContent);
 });
 
 test('does not overwrite unrelated existing artifacts', async () => {

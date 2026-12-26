@@ -1,5 +1,7 @@
 import type { AstImport } from '../ast.js';
 
+import { walkNamed } from './treeWalk.js';
+
 interface TsNode {
   type: string;
   text: string;
@@ -194,6 +196,5 @@ function collectPathSegments(node: TsNode, out: string[]): void {
 }
 
 function walk(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) walk(child, visit);
+  walkNamed(node, visit);
 }

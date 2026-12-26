@@ -62,7 +62,7 @@ describe('reportCoverageHtml', () => {
               churn: 30,
               lineCount: 500,
               issueCount: 5,
-              coverage: 0.12,
+              coverage: 12,
               priority: 88.5,
               reasons: ['high churn', 'low <coverage>'],
             },
@@ -72,7 +72,7 @@ describe('reportCoverageHtml', () => {
               churn: 1,
               lineCount: 50,
               issueCount: 0,
-              coverage: 0.95,
+              coverage: 95,
               priority: 5,
               reasons: ['well covered'],
             },
@@ -135,6 +135,11 @@ describe('reportCoverageHtml', () => {
 
     expect(renderer).toBeDefined();
     expect(renderer!.cyclomaticComplexity).toBeLessThanOrEqual(4);
+  });
+
+  it('renders an empty-state row when entries is empty', async () => {
+    const out = await captureStdout(() => reportCoverageHtml(makeCoverageReport({ entries: [] })));
+    expect(out).toContain('No coverage entries ranked.');
   });
 });
 

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { FileEntry } from '../../types.js';
 import type { AstResult } from '../ast.js';
-import { createParserFor } from './treeSitterLoader.js';
+import { parseWithTreeSitter } from './treeSitterLoader.js';
 import { extractKotlinImports } from './kotlinImports.js';
 import { extractKotlinExports } from './kotlinExports.js';
 import { extractKotlinCyclomatic } from './kotlinCyclomatic.js';
@@ -13,12 +13,6 @@ import type { GraphFileLike, LanguageAdapter, LanguageResolveContext } from './L
 const KOTLIN_EXTENSIONS = new Set(['.kt', '.kts']);
 const MAX_KOTLIN_FILE = 1024 * 1024;
 
-let parserPromise: Promise<import('web-tree-sitter').Parser> | null = null;
-async function getParser(): Promise<import('web-tree-sitter').Parser> {
-  if (!parserPromise) parserPromise = createParserFor('tree-sitter-kotlin.wasm');
-  return parserPromise;
-}
-
 export const kotlinAdapter: LanguageAdapter = {
   id: 'kotlin',
   extensions: KOTLIN_EXTENSIONS,
@@ -27,56 +21,28 @@ export const kotlinAdapter: LanguageAdapter = {
   barrelBasenames: new Set(),
   maxFileSize: MAX_KOTLIN_FILE,
 
-  async parse(_filePath: string, content: string): Promise<AstResult> {
-    try {
-      const parser = await getParser();
-      const tree = parser.parse(content);
-      if (!tree || !tree.rootNode) {
-        return {
-          ok: false,
-          reason: 'tree-sitter returned null tree',
-          imports: [],
-          exports: [],
-          callSites: [],
-          lineCount: content ? content.split('\n').length : 0,
-          cyclomaticComplexity: 0,
-          functions: [],
-        };
-      }
-      const root = tree.rootNode as unknown as Parameters<typeof extractKotlinImports>[0];
-      const imports = extractKotlinImports(root);
-      const exports = extractKotlinExports(root as Parameters<typeof extractKotlinExports>[0]);
-      const cyclomaticComplexity = extractKotlinCyclomatic(
-        root as Parameters<typeof extractKotlinCyclomatic>[0],
-      );
-      const callSites = extractKotlinCallSites(
-        root as Parameters<typeof extractKotlinCallSites>[0],
-      );
-      const functions = extractKotlinFunctions(
-        root as Parameters<typeof extractKotlinFunctions>[0],
-      );
-      return {
-        ok: true,
-        imports,
-        exports,
-        callSites,
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity,
-        functions,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        ok: false,
-        reason: `kotlin parse failure: ${msg.slice(0, 120)}`,
-        imports: [],
-        exports: [],
-        callSites: [],
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity: 0,
-        functions: [],
-      };
-    }
+  parse(_filePath: string, content: string): Promise<AstResult> {
+    return parseWithTreeSitter({
+      label: 'kotlin',
+      wasmFilename: 'tree-sitter-kotlin.wasm',
+      maxFileSize: MAX_KOTLIN_FILE,
+      content,
+      extract(rootNode) {
+        const root = rootNode as unknown as Parameters<typeof extractKotlinImports>[0];
+        const imports = extractKotlinImports(root);
+        const exports = extractKotlinExports(root as Parameters<typeof extractKotlinExports>[0]);
+        const cyclomaticComplexity = extractKotlinCyclomatic(
+          root as Parameters<typeof extractKotlinCyclomatic>[0],
+        );
+        const callSites = extractKotlinCallSites(
+          root as Parameters<typeof extractKotlinCallSites>[0],
+        );
+        const functions = extractKotlinFunctions(
+          root as Parameters<typeof extractKotlinFunctions>[0],
+        );
+        return { imports, exports, callSites, cyclomaticComplexity, functions };
+      },
+    });
   },
 
   resolveImport(

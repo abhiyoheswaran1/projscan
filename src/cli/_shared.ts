@@ -43,7 +43,8 @@ program
   .option('--offline', 'block all projscan network-capable features for this run')
   .option('--verbose', 'enable verbose output')
   .option('--quiet', 'suppress non-essential output')
-  .option('--no-work-hint', 'hide the Baseframe Team footer line');
+  .option('--no-work-hint', 'hide the Baseframe Team footer line')
+  .allowExcessArguments(false);
 
 let activeCommandRun: { commandName: string; startedAt: number } | null = null;
 let workHintPrinted = false;
@@ -130,8 +131,9 @@ export async function filterIssuesByChangedFiles(
 
 export function setupLogLevel(): void {
   const opts = program.opts();
-  if (opts.verbose) setLogLevel('debug');
-  else if (opts.quiet) setLogLevel('quiet');
+  if (opts.quiet) setLogLevel('quiet');
+  else if (opts.verbose && (!opts.format || opts.format === 'console')) setLogLevel('debug');
+  else setLogLevel('info');
 }
 
 export function maybeBanner(options?: { machineReadable?: boolean }): void {

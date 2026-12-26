@@ -154,4 +154,50 @@ describe('unusedDependencyCheck', () => {
     expect(orphan?.locations?.[0].file).toBe('package.json');
     expect(orphan?.locations?.[0].line).toBe(3);
   });
+
+  it('recognizes scoped packages invoked in package.json scripts', async () => {
+    await fs.writeFile(
+      path.join(tmp, 'package.json'),
+      JSON.stringify({
+        scripts: {
+          lint: 'npx @biomejs/biome check .',
+          commit: 'npx @commitlint/cli@19.0.0 --edit',
+          sub: 'node @custom/tool/bin/run',
+          local: './scripts/run.sh',
+        },
+        devDependencies: {
+          '@biomejs/biome': '^1.9.0',
+          '@commitlint/cli': '^19.0.0',
+          '@custom/tool': '^1.0.0',
+          '@scope/unused': '^1.0.0',
+        },
+      }),
+    );
+    const files = [await writeFile(tmp, 'src/index.ts', '// nothing')];
+
+    const issues = await check(tmp, files);
+    const ids = issues.map((i) => i.id);
+    expect(ids).not.toContain('unused-dependency-@biomejs/biome');
+    expect(ids).not.toContain('unused-dependency-@commitlint/cli');
+    expect(ids).not.toContain('unused-dependency-@custom/tool');
+    expect(ids).toContain('unused-dependency-@scope/unused');
+  });
+
+  it.each([
+    ['null JSON', 'null'],
+    ['array JSON', '[]'],
+    ['non-object dependencies', JSON.stringify({ dependencies: 'bad', devDependencies: [] })],
+    [
+      'non-string dependency and script values',
+      JSON.stringify({
+        dependencies: { valid: '^1.0.0', invalid: 123, empty: null },
+        scripts: { ok: 'vitest', bad: 42, missing: null },
+      }),
+    ],
+  ])('handles malformed package.json (%s) without throwing', async (_label, content) => {
+    await fs.writeFile(path.join(tmp, 'package.json'), content);
+    const files = [await writeFile(tmp, 'src/index.ts', '// nothing')];
+
+    await expect(check(tmp, files)).resolves.toBeInstanceOf(Array);
+  });
 });

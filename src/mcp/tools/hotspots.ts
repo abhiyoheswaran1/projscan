@@ -49,7 +49,10 @@ export const hotspotsTool: McpTool = {
     const scan = await scanRepository(rootPath);
     emitProgress(1, 5, 'collecting issues');
     const issues = await collectIssues(rootPath, scan.files);
-    const limit = typeof args.limit === 'number' ? args.limit : 100;
+    const limit =
+      typeof args.limit === 'number' && Number.isFinite(args.limit)
+        ? Math.max(1, Math.floor(args.limit))
+        : 100;
     const since = typeof args.since === 'string' ? args.since : undefined;
     emitProgress(2, 5, 'building code graph');
     const cached = await loadCachedGraph(rootPath);

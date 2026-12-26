@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { FileEntry } from '../../types.js';
 import type { AstResult } from '../ast.js';
-import { createParserFor } from './treeSitterLoader.js';
+import { parseWithTreeSitter } from './treeSitterLoader.js';
 import { extractSwiftImports } from './swiftImports.js';
 import { extractSwiftExports } from './swiftExports.js';
 import { extractSwiftCyclomatic } from './swiftCyclomatic.js';
@@ -13,12 +13,6 @@ import type { GraphFileLike, LanguageAdapter, LanguageResolveContext } from './L
 const SWIFT_EXTENSIONS = new Set(['.swift']);
 const MAX_SWIFT_FILE = 1024 * 1024;
 
-let parserPromise: Promise<import('web-tree-sitter').Parser> | null = null;
-async function getParser(): Promise<import('web-tree-sitter').Parser> {
-  if (!parserPromise) parserPromise = createParserFor('tree-sitter-swift.wasm');
-  return parserPromise;
-}
-
 export const swiftAdapter: LanguageAdapter = {
   id: 'swift',
   extensions: SWIFT_EXTENSIONS,
@@ -26,52 +20,24 @@ export const swiftAdapter: LanguageAdapter = {
   barrelBasenames: new Set(),
   maxFileSize: MAX_SWIFT_FILE,
 
-  async parse(_filePath: string, content: string): Promise<AstResult> {
-    try {
-      const parser = await getParser();
-      const tree = parser.parse(content);
-      if (!tree || !tree.rootNode) {
-        return {
-          ok: false,
-          reason: 'tree-sitter returned null tree',
-          imports: [],
-          exports: [],
-          callSites: [],
-          lineCount: content ? content.split('\n').length : 0,
-          cyclomaticComplexity: 0,
-          functions: [],
-        };
-      }
-      const root = tree.rootNode as unknown as Parameters<typeof extractSwiftImports>[0];
-      const imports = extractSwiftImports(root);
-      const exports = extractSwiftExports(root as Parameters<typeof extractSwiftExports>[0]);
-      const cyclomaticComplexity = extractSwiftCyclomatic(
-        root as Parameters<typeof extractSwiftCyclomatic>[0],
-      );
-      const callSites = extractSwiftCallSites(root as Parameters<typeof extractSwiftCallSites>[0]);
-      const functions = extractSwiftFunctions(root as Parameters<typeof extractSwiftFunctions>[0]);
-      return {
-        ok: true,
-        imports,
-        exports,
-        callSites,
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity,
-        functions,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        ok: false,
-        reason: `swift parse failure: ${msg.slice(0, 120)}`,
-        imports: [],
-        exports: [],
-        callSites: [],
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity: 0,
-        functions: [],
-      };
-    }
+  parse(_filePath: string, content: string): Promise<AstResult> {
+    return parseWithTreeSitter({
+      label: 'swift',
+      wasmFilename: 'tree-sitter-swift.wasm',
+      maxFileSize: MAX_SWIFT_FILE,
+      content,
+      extract(rootNode) {
+        const root = rootNode as unknown as Parameters<typeof extractSwiftImports>[0];
+        const imports = extractSwiftImports(root);
+        const exports = extractSwiftExports(root as Parameters<typeof extractSwiftExports>[0]);
+        const cyclomaticComplexity = extractSwiftCyclomatic(
+          root as Parameters<typeof extractSwiftCyclomatic>[0],
+        );
+        const callSites = extractSwiftCallSites(root as Parameters<typeof extractSwiftCallSites>[0]);
+        const functions = extractSwiftFunctions(root as Parameters<typeof extractSwiftFunctions>[0]);
+        return { imports, exports, callSites, cyclomaticComplexity, functions };
+      },
+    });
   },
 
   resolveImport(

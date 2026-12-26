@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { FileEntry } from '../../types.js';
 import type { AstResult } from '../ast.js';
-import { createParserFor } from './treeSitterLoader.js';
+import { parseWithTreeSitter } from './treeSitterLoader.js';
 import { extractRustImports } from './rustImports.js';
 import { extractRustExports } from './rustExports.js';
 import { extractRustCyclomatic } from './rustCyclomatic.js';
@@ -13,12 +13,6 @@ import type { GraphFileLike, LanguageAdapter, LanguageResolveContext } from './L
 const RUST_EXTENSIONS = new Set(['.rs']);
 const MAX_RUST_FILE = 1024 * 1024;
 
-let parserPromise: Promise<import('web-tree-sitter').Parser> | null = null;
-async function getParser(): Promise<import('web-tree-sitter').Parser> {
-  if (!parserPromise) parserPromise = createParserFor('tree-sitter-rust.wasm');
-  return parserPromise;
-}
-
 export const rustAdapter: LanguageAdapter = {
   id: 'rust',
   extensions: RUST_EXTENSIONS,
@@ -28,52 +22,24 @@ export const rustAdapter: LanguageAdapter = {
   barrelBasenames: new Set(),
   maxFileSize: MAX_RUST_FILE,
 
-  async parse(_filePath: string, content: string): Promise<AstResult> {
-    try {
-      const parser = await getParser();
-      const tree = parser.parse(content);
-      if (!tree || !tree.rootNode) {
-        return {
-          ok: false,
-          reason: 'tree-sitter returned null tree',
-          imports: [],
-          exports: [],
-          callSites: [],
-          lineCount: content ? content.split('\n').length : 0,
-          cyclomaticComplexity: 0,
-          functions: [],
-        };
-      }
-      const root = tree.rootNode as unknown as Parameters<typeof extractRustImports>[0];
-      const imports = extractRustImports(root);
-      const exports = extractRustExports(root as Parameters<typeof extractRustExports>[0]);
-      const cyclomaticComplexity = extractRustCyclomatic(
-        root as Parameters<typeof extractRustCyclomatic>[0],
-      );
-      const callSites = extractRustCallSites(root as Parameters<typeof extractRustCallSites>[0]);
-      const functions = extractRustFunctions(root as Parameters<typeof extractRustFunctions>[0]);
-      return {
-        ok: true,
-        imports,
-        exports,
-        callSites,
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity,
-        functions,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        ok: false,
-        reason: `rust parse failure: ${msg.slice(0, 120)}`,
-        imports: [],
-        exports: [],
-        callSites: [],
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity: 0,
-        functions: [],
-      };
-    }
+  parse(_filePath: string, content: string): Promise<AstResult> {
+    return parseWithTreeSitter({
+      label: 'rust',
+      wasmFilename: 'tree-sitter-rust.wasm',
+      maxFileSize: MAX_RUST_FILE,
+      content,
+      extract(rootNode) {
+        const root = rootNode as unknown as Parameters<typeof extractRustImports>[0];
+        const imports = extractRustImports(root);
+        const exports = extractRustExports(root as Parameters<typeof extractRustExports>[0]);
+        const cyclomaticComplexity = extractRustCyclomatic(
+          root as Parameters<typeof extractRustCyclomatic>[0],
+        );
+        const callSites = extractRustCallSites(root as Parameters<typeof extractRustCallSites>[0]);
+        const functions = extractRustFunctions(root as Parameters<typeof extractRustFunctions>[0]);
+        return { imports, exports, callSites, cyclomaticComplexity, functions };
+      },
+    });
   },
 
   resolveImport(

@@ -99,7 +99,11 @@ function issueSummaryParts(errors: number, warnings: number, infos: number): str
 }
 
 function printScanTime(opts: ReportHealthOptions): void {
-  if (opts.scanTimeMs !== undefined) {
+  if (
+    typeof opts.scanTimeMs === 'number' &&
+    Number.isFinite(opts.scanTimeMs) &&
+    opts.scanTimeMs >= 0
+  ) {
     console.log(`  Scanned in ${chalk.dim(opts.scanTimeMs.toFixed(0) + 'ms')}`);
   }
 }
@@ -134,7 +138,13 @@ function printRecommendations(issues: Issue[]): void {
 }
 
 function printStableRuleTip(opts: ReportHealthOptions): void {
-  if (!opts.stableRuleCount || opts.stableRuleCount <= 0) return;
+  if (
+    typeof opts.stableRuleCount !== 'number' ||
+    !Number.isFinite(opts.stableRuleCount) ||
+    opts.stableRuleCount <= 0
+  ) {
+    return;
+  }
 
   console.log(
     `  ${chalk.cyan('▲')} ${chalk.dim(`${opts.stableRuleCount} rule${opts.stableRuleCount === 1 ? ' has' : 's have'} been open across enough runs to count as accepted. Run`)} ${chalk.bold.cyan('projscan memory stable')} ${chalk.dim('to review and silence them in .projscanrc.')}\n`,

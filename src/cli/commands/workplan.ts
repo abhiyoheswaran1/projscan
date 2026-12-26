@@ -10,6 +10,8 @@ import {
   setupLogLevel,
 } from '../_shared.js';
 import { buildWorkplanHandoff, computeWorkplan, isWorkplanMode } from '../../core/workplan.js';
+import { atomicWriteFile } from '../../utils/atomicWrite.js';
+import { resolveContainedReadPath } from '../../utils/containedPath.js';
 import type { WorkplanMode, WorkplanReport, WorkplanTask } from '../../types.js';
 
 export function registerWorkplan(): void {
@@ -69,21 +71,28 @@ export function registerWorkplan(): void {
       const mode = parseMode(cmdOpts.mode);
 
       try {
-        const report = await computeWorkplan(getRootPath(), {
+        const rootPath = getRootPath();
+        const writeTarget =
+          typeof cmdOpts.write === 'string' && cmdOpts.write.length > 0
+            ? await resolveContainedReadPath(rootPath, cmdOpts.write, { label: '--write' })
+            : undefined;
+
+        const report = await computeWorkplan(rootPath, {
           mode,
           maxTasks: cmdOpts.maxTasks ?? 5,
         });
 
         const handoff = buildWorkplanHandoff(report);
-        if (typeof cmdOpts.write === 'string' && cmdOpts.write.length > 0) {
-          const target = path.resolve(getRootPath(), cmdOpts.write);
-          await fs.mkdir(path.dirname(target), { recursive: true });
-          await fs.writeFile(target, handoff.markdown, 'utf-8');
+        if (writeTarget) {
+          await fs.mkdir(path.dirname(writeTarget), { recursive: true });
+          await atomicWriteFile(writeTarget, handoff.markdown);
           if (format === 'json') {
-            console.log(JSON.stringify({ handoff: { ...handoff, writtenTo: target } }, null, 2));
+            console.log(
+              JSON.stringify({ handoff: { ...handoff, writtenTo: writeTarget } }, null, 2),
+            );
             return;
           }
-          console.log(chalk.green(`Wrote handoff to ${target}`));
+          console.log(chalk.green(`Wrote handoff to ${writeTarget}`));
           return;
         }
         if (format === 'json') {

@@ -60,4 +60,22 @@ describe('serverPayload', () => {
 
     expect(blocks).toEqual([{ type: 'text', text: '[object Object]' }]);
   });
+
+  it('does not throw in applyToolBudgetAndCost for circular payloads with a small budget', () => {
+    const result: Record<string, unknown> = {
+      items: Array.from({ length: 10 }, (_, index) => ({ index, text: 'x'.repeat(20) })),
+    };
+    result.self = result;
+
+    expect(() => applyToolBudgetAndCost(result, { max_tokens: 1 })).not.toThrow();
+    const { payload, estimatedTokens } = applyToolBudgetAndCost(result, { max_tokens: 1 });
+    const out = payload as {
+      _budget: { truncated: boolean; maxTokens?: number };
+      _cost: { estimatedTokens: number };
+    };
+    expect(out._budget.truncated).toBe(true);
+    expect(out._budget.maxTokens).toBe(1);
+    expect(estimatedTokens).toBeGreaterThan(0);
+    expect(out._cost.estimatedTokens).toBe(estimatedTokens);
+  });
 });

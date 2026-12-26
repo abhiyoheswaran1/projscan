@@ -9,6 +9,10 @@ import type {
   DependencySizeSummary,
 } from '../types.js';
 import { detectWorkspaces } from './monorepo.js';
+import {
+  resolveContainedPackageDir,
+  resolveContainedPackageFile,
+} from '../utils/containedPath.js';
 
 const DEPRECATED_PACKAGES: Record<string, string> = {
   moment: 'Consider using date-fns or dayjs instead',
@@ -158,15 +162,17 @@ async function analyzeOne(
     return null;
   }
 
-  let pkg: { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+  let pkg: Record<string, unknown>;
   try {
-    pkg = JSON.parse(raw) as typeof pkg;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isPlainObject(parsed)) return null;
+    pkg = parsed;
   } catch {
     return null;
   }
 
-  const dependencies: Record<string, string> = pkg.dependencies ?? {};
-  const devDependencies: Record<string, string> = pkg.devDependencies ?? {};
+  const dependencies = toStringRecord(pkg.dependencies);
+  const devDependencies = toStringRecord(pkg.devDependencies);
   const risks: DependencyRisk[] = [];
   const licenses = await collectLicenses(manifestDir, dependencies, devDependencies, workspaceName);
   const sizes = await collectSizes(manifestDir, dependencies, devDependencies, workspaceName);
@@ -301,26 +307,40 @@ async function sizeEntry(
   };
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function toStringRecord(value: unknown): Record<string, string> {
+  if (!isPlainObject(value)) return {};
+  const out: Record<string, string> = {};
+  for (const [key, val] of Object.entries(value)) {
+    if (typeof val === 'string') out[key] = val;
+  }
+  return out;
+}
+
 async function readInstalledPackageMetadata(
   manifestDir: string,
   name: string,
 ): Promise<{ license?: unknown } | null> {
-  const packageJson = path.join(installedPackagePath(manifestDir, name), 'package.json');
+  const pkgDir = await resolveContainedPackageDir(path.join(manifestDir, 'node_modules'), name);
+  if (!pkgDir) return null;
+  const packageJson = await resolveContainedPackageFile(pkgDir, 'package.json');
+  if (!packageJson) return null;
   try {
     const raw = await fs.readFile(packageJson, 'utf-8');
-    return JSON.parse(raw) as { license?: unknown };
+    const parsed: unknown = JSON.parse(raw);
+    return isPlainObject(parsed) ? parsed : null;
   } catch {
     return null;
   }
 }
 
 async function installedPackageSize(manifestDir: string, name: string): Promise<number | null> {
-  const packageDir = installedPackagePath(manifestDir, name);
-  return directorySize(packageDir);
-}
-
-function installedPackagePath(manifestDir: string, name: string): string {
-  return path.join(manifestDir, 'node_modules', ...name.split('/'));
+  const pkgDir = await resolveContainedPackageDir(path.join(manifestDir, 'node_modules'), name);
+  if (!pkgDir) return null;
+  return directorySize(pkgDir);
 }
 
 async function directorySize(dir: string): Promise<number | null> {

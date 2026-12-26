@@ -15,7 +15,7 @@ import { applyConfigToIssues } from '../../utils/config.js';
 import { calculateScore } from '../../utils/scoreCalculator.js';
 import { saveBaseline, loadBaseline, computeDiff } from '../../utils/baseline.js';
 import { reportDiff } from '../../reporters/consoleReporter.js';
-import { reportDiffJson } from '../../reporters/jsonReporter.js';
+import { CLI_JSON_SCHEMA_VERSION, reportDiffJson } from '../../reporters/jsonReporter.js';
 import { reportDiffMarkdown } from '../../reporters/markdownReporter.js';
 
 export function registerDiff(): void {
@@ -38,15 +38,48 @@ export function registerDiff(): void {
         const hotspotReport = await analyzeHotspots(rootPath, scan.files, issues, { limit: 20 });
 
         if (cmdOpts.saveBaseline) {
-          const filePath = await saveBaseline(rootPath, issues, hotspotReport);
+          const filePath = await saveBaseline(rootPath, issues, hotspotReport, cmdOpts.baseline);
           const { score, grade } = calculateScore(issues);
-          console.log(chalk.green(`\n  Baseline saved to ${filePath}`));
-          console.log(`  Score: ${chalk.bold(`${grade} (${score}/100)`)}`);
-          console.log(`  Issues: ${issues.length}`);
-          if (hotspotReport.available) {
-            console.log(`  Hotspots snapshotted: ${hotspotReport.hotspots.length}\n`);
+          const hotspotsSnapshotted = hotspotReport.available ? hotspotReport.hotspots.length : 0;
+          if (format === 'json') {
+            console.log(
+              JSON.stringify(
+                {
+                  schemaVersion: CLI_JSON_SCHEMA_VERSION,
+                  baseline: {
+                    saved: true,
+                    path: filePath,
+                    score,
+                    grade,
+                    issueCount: issues.length,
+                    hotspotsSnapshotted,
+                  },
+                },
+                null,
+                2,
+              ),
+            );
+          } else if (format === 'markdown') {
+            const lines = [
+              '# Baseline Saved',
+              '',
+              `- **Path:** \`${filePath}\``,
+              `- **Score:** ${grade} (${score}/100)`,
+              `- **Issues:** ${issues.length}`,
+            ];
+            if (hotspotReport.available) {
+              lines.push(`- **Hotspots snapshotted:** ${hotspotsSnapshotted}`);
+            }
+            console.log(lines.join('\n'));
           } else {
-            console.log('');
+            console.log(chalk.green(`\n  Baseline saved to ${filePath}`));
+            console.log(`  Score: ${chalk.bold(`${grade} (${score}/100)`)}`);
+            console.log(`  Issues: ${issues.length}`);
+            if (hotspotReport.available) {
+              console.log(`  Hotspots snapshotted: ${hotspotsSnapshotted}\n`);
+            } else {
+              console.log('');
+            }
           }
           return;
         }
@@ -54,11 +87,15 @@ export function registerDiff(): void {
         let baseline;
         try {
           baseline = await loadBaseline(cmdOpts.baseline, rootPath);
-        } catch {
-          console.error(chalk.yellow('\n  No baseline found.'));
-          console.error(
-            `  Run ${chalk.bold.cyan('projscan diff --save-baseline')} first to create one.\n`,
-          );
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') {
+            console.error(chalk.yellow('\n  No baseline found.'));
+            console.error(
+              `  Run ${chalk.bold.cyan('projscan diff --save-baseline')} first to create one.\n`,
+            );
+          } else {
+            console.error(chalk.red(error instanceof Error ? error.message : String(error)));
+          }
           process.exit(1);
         }
 

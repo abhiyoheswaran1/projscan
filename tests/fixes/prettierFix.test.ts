@@ -8,10 +8,23 @@ vi.mock('node:child_process', () => ({
 
 vi.mock('node:fs/promises');
 
+vi.mock('../../src/utils/atomicWrite.js', () => ({
+  atomicWriteFile: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('../../src/utils/containedPath.js', () => ({
+  resolveNoSymlinkPath: vi.fn(async (root: string, rel: string) => ({
+    absPath: `${root}/${rel}`,
+    rootReal: root,
+    stat: null,
+  })),
+}));
+
 import { execFileSync } from 'node:child_process';
+import { atomicWriteFile } from '../../src/utils/atomicWrite.js';
 
 describe('prettierFix', () => {
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('has correct metadata', () => {
     expect(prettierFix.id).toBe('add-prettier');
@@ -19,7 +32,6 @@ describe('prettierFix', () => {
   });
 
   it('installs prettier via execFile (no shell) with --ignore-scripts and a 60s timeout', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
     vi.mocked(fs.readFile).mockResolvedValue(JSON.stringify({ scripts: {} }));
 
     await prettierFix.apply('/proj');
@@ -34,7 +46,6 @@ describe('prettierFix', () => {
   // Security regression guard (Finding 1): see testFix for the full rationale.
   // `--ignore-scripts` blocks lifecycle-script RCE from a hostile scanned repo.
   it('always passes --ignore-scripts so a hostile repo cannot run lifecycle scripts', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
     vi.mocked(fs.readFile).mockResolvedValue(JSON.stringify({ scripts: {} }));
 
     await prettierFix.apply('/proj');
@@ -43,43 +54,39 @@ describe('prettierFix', () => {
     expect(args).toContain('--ignore-scripts');
   });
 
-  it('writes .prettierrc config', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
+  it('writes .prettierrc config atomically', async () => {
     vi.mocked(fs.readFile).mockResolvedValue(JSON.stringify({ scripts: {} }));
 
     await prettierFix.apply('/proj');
 
-    const writeCall = vi.mocked(fs.writeFile).mock.calls[0];
+    const writeCall = vi.mocked(atomicWriteFile).mock.calls[0];
     expect(writeCall[0]).toContain('.prettierrc');
-    const config = JSON.parse(writeCall[1] as string);
+    const config = JSON.parse(writeCall[1]);
     expect(config.singleQuote).toBe(true);
   });
 
-  it('adds format script to package.json', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
+  it('adds format script to package.json atomically', async () => {
     vi.mocked(fs.readFile).mockResolvedValue(JSON.stringify({ scripts: {} }));
 
     await prettierFix.apply('/proj');
 
-    // Second writeFile call is package.json
-    const pkgWrite = vi.mocked(fs.writeFile).mock.calls[1];
+    // Second atomicWriteFile call is package.json
+    const pkgWrite = vi.mocked(atomicWriteFile).mock.calls[1];
     expect(pkgWrite[0]).toContain('package.json');
-    const pkg = JSON.parse(pkgWrite[1] as string);
+    const pkg = JSON.parse(pkgWrite[1]);
     expect(pkg.scripts.format).toBe('prettier --write .');
   });
 
   it('skips format script if already present', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
     vi.mocked(fs.readFile).mockResolvedValue(JSON.stringify({ scripts: { format: 'existing' } }));
 
     await prettierFix.apply('/proj');
 
-    // Only one writeFile call (.prettierrc), no package.json update
-    expect(fs.writeFile).toHaveBeenCalledTimes(1);
+    // Only one atomicWriteFile call (.prettierrc), no package.json update
+    expect(atomicWriteFile).toHaveBeenCalledTimes(1);
   });
 
   it('silently skips if no package.json (ENOENT)', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
     const err = new Error('ENOENT') as NodeJS.ErrnoException;
     err.code = 'ENOENT';
     vi.mocked(fs.readFile).mockRejectedValue(err);
@@ -88,7 +95,6 @@ describe('prettierFix', () => {
   });
 
   it('re-throws non-ENOENT errors', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
     vi.mocked(fs.readFile).mockResolvedValue('not valid json {{{');
 
     await expect(prettierFix.apply('/proj')).rejects.toThrow();

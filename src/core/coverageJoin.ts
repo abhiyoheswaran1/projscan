@@ -36,8 +36,9 @@ export function joinCoverageWithHotspots(
   for (const f of coverage.files) coverageMap.set(f.relativePath, f.lineCoverage);
 
   const entries: CoverageJoinedHotspot[] = hotspots.hotspots.map((h) => {
-    const cov = coverageMap.get(h.relativePath);
-    const uncovered = typeof cov === 'number' ? Math.max(0, (100 - cov) / 100) : 1;
+    const rawCov = coverageMap.get(h.relativePath);
+    const cov = typeof rawCov === 'number' && Number.isFinite(rawCov) ? rawCov : null;
+    const uncovered = cov !== null ? Math.max(0, (100 - cov) / 100) : 1;
     const priority = h.riskScore * (0.3 + 0.7 * uncovered);
     return {
       relativePath: h.relativePath,
@@ -45,7 +46,7 @@ export function joinCoverageWithHotspots(
       churn: h.churn,
       lineCount: h.lineCount,
       issueCount: h.issueCount,
-      coverage: typeof cov === 'number' ? cov : null,
+      coverage: cov,
       priority: Math.round(priority * 10) / 10,
       reasons: h.reasons,
     };

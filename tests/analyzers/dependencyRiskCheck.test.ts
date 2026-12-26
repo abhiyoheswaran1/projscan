@@ -152,4 +152,20 @@ describe('dependencyRiskCheck', () => {
     expect(issue!.locations).toEqual([{ file: 'package.json' }]);
     expect(issue!.locations![0].line).toBeUndefined();
   });
+
+  it.each([
+    ['null JSON', 'null'],
+    ['array JSON', '[]'],
+    ['non-object dependencies', JSON.stringify({ dependencies: 'invalid', devDependencies: 42 })],
+    [
+      'non-string dependency versions',
+      JSON.stringify({ dependencies: { bad: 123, empty: null, wildcard: '*' } }),
+    ],
+  ])('handles malformed package.json (%s) without throwing', async (_label, content) => {
+    await fs.writeFile(path.join(tmp, 'package.json'), content);
+    await fs.writeFile(path.join(tmp, 'package-lock.json'), '{}');
+
+    const issues = await check(tmp, []);
+    expect(Array.isArray(issues)).toBe(true);
+  });
 });

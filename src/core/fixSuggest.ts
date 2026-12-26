@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import type { Issue, IssueLocation, FixSuggestion } from '../types.js';
 import type { ApplyPlan } from './applyFix.js';
 import { parseDepName } from './fixSuggestDependencyNames.js';
+import { resolveContainedReadPath } from '../utils/containedPath.js';
 
 export { previewSuggestionForIssue } from './fixSuggestPreview.js';
 
@@ -68,9 +69,13 @@ const TEMPLATES: Template[] = [
       const manifestPath = pickManifestPath(i.locations, ctx.rootPath);
       const depName = parseDepName(i.id, manifestPath);
       if (!depName || depName === '<unknown>') return null;
-      const abs = path.join(ctx.rootPath, manifestPath);
+      let abs: string;
       let raw: string;
       try {
+        abs = await resolveContainedReadPath(ctx.rootPath, manifestPath, {
+          rejectAbsolute: true,
+          label: 'Manifest path',
+        });
         raw = await fs.readFile(abs, 'utf-8');
       } catch {
         return null;
@@ -81,12 +86,19 @@ const TEMPLATES: Template[] = [
       } catch {
         return null;
       }
-      const deps = pkg.dependencies as Record<string, string> | undefined;
-      const devDeps = pkg.devDependencies as Record<string, string> | undefined;
-      const present = (deps && depName in deps) || (devDeps && depName in devDeps);
-      if (!present) return null;
-      if (deps && depName in deps) delete deps[depName];
-      if (devDeps && depName in devDeps) delete devDeps[depName];
+      const deps =
+        typeof pkg.dependencies === 'object' && pkg.dependencies !== null
+          ? (pkg.dependencies as Record<string, string>)
+          : undefined;
+      const devDeps =
+        typeof pkg.devDependencies === 'object' && pkg.devDependencies !== null
+          ? (pkg.devDependencies as Record<string, string>)
+          : undefined;
+      const hasDep = deps !== undefined && Object.hasOwn(deps, depName);
+      const hasDevDep = devDeps !== undefined && Object.hasOwn(devDeps, depName);
+      if (!hasDep && !hasDevDep) return null;
+      if (hasDep) delete deps[depName];
+      if (hasDevDep) delete devDeps[depName];
       return {
         summary: `Remove unused dependency "${depName}" from ${manifestPath}`,
         changes: [
@@ -250,9 +262,13 @@ const TEMPLATES: Template[] = [
       // pyproject.toml edits which are project-specific (poetry vs.
       // setuptools etc.).
       if (i.id !== 'missing-test-framework') return null;
-      // Verify package.json exists; bail otherwise.
+      // Verify package.json exists inside rootPath; bail otherwise.
       try {
-        await fs.access(path.join(ctx.rootPath, 'package.json'));
+        const abs = await resolveContainedReadPath(ctx.rootPath, 'package.json', {
+          rejectAbsolute: true,
+          label: 'Manifest path',
+        });
+        await fs.access(abs);
       } catch {
         return null;
       }
@@ -358,7 +374,11 @@ const TEMPLATES: Template[] = [
     buildApplyPlan: async (_i, ctx) => {
       let projectName = path.basename(path.resolve(ctx.rootPath));
       try {
-        const raw = await fs.readFile(path.join(ctx.rootPath, 'package.json'), 'utf-8');
+        const abs = await resolveContainedReadPath(ctx.rootPath, 'package.json', {
+          rejectAbsolute: true,
+          label: 'Manifest path',
+        });
+        const raw = await fs.readFile(abs, 'utf-8');
         const pkg = JSON.parse(raw) as { name?: string };
         if (typeof pkg.name === 'string' && pkg.name.length > 0) projectName = pkg.name;
       } catch {
@@ -580,9 +600,13 @@ export async function readExcerpt(
   context: number = 3,
 ): Promise<{ file: string; startLine: number; endLine: number; lines: string[] } | null> {
   if (!loc.file) return null;
-  const abs = path.isAbsolute(loc.file) ? loc.file : path.join(rootPath, loc.file);
+  let abs: string;
   let raw: string;
   try {
+    abs = await resolveContainedReadPath(rootPath, loc.file, {
+      rejectAbsolute: true,
+      label: 'Issue location',
+    });
     raw = await fs.readFile(abs, 'utf-8');
   } catch {
     return null;

@@ -14,14 +14,14 @@ export function applyConfigToIssues(issues: Issue[], config: ProjscanConfig): Is
   return issues
     .filter((issue) => !isRuleDisabled(issue.id, disabled))
     .filter((issue) => !isRuleSuppressed(issue, config))
-    .map((issue) =>
-      overrides[issue.id] && overrides[issue.id] !== issue.severity
-        ? { ...issue, severity: overrides[issue.id] }
-        : issue,
-    );
+    .map((issue) => {
+      if (!Object.hasOwn(overrides, issue.id)) return issue;
+      const override = overrides[issue.id];
+      return override && override !== issue.severity ? { ...issue, severity: override } : issue;
+    });
 }
 
-function isRuleDisabled(id: string, disabled: string[]): boolean {
+export function isRuleDisabled(id: string, disabled: string[]): boolean {
   for (const rule of disabled) {
     if (rule === id) return true;
     if (rule.endsWith('*') && id.startsWith(rule.slice(0, -1))) return true;
@@ -44,8 +44,13 @@ function isSuppressedByConfigMap(issue: Issue, suppress: Record<string, string[]
 }
 
 function isSuppressedInline(issue: Issue, config: ProjscanConfig): boolean {
+  const inlineSuppressions = config.inlineSuppressions;
+  if (!inlineSuppressions) return false;
   for (const location of issue.locations ?? []) {
-    const entries = config.inlineSuppressions?.[normalizePath(location.file)] ?? [];
+    const key = normalizePath(location.file);
+    if (!Object.hasOwn(inlineSuppressions, key)) continue;
+    const entries = inlineSuppressions[key];
+    if (!Array.isArray(entries)) continue;
     if (
       entries.some(
         (entry) => entry.line === location.line && entry.rules.some((rule) => matchesRule(issue.id, rule)),

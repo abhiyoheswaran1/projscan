@@ -305,3 +305,22 @@ describe('detectRenames', () => {
     expect(r.renames).toEqual([]);
   });
 });
+
+describe('computePrDiff — ref validation', () => {
+  it('rejects leading-dash refs cleanly without executing git flags', async () => {
+    await setupRepo();
+    await write('src/a.ts', 'export const a = 1;\n');
+    await git(['add', '.']);
+    await git(['commit', '-q', '-m', 'init']);
+
+    for (const badRef of ['--all', '--output=/tmp/x']) {
+      const badBase = await computePrDiff(tmp, { base: badRef, head: 'HEAD' });
+      expect(badBase.available).toBe(false);
+      expect(badBase.reason).toContain(badRef);
+
+      const badHead = await computePrDiff(tmp, { base: 'HEAD', head: badRef });
+      expect(badHead.available).toBe(false);
+      expect(badHead.reason).toContain(badRef);
+    }
+  });
+});

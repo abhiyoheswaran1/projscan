@@ -3,7 +3,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { createCoordinateWatchLoop } from '../../src/cli/commands/coordinate.js';
+import type { CoordinationSummary } from '../../src/core/coordination.js';
 import { spawnCli } from '../helpers/cli.js';
 
 const execFileAsync = promisify(execFile);
@@ -44,6 +46,73 @@ test('coordinate console surfaces local evidence and validation commands', async
   expect(result.stdout).toContain(
     'Remembered session context is read separately through projscan session and agent-brief coordination hints.',
   );
+});
+
+test('createCoordinateWatchLoop skips overlapping ticks while one is in flight', async () => {
+  vi.useFakeTimers();
+  try {
+    let active = 0;
+    let maxActive = 0;
+    let calls = 0;
+    let releaseFirst: (() => void) | undefined;
+    const summary: CoordinationSummary = {
+      schemaVersion: 1,
+      available: true,
+      worktreeCount: 1,
+      collisions: { total: 0, high: 0, medium: 0 },
+      claims: { total: 0, contendedTargets: 0 },
+      mergeRisk: { hotspotCount: 0, integrationOrder: [] },
+      readiness: 'clear',
+      summary: [],
+    };
+    const onChange = vi.fn();
+    const onError = vi.fn();
+
+    const loop = createCoordinateWatchLoop({
+      intervalMs: 2000,
+      run: () => {
+        calls += 1;
+        active += 1;
+        maxActive = Math.max(maxActive, active);
+        if (calls === 1) {
+          return new Promise<CoordinationSummary>((resolve) => {
+            releaseFirst = () => {
+              active -= 1;
+              resolve(summary);
+            };
+          });
+        }
+        active -= 1;
+        return Promise.resolve(summary);
+      },
+      onChange,
+      onError,
+    });
+
+    const started = loop.start();
+    expect(calls).toBe(1);
+    expect(active).toBe(1);
+
+    // Trigger overlapping ticks while the first run is still pending.
+    await loop.tick();
+    await loop.tick();
+    expect(calls).toBe(1);
+    expect(maxActive).toBe(1);
+
+    releaseFirst?.();
+    await started;
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    // Advance interval — once released, subsequent ticks proceed normally.
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(calls).toBe(2);
+    expect(maxActive).toBe(1);
+    expect(onError).not.toHaveBeenCalled();
+
+    loop.stop();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 async function git(args: string[]): Promise<void> {

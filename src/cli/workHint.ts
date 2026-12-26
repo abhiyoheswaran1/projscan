@@ -114,6 +114,10 @@ export function shouldShowWorkHint(context: WorkHintContext = {}): boolean {
     return false;
   }
 
+  if (rootCommand === 'semantic-graph' && Boolean(context.commandOpts?.query)) {
+    return false;
+  }
+
   return true;
 }
 

@@ -1,4 +1,5 @@
 import type { AstExport, SymbolKind } from '../ast.js';
+import { walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -46,44 +47,46 @@ export function extractCppExports(root: TsNode): AstExport[] {
   return exports;
 }
 
-function visitTopLevel(node: TsNode, out: AstExport[]): void {
-  // Descend through namespace and linkage_specification (`extern "C" { ... }`)
-  // wrappers — top-level declarations inside them are still file-scope.
-  if (
-    node.type === 'translation_unit' ||
-    node.type === 'namespace_definition' ||
-    node.type === 'linkage_specification' ||
-    node.type === 'declaration_list'
-  ) {
-    for (const c of node.namedChildren) visitTopLevel(c, out);
-    return;
-  }
-
-  const kind = EXPORT_NODE_TO_KIND[node.type];
-  if (kind) {
-    const name = nameOf(node);
-    if (name) out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
-    return;
-  }
-
-  // Top-level variable / constant declarations: tree-sitter-cpp uses
-  // `declaration` for these. A declaration at translation-unit scope with
-  // a single declarator is a variable export.
-  if (node.type === 'declaration') {
-    const declarators = collectDeclarators(node);
-    for (const d of declarators) {
-      out.push({
-        name: d.name,
-        kind: 'variable',
-        typeOnly: false,
-        line: node.startPosition.row + 1,
-      });
+function visitTopLevel(root: TsNode, out: AstExport[]): void {
+  walkNamed(root, (node) => {
+    // Descend through namespace and linkage_specification (`extern "C" { ... }`)
+    // wrappers — top-level declarations inside them are still file-scope.
+    if (
+      node.type === 'translation_unit' ||
+      node.type === 'namespace_definition' ||
+      node.type === 'linkage_specification' ||
+      node.type === 'declaration_list'
+    ) {
+      return;
     }
-    return;
-  }
 
-  // Don't recurse into anything else — class bodies and function bodies
-  // hold non-top-level declarations.
+    const kind = EXPORT_NODE_TO_KIND[node.type];
+    if (kind) {
+      const name = nameOf(node);
+      if (name) out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
+      return false;
+    }
+
+    // Top-level variable / constant declarations: tree-sitter-cpp uses
+    // `declaration` for these. A declaration at translation-unit scope with
+    // a single declarator is a variable export.
+    if (node.type === 'declaration') {
+      const declarators = collectDeclarators(node);
+      for (const d of declarators) {
+        out.push({
+          name: d.name,
+          kind: 'variable',
+          typeOnly: false,
+          line: node.startPosition.row + 1,
+        });
+      }
+      return false;
+    }
+
+    // Don't recurse into anything else — class bodies and function bodies
+    // hold non-top-level declarations.
+    return false;
+  });
 }
 
 interface DeclaredName {

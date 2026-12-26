@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { FileEntry } from '../../types.js';
 import type { AstResult } from '../ast.js';
-import { createParserFor } from './treeSitterLoader.js';
+import { parseWithTreeSitter } from './treeSitterLoader.js';
 import { extractCppImports } from './cppImports.js';
 import { extractCppExports } from './cppExports.js';
 import { extractCppCyclomatic } from './cppCyclomatic.js';
@@ -14,12 +14,6 @@ const CPP_EXTENSIONS = new Set(['.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.hxx
 const SOURCE_EXTENSIONS = new Set(['.cpp', '.cc', '.cxx', '.c']);
 const MAX_CPP_FILE = 1024 * 1024;
 
-let parserPromise: Promise<import('web-tree-sitter').Parser> | null = null;
-async function getParser(): Promise<import('web-tree-sitter').Parser> {
-  if (!parserPromise) parserPromise = createParserFor('tree-sitter-cpp.wasm');
-  return parserPromise;
-}
-
 export const cppAdapter: LanguageAdapter = {
   id: 'cpp',
   extensions: CPP_EXTENSIONS,
@@ -29,52 +23,24 @@ export const cppAdapter: LanguageAdapter = {
   barrelBasenames: new Set(),
   maxFileSize: MAX_CPP_FILE,
 
-  async parse(_filePath: string, content: string): Promise<AstResult> {
-    try {
-      const parser = await getParser();
-      const tree = parser.parse(content);
-      if (!tree || !tree.rootNode) {
-        return {
-          ok: false,
-          reason: 'tree-sitter returned null tree',
-          imports: [],
-          exports: [],
-          callSites: [],
-          lineCount: content ? content.split('\n').length : 0,
-          cyclomaticComplexity: 0,
-          functions: [],
-        };
-      }
-      const root = tree.rootNode as unknown as Parameters<typeof extractCppImports>[0];
-      const imports = extractCppImports(root);
-      const exports = extractCppExports(root as Parameters<typeof extractCppExports>[0]);
-      const cyclomaticComplexity = extractCppCyclomatic(
-        root as Parameters<typeof extractCppCyclomatic>[0],
-      );
-      const callSites = extractCppCallSites(root as Parameters<typeof extractCppCallSites>[0]);
-      const functions = extractCppFunctions(root as Parameters<typeof extractCppFunctions>[0]);
-      return {
-        ok: true,
-        imports,
-        exports,
-        callSites,
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity,
-        functions,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        ok: false,
-        reason: `cpp parse failure: ${msg.slice(0, 120)}`,
-        imports: [],
-        exports: [],
-        callSites: [],
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity: 0,
-        functions: [],
-      };
-    }
+  parse(_filePath: string, content: string): Promise<AstResult> {
+    return parseWithTreeSitter({
+      label: 'cpp',
+      wasmFilename: 'tree-sitter-cpp.wasm',
+      maxFileSize: MAX_CPP_FILE,
+      content,
+      extract(rootNode) {
+        const root = rootNode as unknown as Parameters<typeof extractCppImports>[0];
+        const imports = extractCppImports(root);
+        const exports = extractCppExports(root as Parameters<typeof extractCppExports>[0]);
+        const cyclomaticComplexity = extractCppCyclomatic(
+          root as Parameters<typeof extractCppCyclomatic>[0],
+        );
+        const callSites = extractCppCallSites(root as Parameters<typeof extractCppCallSites>[0]);
+        const functions = extractCppFunctions(root as Parameters<typeof extractCppFunctions>[0]);
+        return { imports, exports, callSites, cyclomaticComplexity, functions };
+      },
+    });
   },
 
   resolveImport(

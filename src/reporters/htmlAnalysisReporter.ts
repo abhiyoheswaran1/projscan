@@ -1,7 +1,16 @@
 import type { AnalysisReport } from '../types.js';
 import type { ReportControlsMetadata } from '../core/reportScope.js';
 import { calculateScore } from '../utils/scoreCalculator.js';
-import { escapeHtml, htmlShell, reportControlsHtml, severityIcon } from './htmlShared.js';
+import {
+  DEFAULT_HTML_LIST_LIMIT,
+  escapeHtml,
+  htmlShell,
+  overflowNoticeHtml,
+  reportControlsHtml,
+  safeSeverity,
+  severityIcon,
+  truncateText,
+} from './htmlShared.js';
 
 export function reportAnalysisHtml(
   report: AnalysisReport,
@@ -77,21 +86,28 @@ function issuesTableHtml(report: AnalysisReport): string {
 <thead><tr><th>Severity</th><th>Issue</th><th>Description</th><th>Location</th></tr></thead>
 <tbody>${issueRowsHtml(report)}</tbody>
 </table>
-${report.issues.length > 100 ? `<p class="muted">… and ${report.issues.length - 100} more issue(s)</p>` : ''}`;
+${overflowNoticeHtml(report.issues.length, DEFAULT_HTML_LIST_LIMIT, 'issue(s)')}`;
 }
 
 function issueRowsHtml(report: AnalysisReport): string {
   if (report.issues.length === 0) return '<tr><td colspan="4" class="muted">No issues detected.</td></tr>';
   return report.issues
-    .slice(0, 100)
-    .map(
-      (issue) => `<tr>
-<td class="severity-${issue.severity}">${severityIcon(issue.severity)} ${issue.severity}</td>
-<td><code>${escapeHtml(issue.id)}</code><br>${escapeHtml(issue.title)}</td>
-<td class="muted">${escapeHtml(issue.description)}</td>
-<td>${issue.locations?.map((loc) => `<code>${escapeHtml(loc.file)}${loc.line ? `:${loc.line}` : ''}</code>`).join('<br>') ?? '<span class="muted">—</span>'}</td>
-</tr>`,
-    )
+    .slice(0, DEFAULT_HTML_LIST_LIMIT)
+    .map((issue) => {
+      const sev = safeSeverity(issue.severity);
+      const locationHtml =
+        issue.locations && issue.locations.length > 0
+          ? issue.locations
+              .map((loc) => `<code>${escapeHtml(loc.file)}${loc.line ? `:${loc.line}` : ''}</code>`)
+              .join('<br>')
+          : '<span class="muted">—</span>';
+      return `<tr>
+<td class="severity-${sev}">${severityIcon(sev)} ${escapeHtml(issue.severity)}</td>
+<td><code>${escapeHtml(issue.id)}</code><br>${escapeHtml(truncateText(issue.title, 200))}</td>
+<td class="muted">${escapeHtml(truncateText(issue.description))}</td>
+<td>${locationHtml}</td>
+</tr>`;
+    })
     .join('\n');
 }
 
@@ -101,12 +117,12 @@ function filesTableHtml(report: AnalysisReport): string {
 <thead><tr><th>File</th><th>Extension</th><th class="right">Bytes</th><th>Directory</th></tr></thead>
 <tbody>${fileRowsHtml(report)}</tbody>
 </table>
-${report.scan.files.length > 100 ? `<p class="muted">… and ${report.scan.files.length - 100} more file(s)</p>` : ''}`;
+${overflowNoticeHtml(report.scan.files.length, DEFAULT_HTML_LIST_LIMIT, 'file(s)')}`;
 }
 
 function fileRowsHtml(report: AnalysisReport): string {
   const rows = report.scan.files
-    .slice(0, 100)
+    .slice(0, DEFAULT_HTML_LIST_LIMIT)
     .map(
       (file) => `<tr>
 <td><code>${escapeHtml(file.relativePath)}</code></td>

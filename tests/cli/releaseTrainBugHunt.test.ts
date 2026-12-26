@@ -243,6 +243,19 @@ test('bug-hunt rejects unsupported formats through the shared matrix', async () 
   expect(result.stderr).toContain('projscan bug-hunt does not support --format sarif');
 });
 
+test.each(['0', 'abc', '1.5', '2abc'])(
+  'bug-hunt rejects invalid --max-findings %s cleanly without a stack trace',
+  async (value) => {
+    const result = await runCli(['bug-hunt', '--max-findings', value, '--quiet']);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toContain('--max-findings');
+    expect(result.stderr).toContain('value must be a positive integer');
+    expect(result.stderr).not.toMatch(/^\s+at\s+/m);
+  },
+);
+
 async function runCli(
   args: string[],
 ): Promise<{ stdout: string; stderr: string; exitCode: number }> {

@@ -9,8 +9,8 @@ export interface ParsedSemver {
 }
 
 export function parse(version: string): ParsedSemver | null {
-  if (!version) return null;
-  const cleaned = version.replace(/^[~^>=<]+/, '').trim();
+  if (!version || typeof version !== 'string') return null;
+  const cleaned = version.trim().replace(/^[~^>=<]+/, '').trim();
   const m = PARSE_RE.exec(cleaned);
   if (!m) return null;
   return {

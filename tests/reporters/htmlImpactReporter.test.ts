@@ -91,6 +91,17 @@ describe('reportImpactHtml', () => {
     expect(renderer).toBeDefined();
     expect(renderer!.cyclomaticComplexity).toBeLessThanOrEqual(4);
   });
+
+  it('renders an overflow notice when reachable exceeds 200 entries', async () => {
+    const reachable = Array.from({ length: 205 }, (_, i) => ({
+      file: `src/r${i}.ts`,
+      distance: 1,
+    }));
+    const out = await captureStdout(() =>
+      reportImpactHtml(makeImpactReport({ reachable, totalReachable: 205 })),
+    );
+    expect(out).toContain('… and 5 more file(s)');
+  });
 });
 
 function makeImpactReport(overrides: Partial<ImpactReport> = {}): ImpactReport {

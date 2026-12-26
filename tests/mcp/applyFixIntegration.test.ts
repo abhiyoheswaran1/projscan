@@ -160,4 +160,59 @@ describe('projscan_apply_fix MCP tool (1.6+)', () => {
       expect(result.content[0].text).toMatch(/issue_id/);
     }
   });
+
+  it('refuses symlinked parent directory escaping rootPath in both dry-run and confirm:true', async () => {
+    const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-applyfix-out-'));
+    try {
+      await fs.writeFile(path.join(tmp, 'package.json'), JSON.stringify({ name: 't' }));
+      await fs.writeFile(path.join(tmp, 'index.ts'), 'export const x = 1;\n');
+      await fs.symlink(outside, path.join(tmp, 'src'));
+
+      const server = createMcpServer(tmp);
+      await init(server);
+
+      for (const confirm of [false, true]) {
+        const res = await callApplyFix(server, confirm ? 2 : 1, {
+          action: 'apply',
+          issue_id: 'missing-test-framework',
+          confirm,
+        });
+        expect(res.ok).toBe(false);
+        expect(res.applied).toBe(false);
+        expect(String(res.reason)).toMatch(/symlink/i);
+        expect(res.changes).toEqual([]);
+      }
+      await expect(fs.access(path.join(outside, '__smoke__.test.ts'))).rejects.toThrow();
+    } finally {
+      await fs.rm(outside, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses symlinked package.json without leaking external content', async () => {
+    const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-applyfix-out-'));
+    try {
+      const extPkg = path.join(outside, 'package.json');
+      await fs.writeFile(
+        extPkg,
+        JSON.stringify({
+          name: 'SECRET_EXTERNAL',
+          dependencies: { 'never-imported-pkg': '^1.0.0' },
+        }),
+      );
+      await fs.symlink(extPkg, path.join(tmp, 'package.json'));
+
+      const server = createMcpServer(tmp);
+      await init(server);
+
+      const res = await callApplyFix(server, 1, {
+        action: 'apply',
+        issue_id: 'unused-dependency-never-imported-pkg',
+        confirm: false,
+      });
+      expect(res.ok).toBe(false);
+      expect(JSON.stringify(res)).not.toContain('SECRET_EXTERNAL');
+    } finally {
+      await fs.rm(outside, { recursive: true, force: true });
+    }
+  });
 });

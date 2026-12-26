@@ -147,4 +147,44 @@ describe('startWatcher', () => {
 
     expect(postCloseCalls).toBe(0);
   });
+
+  it('routes onChange rejections on debounced batches to onError without unhandled rejections', async () => {
+    await write('package.json', JSON.stringify({ name: 'x' }));
+    await write('src/a.ts', `export const a = 1;\n`);
+
+    const errors: Error[] = [];
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on('unhandledRejection', onUnhandled);
+
+    let callCount = 0;
+    const handle = startWatcher(tmp, {
+      onError: (err) => {
+        errors.push(err);
+      },
+      onChange: async ({ paths }) => {
+        callCount += 1;
+        if (paths.length > 0) {
+          throw new Error('batch scan failed');
+        }
+      },
+    });
+
+    try {
+      await handle.ready;
+      await sleep(50);
+      await fs.writeFile(path.join(tmp, 'src/a.ts'), 'export const a = 2;\n', 'utf-8');
+      await sleep(700);
+      handle.close();
+      await handle.closed;
+      await sleep(50);
+
+      expect(unhandled).toEqual([]);
+      if (callCount > 1) {
+        expect(errors.some((err) => err.message === 'batch scan failed')).toBe(true);
+      }
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+    }
+  });
 });

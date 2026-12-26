@@ -1,4 +1,5 @@
 import type { FunctionInfo } from '../ast.js';
+import { pushNamedChildren, walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -34,27 +35,31 @@ export function extractKotlinFunctions(root: TsNode): FunctionInfo[] {
   return out;
 }
 
-function walk(node: TsNode, ownerName: string | null, out: FunctionInfo[]): void {
-  if (node.type === 'class_declaration' || node.type === 'object_declaration') {
-    const name = nameOfDecl(node) ?? ownerName;
-    const body = bodyOf(node);
-    if (body) {
-      for (const child of body.namedChildren) walk(child, name, out);
+function walk(root: TsNode, initialOwnerName: string | null, out: FunctionInfo[]): void {
+  const stack: Array<{ node: TsNode; state: string | null }> = [
+    { node: root, state: initialOwnerName },
+  ];
+  while (stack.length > 0) {
+    const { node, state: ownerName } = stack.pop()!;
+    if (node.type === 'class_declaration' || node.type === 'object_declaration') {
+      const name = nameOfDecl(node) ?? ownerName;
+      const body = bodyOf(node);
+      if (body) pushNamedChildren(stack, body, name);
+      continue;
     }
-    return;
-  }
 
-  if (node.type === 'function_declaration') {
-    const baseName = nameOfDecl(node) ?? '<anonymous>';
-    const fnName = ownerName ? `${ownerName}.${baseName}` : baseName;
-    const line = node.startPosition.row + 1;
-    const endLine = node.endPosition.row + 1;
-    const { cc, callSites } = analyzeBody(node);
-    out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
-    return;
-  }
+    if (node.type === 'function_declaration') {
+      const baseName = nameOfDecl(node) ?? '<anonymous>';
+      const fnName = ownerName ? `${ownerName}.${baseName}` : baseName;
+      const line = node.startPosition.row + 1;
+      const endLine = node.endPosition.row + 1;
+      const { cc, callSites } = analyzeBody(node);
+      out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
+      continue;
+    }
 
-  for (const child of node.namedChildren) walk(child, ownerName, out);
+    pushNamedChildren(stack, node, ownerName);
+  }
 }
 
 function nameOfDecl(node: TsNode): string | null {
@@ -141,18 +146,18 @@ function bareName(node: TsNode | null): string | null {
   }
 }
 
-function walkSkipNested(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) {
+function walkSkipNested(root: TsNode, visit: (n: TsNode) => void): void {
+  walkNamed(root, (node) => {
     if (
-      child.type === 'function_declaration' ||
-      child.type === 'class_declaration' ||
-      child.type === 'object_declaration' ||
-      child.type === 'lambda_literal' ||
-      child.type === 'anonymous_function'
+      node !== root &&
+      (node.type === 'function_declaration' ||
+        node.type === 'class_declaration' ||
+        node.type === 'object_declaration' ||
+        node.type === 'lambda_literal' ||
+        node.type === 'anonymous_function')
     ) {
-      continue;
+      return false;
     }
-    walkSkipNested(child, visit);
-  }
+    visit(node);
+  });
 }

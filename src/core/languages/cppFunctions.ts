@@ -1,4 +1,5 @@
 import type { FunctionInfo } from '../ast.js';
+import { pushNamedChildren, walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -54,49 +55,51 @@ export function extractCppFunctions(root: TsNode): FunctionInfo[] {
   return out;
 }
 
-function walk(node: TsNode, ownerName: string | null, out: FunctionInfo[]): void {
-  if (
-    node.type === 'class_specifier' ||
-    node.type === 'struct_specifier' ||
-    node.type === 'union_specifier'
-  ) {
-    const name = nameOfDecl(node) ?? ownerName;
-    const body = bodyOf(node);
-    if (body) {
-      for (const child of body.namedChildren) walk(child, name, out);
+function walk(root: TsNode, initialOwnerName: string | null, out: FunctionInfo[]): void {
+  const stack: Array<{ node: TsNode; state: string | null }> = [
+    { node: root, state: initialOwnerName },
+  ];
+  while (stack.length > 0) {
+    const { node, state: ownerName } = stack.pop()!;
+    if (
+      node.type === 'class_specifier' ||
+      node.type === 'struct_specifier' ||
+      node.type === 'union_specifier'
+    ) {
+      const name = nameOfDecl(node) ?? ownerName;
+      const body = bodyOf(node);
+      if (body) pushNamedChildren(stack, body, name);
+      continue;
     }
-    return;
-  }
 
-  if (node.type === 'namespace_definition' || node.type === 'linkage_specification') {
-    const body = bodyOf(node);
-    if (body) {
-      for (const child of body.namedChildren) walk(child, ownerName, out);
+    if (node.type === 'namespace_definition' || node.type === 'linkage_specification') {
+      const body = bodyOf(node);
+      if (body) pushNamedChildren(stack, body, ownerName);
+      continue;
     }
-    return;
-  }
 
-  if (node.type === 'function_definition') {
-    const baseName = functionName(node) ?? '<anonymous>';
-    // If the name already has `::` (out-of-line method), translate to dot form
-    // and use that as the qualified name. Otherwise prepend ownerName if any.
-    // 1.8+ — translate `::` ONLY when it appears outside angle-bracket
-    // depth, so a templated method declarator like `Foo<std::pair<int,int>>::bar`
-    // doesn't get its inner template's `::` rewritten.
-    let fnName: string;
-    if (baseName.includes('::')) {
-      fnName = translateScopeOperator(baseName);
-    } else {
-      fnName = ownerName ? `${ownerName}.${baseName}` : baseName;
+    if (node.type === 'function_definition') {
+      const baseName = functionName(node) ?? '<anonymous>';
+      // If the name already has `::` (out-of-line method), translate to dot form
+      // and use that as the qualified name. Otherwise prepend ownerName if any.
+      // 1.8+ — translate `::` ONLY when it appears outside angle-bracket
+      // depth, so a templated method declarator like `Foo<std::pair<int,int>>::bar`
+      // doesn't get its inner template's `::` rewritten.
+      let fnName: string;
+      if (baseName.includes('::')) {
+        fnName = translateScopeOperator(baseName);
+      } else {
+        fnName = ownerName ? `${ownerName}.${baseName}` : baseName;
+      }
+      const line = node.startPosition.row + 1;
+      const endLine = node.endPosition.row + 1;
+      const { cc, callSites } = analyzeBody(node);
+      out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
+      continue;
     }
-    const line = node.startPosition.row + 1;
-    const endLine = node.endPosition.row + 1;
-    const { cc, callSites } = analyzeBody(node);
-    out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
-    return;
-  }
 
-  for (const child of node.namedChildren) walk(child, ownerName, out);
+    pushNamedChildren(stack, node, ownerName);
+  }
 }
 
 function functionName(fn: TsNode): string | null {
@@ -279,17 +282,17 @@ function bareName(node: TsNode | null): string | null {
   }
 }
 
-function walkSkipNested(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) {
+function walkSkipNested(root: TsNode, visit: (n: TsNode) => void): void {
+  walkNamed(root, (node) => {
     if (
-      child.type === 'function_definition' ||
-      child.type === 'class_specifier' ||
-      child.type === 'struct_specifier' ||
-      child.type === 'lambda_expression'
+      node !== root &&
+      (node.type === 'function_definition' ||
+        node.type === 'class_specifier' ||
+        node.type === 'struct_specifier' ||
+        node.type === 'lambda_expression')
     ) {
-      continue;
+      return false;
     }
-    walkSkipNested(child, visit);
-  }
+    visit(node);
+  });
 }

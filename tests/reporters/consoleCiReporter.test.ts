@@ -1,4 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import {
+  formatIssueLocations,
+  issueRemediation,
+  toCiIssueDetail,
+} from '../../src/reporters/ciIssueDetails.js';
 import { reportCi } from '../../src/reporters/consoleCiReporter.js';
 import { reportCi as reportCiFromConsoleReporter } from '../../src/reporters/consoleReporter.js';
 import { captureStdout, makeIssue, stripAnsi } from './fixtures.js';
@@ -72,5 +77,74 @@ describe('consoleCiReporter', () => {
     expect(out).toContain('PASS');
     expect(out).toContain('threshold: 50');
     expect(out).toContain('failOn: warning');
+  });
+});
+
+describe('ciIssueDetails', () => {
+  it('resolves issueRemediation fallbacks in priority order', () => {
+    expect(
+      issueRemediation(
+        makeIssue({
+          suggestedAction: { summary: 'Custom summary' },
+          fixId: 'fix-1',
+          fixAvailable: true,
+        }),
+      ),
+    ).toBe('Custom summary');
+    expect(issueRemediation(makeIssue({ fixId: 'fix-1', fixAvailable: true }))).toBe(
+      'Run projscan fix --id fix-1.',
+    );
+    expect(issueRemediation(makeIssue({ fixAvailable: true }))).toBe(
+      'A projscan fix is available for this issue.',
+    );
+    expect(issueRemediation(makeIssue({ fixAvailable: false }))).toBeUndefined();
+  });
+
+  it('prefers a location with a finite line number in toCiIssueDetail', () => {
+    const detail = toCiIssueDetail(
+      makeIssue({
+        fixId: 'apply-me',
+        locations: [
+          { file: 'src/nan.ts', line: Number.NaN },
+          { file: 'src/inf.ts', line: Number.POSITIVE_INFINITY },
+          { file: 'src/real.ts', line: 12, column: 4 },
+        ],
+      }),
+    );
+
+    expect(detail.location).toEqual({ file: 'src/real.ts', line: 12, column: 4 });
+    expect(detail.remediation).toBe('Run projscan fix --id apply-me.');
+  });
+
+  it('ignores non-finite line/column and omits column when line is missing', () => {
+    const issue = makeIssue({
+      locations: [
+        { file: 'src/nan-line.ts', line: Number.NaN, column: 5 },
+        { file: 'src/inf-col.ts', line: 10, column: Number.POSITIVE_INFINITY },
+        { file: 'src/col-only.ts', column: 8 },
+        { file: 'src/ok.ts', line: 3, column: 2 },
+      ],
+    });
+
+    expect(formatIssueLocations(issue)).toBe(
+      'src/nan-line.ts, src/inf-col.ts:10, src/col-only.ts, src/ok.ts:3:2',
+    );
+  });
+
+  it('formats overflow and non-positive or non-finite maxLocations cleanly', () => {
+    const issue = makeIssue({
+      locations: [
+        { file: 'src/a.ts', line: 1 },
+        { file: 'src/b.ts', line: 2 },
+        { file: 'src/c.ts', line: 3 },
+      ],
+    });
+
+    expect(formatIssueLocations(issue, 2)).toBe('src/a.ts:1, src/b.ts:2 (+1 more)');
+    expect(formatIssueLocations(issue, 0)).toBe('(+3 more)');
+    expect(formatIssueLocations(issue, -2)).toBe('(+3 more)');
+    expect(formatIssueLocations(issue, Number.NaN)).toBe('(+3 more)');
+    expect(formatIssueLocations(issue, Number.POSITIVE_INFINITY)).toBe('(+3 more)');
+    expect(formatIssueLocations(makeIssue({ locations: [] }), 0)).toBeUndefined();
   });
 });

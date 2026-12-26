@@ -249,17 +249,44 @@ function normalizeFile(file: string): string | null {
   return normalized;
 }
 
-function isSessionShape(value: unknown): value is Session {
+function isSessionTouch(value: unknown): value is SessionTouch {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
   return (
-    typeof v.schemaVersion === 'number' &&
-    typeof v.id === 'string' &&
-    typeof v.startedAt === 'string' &&
-    typeof v.lastActivityAt === 'string' &&
-    v.touchedFiles !== null &&
-    typeof v.touchedFiles === 'object' &&
-    !Array.isArray(v.touchedFiles) &&
-    Array.isArray(v.events)
+    typeof v.file === 'string' &&
+    typeof v.source === 'string' &&
+    typeof v.lastTouchedAt === 'string' &&
+    typeof v.count === 'number' &&
+    Number.isFinite(v.count)
   );
+}
+
+function isSessionEvent(value: unknown): value is SessionEvent {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const v = value as Record<string, unknown>;
+  return typeof v.at === 'string' && typeof v.kind === 'string';
+}
+
+function isSessionShape(value: unknown): value is Session {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const v = value as Record<string, unknown>;
+  if (
+    typeof v.schemaVersion !== 'number' ||
+    typeof v.id !== 'string' ||
+    typeof v.startedAt !== 'string' ||
+    typeof v.lastActivityAt !== 'string' ||
+    v.touchedFiles === null ||
+    typeof v.touchedFiles !== 'object' ||
+    Array.isArray(v.touchedFiles) ||
+    !Array.isArray(v.events)
+  ) {
+    return false;
+  }
+  for (const [key, entry] of Object.entries(v.touchedFiles)) {
+    if (key === '__proto__' || !isSessionTouch(entry)) return false;
+  }
+  for (const event of v.events) {
+    if (!isSessionEvent(event)) return false;
+  }
+  return true;
 }

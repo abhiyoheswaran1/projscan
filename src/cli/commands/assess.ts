@@ -195,8 +195,15 @@ function shouldEmitBaseframe(cmdOpts: {
   output?: string;
   taskId?: string;
   intent?: string;
+  replaceWorkflow?: boolean;
 }): boolean {
-  return Boolean(cmdOpts.emitBaseframe || cmdOpts.output || cmdOpts.taskId || cmdOpts.intent);
+  return Boolean(
+    cmdOpts.emitBaseframe ||
+      cmdOpts.output ||
+      cmdOpts.taskId ||
+      cmdOpts.intent ||
+      cmdOpts.replaceWorkflow,
+  );
 }
 
 function requireBaseframeOption(value: unknown, name: string): string {

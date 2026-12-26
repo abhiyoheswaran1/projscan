@@ -1,4 +1,5 @@
 import type { FunctionInfo } from '../ast.js';
+import { pushNamedChildren, walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -32,35 +33,37 @@ export function extractRubyFunctions(root: TsNode): FunctionInfo[] {
   return out;
 }
 
-function walk(node: TsNode, className: string | null, out: FunctionInfo[]): void {
-  if (node.type === 'class' || node.type === 'module') {
-    const nameNode = node.childForFieldName
-      ? node.childForFieldName('name')
-      : findChild(node, 'constant');
-    const cls = nameNode?.text ?? null;
-    const body = node.childForFieldName ? node.childForFieldName('body') : null;
-    if (body) {
-      for (const child of body.namedChildren) walk(child, cls, out);
-    } else {
-      for (const child of node.namedChildren) walk(child, cls, out);
+function walk(root: TsNode, initialClassName: string | null, out: FunctionInfo[]): void {
+  const stack: Array<{ node: TsNode; state: string | null }> = [
+    { node: root, state: initialClassName },
+  ];
+  while (stack.length > 0) {
+    const { node, state: className } = stack.pop()!;
+    if (node.type === 'class' || node.type === 'module') {
+      const nameNode = node.childForFieldName
+        ? node.childForFieldName('name')
+        : findChild(node, 'constant');
+      const cls = nameNode?.text ?? null;
+      const body = node.childForFieldName ? node.childForFieldName('body') : null;
+      pushNamedChildren(stack, body ?? node, cls);
+      continue;
     }
-    return;
-  }
 
-  if (node.type === 'method' || node.type === 'singleton_method') {
-    const nameNode = node.childForFieldName
-      ? node.childForFieldName('name')
-      : findChild(node, 'identifier');
-    const baseName = nameNode?.text ?? '<anonymous>';
-    const fnName = className ? `${className}.${baseName}` : baseName;
-    const line = node.startPosition.row + 1;
-    const endLine = node.endPosition.row + 1;
-    const { cc, callSites } = analyzeBody(node);
-    out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
-    return;
-  }
+    if (node.type === 'method' || node.type === 'singleton_method') {
+      const nameNode = node.childForFieldName
+        ? node.childForFieldName('name')
+        : findChild(node, 'identifier');
+      const baseName = nameNode?.text ?? '<anonymous>';
+      const fnName = className ? `${className}.${baseName}` : baseName;
+      const line = node.startPosition.row + 1;
+      const endLine = node.endPosition.row + 1;
+      const { cc, callSites } = analyzeBody(node);
+      out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
+      continue;
+    }
 
-  for (const child of node.namedChildren) walk(child, className, out);
+    pushNamedChildren(stack, node, className);
+  }
 }
 
 function analyzeBody(fnNode: TsNode): { cc: number; callSites: string[] } {
@@ -109,25 +112,25 @@ function rubyCalleeName(node: TsNode): string | null {
   return null;
 }
 
-function walkSkipNested(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) {
+function walkSkipNested(root: TsNode, visit: (n: TsNode) => void): void {
+  walkNamed(root, (node) => {
     if (
-      child.type === 'method' ||
-      child.type === 'singleton_method' ||
-      child.type === 'class' ||
-      child.type === 'module' ||
-      child.type === 'lambda' ||
-      child.type === 'block'
+      node !== root &&
+      (node.type === 'method' ||
+        node.type === 'singleton_method' ||
+        node.type === 'class' ||
+        node.type === 'module' ||
+        node.type === 'lambda' ||
+        node.type === 'block')
     ) {
       // Skip blocks too: in Ruby, `each { |x| ... }` is a block; treating it
       // as opaque keeps method CC tight to the method's own logic. (This is
       // a tradeoff - some style guides include block branches. We pick the
       // more conservative reading.)
-      continue;
+      return false;
     }
-    walkSkipNested(child, visit);
-  }
+    visit(node);
+  });
 }
 
 function findChild(node: TsNode, type: string): TsNode | null {

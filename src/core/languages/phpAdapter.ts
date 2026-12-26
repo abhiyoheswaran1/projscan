@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { FileEntry } from '../../types.js';
 import type { AstResult } from '../ast.js';
-import { createParserFor } from './treeSitterLoader.js';
+import { parseWithTreeSitter } from './treeSitterLoader.js';
 import { extractPhpImports } from './phpImports.js';
 import { extractPhpExports } from './phpExports.js';
 import { extractPhpCyclomatic } from './phpCyclomatic.js';
@@ -13,12 +13,6 @@ import type { GraphFileLike, LanguageAdapter, LanguageResolveContext } from './L
 const PHP_EXTENSIONS = new Set(['.php']);
 const MAX_PHP_FILE = 1024 * 1024;
 
-let parserPromise: Promise<import('web-tree-sitter').Parser> | null = null;
-async function getParser(): Promise<import('web-tree-sitter').Parser> {
-  if (!parserPromise) parserPromise = createParserFor('tree-sitter-php.wasm');
-  return parserPromise;
-}
-
 export const phpAdapter: LanguageAdapter = {
   id: 'php',
   extensions: PHP_EXTENSIONS,
@@ -27,52 +21,24 @@ export const phpAdapter: LanguageAdapter = {
   barrelBasenames: new Set(),
   maxFileSize: MAX_PHP_FILE,
 
-  async parse(_filePath: string, content: string): Promise<AstResult> {
-    try {
-      const parser = await getParser();
-      const tree = parser.parse(content);
-      if (!tree || !tree.rootNode) {
-        return {
-          ok: false,
-          reason: 'tree-sitter returned null tree',
-          imports: [],
-          exports: [],
-          callSites: [],
-          lineCount: content ? content.split('\n').length : 0,
-          cyclomaticComplexity: 0,
-          functions: [],
-        };
-      }
-      const root = tree.rootNode as unknown as Parameters<typeof extractPhpImports>[0];
-      const imports = extractPhpImports(root);
-      const exports = extractPhpExports(root as Parameters<typeof extractPhpExports>[0]);
-      const cyclomaticComplexity = extractPhpCyclomatic(
-        root as Parameters<typeof extractPhpCyclomatic>[0],
-      );
-      const callSites = extractPhpCallSites(root as Parameters<typeof extractPhpCallSites>[0]);
-      const functions = extractPhpFunctions(root as Parameters<typeof extractPhpFunctions>[0]);
-      return {
-        ok: true,
-        imports,
-        exports,
-        callSites,
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity,
-        functions,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        ok: false,
-        reason: `php parse failure: ${msg.slice(0, 120)}`,
-        imports: [],
-        exports: [],
-        callSites: [],
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity: 0,
-        functions: [],
-      };
-    }
+  parse(_filePath: string, content: string): Promise<AstResult> {
+    return parseWithTreeSitter({
+      label: 'php',
+      wasmFilename: 'tree-sitter-php.wasm',
+      maxFileSize: MAX_PHP_FILE,
+      content,
+      extract(rootNode) {
+        const root = rootNode as unknown as Parameters<typeof extractPhpImports>[0];
+        const imports = extractPhpImports(root);
+        const exports = extractPhpExports(root as Parameters<typeof extractPhpExports>[0]);
+        const cyclomaticComplexity = extractPhpCyclomatic(
+          root as Parameters<typeof extractPhpCyclomatic>[0],
+        );
+        const callSites = extractPhpCallSites(root as Parameters<typeof extractPhpCallSites>[0]);
+        const functions = extractPhpFunctions(root as Parameters<typeof extractPhpFunctions>[0]);
+        return { imports, exports, callSites, cyclomaticComplexity, functions };
+      },
+    });
   },
 
   resolveImport(

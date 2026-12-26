@@ -23,6 +23,13 @@ export interface SarifRule {
   defaultConfiguration?: { level: 'error' | 'warning' | 'note' };
 }
 
+export interface SarifRegion {
+  startLine: number;
+  startColumn?: number;
+  endLine?: number;
+  endColumn?: number;
+}
+
 export interface SarifResult {
   ruleId: string;
   level: 'error' | 'warning' | 'note';
@@ -30,7 +37,7 @@ export interface SarifResult {
   locations: Array<{
     physicalLocation: {
       artifactLocation: { uri: string };
-      region?: { startLine: number; startColumn?: number; endLine?: number; endColumn?: number };
+      region?: SarifRegion;
     };
   }>;
   properties?: Record<string, unknown>;
@@ -98,18 +105,58 @@ function buildRules(issues: Issue[]): SarifRule[] {
       id: issue.id,
       name: toRuleName(issue.id),
       shortDescription: { text: issue.title },
-      defaultConfiguration: { level: SEVERITY_TO_LEVEL[issue.severity] },
+      defaultConfiguration: { level: toLevel(issue.severity) },
     });
   }
   return [...byId.values()];
 }
 
+function toLevel(severity: IssueSeverity): 'error' | 'warning' | 'note' {
+  if (Object.prototype.hasOwnProperty.call(SEVERITY_TO_LEVEL, severity)) {
+    return SEVERITY_TO_LEVEL[severity];
+  }
+  return 'warning';
+}
+
 function toRuleName(id: string): string {
-  return id
-    .split(/[-_]/)
+  const name = id
+    .split(/[^a-zA-Z0-9]+/)
     .filter(Boolean)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join('');
+  return name || 'Rule';
+}
+
+function toPositiveInt(value: number | undefined): number | undefined {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+    return undefined;
+  }
+  return value;
+}
+
+function toRegion(loc: IssueLocation): SarifRegion | undefined {
+  const startLine = toPositiveInt(loc.line);
+  if (startLine === undefined) return undefined;
+
+  const startColumn = toPositiveInt(loc.column);
+  const rawEndLine = toPositiveInt(loc.endLine);
+  const endLine = rawEndLine !== undefined && rawEndLine >= startLine ? rawEndLine : undefined;
+
+  const rawEndColumn =
+    loc.endLine !== undefined && endLine === undefined ? undefined : toPositiveInt(loc.endColumn);
+  const effectiveEndLine = endLine ?? startLine;
+  const endColumn =
+    rawEndColumn !== undefined &&
+    (effectiveEndLine > startLine || startColumn === undefined || rawEndColumn >= startColumn)
+      ? rawEndColumn
+      : undefined;
+
+  return {
+    startLine,
+    ...(startColumn !== undefined ? { startColumn } : {}),
+    ...(endLine !== undefined ? { endLine } : {}),
+    ...(endColumn !== undefined ? { endColumn } : {}),
+  };
 }
 
 function toResult(issue: Issue): SarifResult {
@@ -117,25 +164,19 @@ function toResult(issue: Issue): SarifResult {
     issue.locations && issue.locations.length > 0
       ? issue.locations
       : [{ file: '.' } as IssueLocation]
-  ).map((loc) => ({
-    physicalLocation: {
-      artifactLocation: { uri: toPosix(loc.file) },
-      ...(loc.line !== undefined
-        ? {
-            region: {
-              startLine: loc.line,
-              ...(loc.column !== undefined ? { startColumn: loc.column } : {}),
-              ...(loc.endLine !== undefined ? { endLine: loc.endLine } : {}),
-              ...(loc.endColumn !== undefined ? { endColumn: loc.endColumn } : {}),
-            },
-          }
-        : {}),
-    },
-  }));
+  ).map((loc) => {
+    const region = toRegion(loc);
+    return {
+      physicalLocation: {
+        artifactLocation: { uri: toPosix(loc.file) },
+        ...(region ? { region } : {}),
+      },
+    };
+  });
 
   return {
     ruleId: issue.id,
-    level: SEVERITY_TO_LEVEL[issue.severity],
+    level: toLevel(issue.severity),
     message: { text: issue.description || issue.title },
     locations,
     properties: {
@@ -146,7 +187,8 @@ function toResult(issue: Issue): SarifResult {
 }
 
 function toPosix(p: string): string {
-  return p.replace(/\\/g, '/');
+  const normalized = p.trim().replace(/\\/g, '/').replace(/^(?:\.\/)+/, '');
+  return normalized || '.';
 }
 
 export function reportAnalysisSarif(

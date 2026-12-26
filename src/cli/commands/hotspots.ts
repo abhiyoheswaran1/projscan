@@ -42,10 +42,11 @@ export function registerHotspots(): void {
         let issues = await collectIssues(rootPath, scan.files);
         issues = applyConfigToIssues(issues, config);
         const limitRaw = cmdOpts.limit ?? config.hotspots?.limit ?? 10;
-        const limit = Math.max(
-          1,
-          Math.min(100, typeof limitRaw === 'string' ? parseInt(limitRaw, 10) || 10 : limitRaw),
-        );
+        const parsedLimit =
+          typeof limitRaw === 'string' ? Number.parseInt(limitRaw, 10) : Number(limitRaw);
+        const limit = Number.isFinite(parsedLimit)
+          ? Math.max(1, Math.min(100, Math.trunc(parsedLimit)))
+          : 10;
         const since = cmdOpts.since ?? config.hotspots?.since ?? '12 months ago';
         const coverageReport = await parseCoverage(rootPath);
         // Build the code graph so the risk score uses AST cyclomatic complexity
@@ -53,24 +54,24 @@ export function registerHotspots(): void {
         const cached = await loadCachedGraph(rootPath);
         const graph = await buildCodeGraph(rootPath, scan.files, cached);
         await saveCachedGraph(rootPath, graph);
-        const report = await analyzeHotspots(rootPath, scan.files, issues, {
-          since,
-          limit,
-          coverage: coverageReport.available ? coverageMap(coverageReport) : undefined,
-          graph,
-        });
-
+        let targetFiles = scan.files;
         if (cmdOpts.package) {
           const ws = await detectWorkspaces(rootPath);
           const allowed = new Set(
             filterFilesByPackage(
               ws,
               cmdOpts.package,
-              report.hotspots.map((h) => h.relativePath),
+              scan.files.map((f) => f.relativePath),
             ),
           );
-          report.hotspots = report.hotspots.filter((h) => allowed.has(h.relativePath));
+          targetFiles = scan.files.filter((f) => allowed.has(f.relativePath));
         }
+        const report = await analyzeHotspots(rootPath, targetFiles, issues, {
+          since,
+          limit,
+          coverage: coverageReport.available ? coverageMap(coverageReport) : undefined,
+          graph,
+        });
 
         if (spinner) spinner.stop();
 

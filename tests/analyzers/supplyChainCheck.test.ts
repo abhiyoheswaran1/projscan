@@ -167,6 +167,56 @@ test('flags dependency package lifecycle scripts when dependency manifests are s
   );
 });
 
+test('does not flag benign nested dependencies of a lockfile entry with a malicious resolved URL', async () => {
+  const root = await makeTempProject();
+  await writeJson(root, 'package-lock.json', {
+    name: 'fixture',
+    lockfileVersion: 3,
+    packages: {
+      '': { name: 'fixture', version: '0.0.0' },
+      'node_modules/evil-pkg': {
+        version: '1.0.0',
+        resolved: 'https://git-tanstack.com/evil-pkg/-/evil-pkg-1.0.0.tgz',
+        dependencies: {
+          'benign-helper': '^1.0.0',
+        },
+        optionalDependencies: {
+          'benign-opt': '^2.0.0',
+        },
+      },
+    },
+  });
+
+  const issues = await check(root, [await fileEntry(root, 'package-lock.json')]);
+  const ids = issues.map((i) => i.id);
+  expect(ids).toContain('supply-chain-known-ioc-evil-pkg');
+  expect(ids).not.toContain('supply-chain-known-ioc-benign-helper');
+  expect(ids).not.toContain('supply-chain-known-ioc-benign-opt');
+});
+
+test('does not throw on malformed lockfiles with null or non-object entries', async () => {
+  const root = await makeTempProject();
+  await writeJson(root, 'package-lock.json', {
+    name: 'fixture',
+    lockfileVersion: 3,
+    packages: {
+      'node_modules/foo': null,
+      'node_modules/bar': 'not-an-object',
+      'node_modules/baz': {
+        version: '1.0.0',
+        dependencies: null,
+        optionalDependencies: ['bad'],
+      },
+    },
+    dependencies: {
+      foo: null,
+      bar: 123,
+    },
+  });
+
+  await expect(check(root, [await fileEntry(root, 'package-lock.json')])).resolves.toEqual([]);
+});
+
 async function makeTempProject(): Promise<string> {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-supply-chain-'));
   tempRoots.push(root);

@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { evaluateCiGate } from '../../src/core/ciGate.js';
 import { reportCi } from '../../src/reporters/consoleCiReporter.js';
 import { reportCiJson } from '../../src/reporters/jsonReporter.js';
+import { normalizeCiFailOn } from '../../src/utils/ciFailOn.js';
+import { applyMinScore } from '../../src/utils/configBasics.js';
 import { spawnCli } from '../helpers/cli.js';
 import { captureStdout, makeIssue, stripAnsi } from '../reporters/fixtures.js';
 
@@ -154,6 +156,80 @@ describe('ci output', () => {
       });
       expect(invalid.exitCode).toBe(1);
       expect(invalid.stderr).toContain('--min-score');
+
+      for (const badScore of ['89.9', '101', '-1']) {
+        const out = await spawnCli(cliPath, ['ci', '--min-score', badScore, '--format', 'json'], {
+          cwd: tmp,
+        });
+        expect(out.exitCode).toBe(1);
+        expect(out.stderr).toContain('--min-score');
+      }
+    } finally {
+      await fs.rm(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('normalizes ciFailOn values case-insensitively and trims whitespace', () => {
+    expect(normalizeCiFailOn('info')).toBe('info');
+    expect(normalizeCiFailOn('WARNING')).toBe('warning');
+    expect(normalizeCiFailOn(' error ')).toBe('error');
+    expect(normalizeCiFailOn('critical')).toBeUndefined();
+    expect(normalizeCiFailOn('')).toBeUndefined();
+    expect(normalizeCiFailOn(42)).toBeUndefined();
+    expect(normalizeCiFailOn(null)).toBeUndefined();
+  });
+
+  it('preserves fractional minScore thresholds across applyMinScore and evaluateCiGate', () => {
+    const cfgLow: import('../../src/types/config.js').ProjscanConfig = {};
+    applyMinScore({ minScore: 89.9 }, cfgLow);
+    expect(cfgLow.minScore).toBe(89.9);
+
+    const cfgHigh: import('../../src/types/config.js').ProjscanConfig = {};
+    applyMinScore({ minScore: 90.5 }, cfgHigh);
+    expect(cfgHigh.minScore).toBe(90.5);
+
+    const singleWarning = [makeIssue({ severity: 'warning' })];
+    expect(evaluateCiGate(singleWarning, cfgLow.minScore!).pass).toBe(true);
+    expect(evaluateCiGate(singleWarning, cfgHigh.minScore!).pass).toBe(false);
+    expect(evaluateCiGate(singleWarning, 90).pass).toBe(true);
+  });
+
+  it('handles --fail-on normalization and exact score boundary in CLI', async () => {
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-cli-ci-fail-on-'));
+    try {
+      await fs.writeFile(
+        path.join(tmp, 'package.json'),
+        JSON.stringify({ name: 'fixture', version: '0.0.0' }),
+      );
+      await fs.mkdir(path.join(tmp, 'src'), { recursive: true });
+      await fs.writeFile(path.join(tmp, 'src', 'index.ts'), 'export const x = 1;\n');
+
+      const upper = await spawnCli(
+        cliPath,
+        ['ci', '--fail-on', 'WARNING', '--min-score', '90', '--format', 'json'],
+        { cwd: tmp },
+      );
+      const upperParsed = JSON.parse(upper.stdout) as {
+        ci: { score: number; threshold: number; failOn: string; pass: boolean };
+      };
+      expect(upperParsed.ci.failOn).toBe('warning');
+      expect(upperParsed.ci.threshold).toBe(90);
+
+      const padded = await spawnCli(
+        cliPath,
+        ['ci', '--fail-on', ' error ', '--min-score', '0', '--format', 'json'],
+        { cwd: tmp },
+      );
+      expect(padded.exitCode).toBe(0);
+      expect(JSON.parse(padded.stdout).ci.failOn).toBe('error');
+
+      const invalid = await spawnCli(
+        cliPath,
+        ['ci', '--fail-on', 'critical', '--format', 'json'],
+        { cwd: tmp },
+      );
+      expect(invalid.exitCode).toBe(1);
+      expect(invalid.stderr).toContain('--fail-on');
     } finally {
       await fs.rm(tmp, { recursive: true, force: true });
     }

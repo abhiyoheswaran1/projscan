@@ -98,16 +98,25 @@ describe('loadConfig', () => {
     expect(sourcesSource).not.toContain("from './config.js'");
   });
 
-  it('clamps minScore to 0..100', async () => {
+  it('clamps minScore to 0..100 without flooring fractional thresholds', async () => {
     await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ minScore: 250 }));
     const result = await loadConfig(tmp);
     expect(result.config.minScore).toBe(100);
+
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ minScore: 89.9 }));
+    expect((await loadConfig(tmp)).config.minScore).toBe(89.9);
+
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ minScore: 90.5 }));
+    expect((await loadConfig(tmp)).config.minScore).toBe(90.5);
   });
 
   it('normalizes failOn severity floor', async () => {
     await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ failOn: 'warning' }));
     const result = await loadConfig(tmp);
     expect(result.config.failOn).toBe('warning');
+
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ failOn: ' ERROR ' }));
+    expect((await loadConfig(tmp)).config.failOn).toBe('error');
   });
 
   it('drops invalid failOn severity floors', async () => {
@@ -270,6 +279,39 @@ describe('loadConfig', () => {
     expect(monorepoSource).not.toContain('for (const entry of raw)');
   });
 
+  it('normalizes monorepo importPolicy rules, trims strings, and preserves explicit empty allow lists', async () => {
+    await fs.writeFile(
+      path.join(tmp, '.projscanrc.json'),
+      JSON.stringify({
+        monorepo: {
+          importPolicy: [
+            { from: '  @acme/app  ', allow: [' @acme/ui ', '', '   ', 42], deny: [' ', 99] },
+            { from: 'isolated', allow: [] },
+            { from: 'invalid-allow', allow: ['', '   ', 123] },
+            { from: '   ', allow: ['@acme/ui'] },
+            { from: 'empty-deny', deny: [] },
+            { from: 'filtered-deny', deny: [' @acme/internal ', '', null] },
+            ['not-an-object'],
+          ],
+        },
+      }),
+    );
+
+    const result = await loadConfig(tmp);
+    expect(result.config.monorepo).toEqual({
+      importPolicy: [
+        { from: '@acme/app', allow: ['@acme/ui'] },
+        { from: 'isolated', allow: [] },
+        { from: 'filtered-deny', deny: ['@acme/internal'] },
+      ],
+    });
+  });
+
+  it('ignores non-object or array monorepo config', async () => {
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ monorepo: [] }));
+    expect((await loadConfig(tmp)).config.monorepo).toBeUndefined();
+  });
+
   it('keeps scan privacy option normalization out of the main config loader', () => {
     const configSource = readFileSync(path.join(process.cwd(), 'src/utils/config.ts'), 'utf8');
     expect(configSource).not.toContain('function applyScan');
@@ -338,6 +380,67 @@ describe('loadConfig', () => {
     const result = await loadConfig(tmp, custom);
     expect(result.config.minScore).toBe(55);
     expect(result.source).toBe(custom);
+  });
+
+  it('ignores unsafe prototype-pollution keys in reportPolicies, suppress, and severityOverrides', async () => {
+    const rawJson = `{
+      "reportPolicies": {
+        "__proto__": { "redactPaths": true },
+        " __proto__ ": { "redactPaths": true },
+        "constructor": { "redactPaths": true },
+        "prototype": { "redactPaths": true },
+        "ci": { "reportScope": ["src"] }
+      },
+      "suppress": {
+        "__proto__": ["src/**"],
+        "constructor": ["src/**"],
+        "prototype": ["src/**"],
+        "real-rule": ["src/a.ts"]
+      },
+      "severityOverrides": {
+        "__proto__": "info",
+        "constructor": "info",
+        "prototype": "info",
+        "missing-readme": "info"
+      }
+    }`;
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), rawJson);
+
+    const result = await loadConfig(tmp);
+
+    expect(result.config.reportPolicies).toEqual({ ci: { reportScope: ['src'] } });
+    expect(result.config.suppress).toEqual({ 'real-rule': ['src/a.ts'] });
+    expect(result.config.severityOverrides).toEqual({ 'missing-readme': 'info' });
+
+    for (const map of [
+      result.config.reportPolicies!,
+      result.config.suppress!,
+      result.config.severityOverrides!,
+    ]) {
+      expect(Object.getPrototypeOf(map)).toBe(Object.prototype);
+      expect(Object.hasOwn(map, '__proto__')).toBe(false);
+      expect(Object.hasOwn(map, 'constructor')).toBe(false);
+      expect(Object.hasOwn(map, 'prototype')).toBe(false);
+    }
+    expect(({} as Record<string, unknown>).redactPaths).toBeUndefined();
+  });
+
+  it('ignores array values for top-level config and nested object sections', async () => {
+    await fs.writeFile(
+      path.join(tmp, '.projscanrc.json'),
+      JSON.stringify({
+        severityOverrides: ['info', 'warning'],
+        hotspots: [{ limit: 5 }],
+        scan: [true],
+        taint: ['source'],
+      }),
+    );
+    const nested = await loadConfig(tmp);
+    expect(nested.config).toEqual({});
+
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify(['info', 'warning']));
+    const topLevel = await loadConfig(tmp);
+    expect(topLevel.config).toEqual({});
   });
 });
 
@@ -453,5 +556,21 @@ describe('applyConfigToIssues', () => {
     expect(matchGlobPath('x/a/b.ts', 'x/**/a/**.ts')).toBe(true);
     expect(matchGlobPath('x/y/a/b.ts', 'x/**/a/**.ts')).toBe(true);
     expect(matchGlobPath('x/ya/b.ts', 'x/**/a/**.ts')).toBe(false);
+  });
+
+  it('ignores Object.prototype properties when looking up severityOverrides and inlineSuppressions', () => {
+    const issues = [
+      locatedIssue('constructor', 'constructor', 1, 'warning'),
+      locatedIssue('toString', 'toString', 2, 'error'),
+    ];
+    const out = applyConfigToIssues(issues, {
+      severityOverrides: {},
+      inlineSuppressions: {},
+    });
+
+    expect(out.map((i) => ({ id: i.id, severity: i.severity }))).toEqual([
+      { id: 'constructor', severity: 'warning' },
+      { id: 'toString', severity: 'error' },
+    ]);
   });
 });

@@ -11,6 +11,9 @@ import {
   recordHotspots,
   findAcceptedHotspots,
   forgetHotspot,
+  computeRuleConfidence,
+  computeSeverityDrift,
+  computeRuleConfidenceScore,
   MEMORY_SCHEMA_VERSION,
   STABLE_RULE_RUN_COUNT,
   STABLE_RULE_DAYS,
@@ -82,6 +85,58 @@ describe('loadMemory', () => {
     const m = await loadMemory(tmp);
     expect(m.totalRuns).toBe(0);
     expect(m.rules).toEqual({});
+  });
+
+  it('returns fresh memory when totalRuns is non-finite or nested rules/hotspots entries are corrupt', async () => {
+    const dir = path.join(tmp, '.projscan-memory');
+    await fs.mkdir(dir, { recursive: true });
+    const filePath = path.join(dir, 'memory.json');
+    const now = new Date().toISOString();
+
+    const validRule = {
+      ruleId: 'foo',
+      firstSeenAt: now,
+      lastSeenAt: now,
+      runCount: 1,
+      fixedCount: 0,
+      suppressedInConfig: false,
+    };
+
+    for (const rawPayload of [
+      JSON.stringify({
+        schemaVersion: MEMORY_SCHEMA_VERSION,
+        lastUpdatedAt: now,
+        rules: { foo: null },
+        hotspots: { 'a.ts': null },
+        totalRuns: 3,
+      }),
+      JSON.stringify({
+        schemaVersion: MEMORY_SCHEMA_VERSION,
+        lastUpdatedAt: now,
+        rules: { foo: { ...validRule, runCount: '1' } },
+        totalRuns: 1,
+      }),
+      JSON.stringify({
+        schemaVersion: MEMORY_SCHEMA_VERSION,
+        lastUpdatedAt: now,
+        rules: {},
+        hotspots: { 'a.ts': null },
+        totalRuns: 1,
+      }),
+      JSON.stringify({
+        schemaVersion: MEMORY_SCHEMA_VERSION,
+        lastUpdatedAt: now,
+        rules: {},
+        totalRuns: 'bad',
+      }),
+      `{"schemaVersion":${MEMORY_SCHEMA_VERSION},"lastUpdatedAt":"${now}","rules":{"__proto__":${JSON.stringify(validRule)}},"totalRuns":1}`,
+    ]) {
+      await fs.writeFile(filePath, rawPayload, 'utf-8');
+      const m = await loadMemory(tmp);
+      expect(m.totalRuns).toBe(0);
+      expect(m.rules).toEqual({});
+      expect(m.hotspots).toEqual({});
+    }
   });
 });
 
@@ -214,6 +269,24 @@ describe('forgetRule', () => {
   it('returns false for unknown rules', async () => {
     const m = await loadMemory(tmp);
     expect(forgetRule(m, 'never-existed')).toBe(false);
+  });
+
+  it('ignores Object.prototype keys like toString and __proto__', async () => {
+    const m = await loadMemory(tmp);
+    expect(forgetRule(m, 'toString')).toBe(false);
+    expect(forgetRule(m, '__proto__')).toBe(false);
+    expect(forgetHotspot(m, 'toString')).toBe(false);
+    expect(forgetHotspot(m, '__proto__')).toBe(false);
+    expect(computeRuleConfidence(m, 'toString')).toBe('medium');
+    expect(computeSeverityDrift(m, 'toString')).toBe('stable');
+    expect(computeRuleConfidenceScore(m, 'toString')).toBe(0.5);
+
+    recordRun(m, ['toString', '__proto__'], ['constructor']);
+    expect(Object.hasOwn(m.rules, 'toString')).toBe(true);
+    expect(m.rules['toString'].runCount).toBe(1);
+    expect(Object.hasOwn(m.rules, '__proto__')).toBe(false);
+    expect(Object.hasOwn(m.rules, 'constructor')).toBe(false);
+    expect('runCount' in Object.prototype.toString).toBe(false);
   });
 });
 

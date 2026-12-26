@@ -152,6 +152,64 @@ describe('MCP server tool calls', () => {
     expect(response.error?.message).toMatch(/Missing tool name/);
   });
 
+  it('returns InvalidParams for non-string tool names and non-object params/arguments', async () => {
+    await withFixtureServer(async (server) => {
+      const numericName = (await send(server, {
+        jsonrpc: '2.0',
+        id: 201,
+        method: 'tools/call',
+        params: { name: 123, arguments: {} },
+      })) as { error?: { code: number; message: string } };
+      expect(numericName.error?.code).toBe(-32602);
+
+      for (const badArgs of ['str', 42, true, null, [1, 2]]) {
+        const response = (await send(server, {
+          jsonrpc: '2.0',
+          id: 202,
+          method: 'tools/call',
+          params: { name: 'projscan_structure', arguments: badArgs },
+        })) as { error?: { code: number; message: string } };
+        expect(response.error?.code).toBe(-32602);
+      }
+
+      for (const method of ['initialize', 'tools/call', 'prompts/get', 'resources/read']) {
+        for (const badParams of ['str', 42, null, [1, 2]]) {
+          const response = (await send(server, {
+            jsonrpc: '2.0',
+            id: 203,
+            method,
+            params: badParams,
+          })) as { error?: { code: number; message: string } };
+          expect(response.error?.code).toBe(-32602);
+        }
+      }
+
+      const badPromptName = (await send(server, {
+        jsonrpc: '2.0',
+        id: 204,
+        method: 'prompts/get',
+        params: { name: 99 },
+      })) as { error?: { code: number } };
+      expect(badPromptName.error?.code).toBe(-32602);
+
+      const badPromptArgs = (await send(server, {
+        jsonrpc: '2.0',
+        id: 205,
+        method: 'prompts/get',
+        params: { name: 'prioritize_refactoring', arguments: ['bad'] },
+      })) as { error?: { code: number } };
+      expect(badPromptArgs.error?.code).toBe(-32602);
+
+      const badResourceUri = (await send(server, {
+        jsonrpc: '2.0',
+        id: 206,
+        method: 'resources/read',
+        params: { uri: { nested: true } },
+      })) as { error?: { code: number } };
+      expect(badResourceUri.error?.code).toBe(-32602);
+    });
+  });
+
   it('all tool definitions have valid inputSchema', () => {
     for (const tool of getToolDefinitions()) {
       expect(tool.inputSchema.type).toBe('object');
@@ -183,4 +241,47 @@ describe('MCP server tool calls', () => {
       expect(Array.isArray(payload.exports)).toBe(true);
     });
   }, 20000);
+
+  it('projscan_file rejects null-byte and whitespace-only paths', async () => {
+    await withFixtureServer(async (server) => {
+      const nullByte = (await send(server, {
+        jsonrpc: '2.0',
+        id: 210,
+        method: 'tools/call',
+        params: { name: 'projscan_file', arguments: { file: 'src/index.ts\0.png' } },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      expect(nullByte.result.isError).toBe(true);
+      expect(nullByte.result.content[0].text).toMatch(/NUL bytes/i);
+
+      const whitespace = (await send(server, {
+        jsonrpc: '2.0',
+        id: 211,
+        method: 'tools/call',
+        params: { name: 'projscan_file', arguments: { file: '   ' } },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      expect(whitespace.result.isError).toBe(true);
+      expect(whitespace.result.content[0].text).toMatch(/required/i);
+    });
+  });
+
+  it('projscan_file refuses oversized files before reading into memory', async () => {
+    await withFixtureServer(async (server, root) => {
+      const largeFile = path.join(root, 'src', 'huge.txt');
+      await fs.writeFile(largeFile, Buffer.alloc(2 * 1024 * 1024 + 1, 'a'));
+
+      const response = (await send(server, {
+        jsonrpc: '2.0',
+        id: 212,
+        method: 'tools/call',
+        params: { name: 'projscan_file', arguments: { file: 'src/huge.txt' } },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      expect(response.result.isError).toBe(false);
+      const payload = JSON.parse(response.result.content[0].text) as {
+        exists: boolean;
+        reason?: string;
+      };
+      expect(payload.exists).toBe(false);
+      expect(payload.reason).toMatch(/maximum inspectable size/i);
+    });
+  });
 });

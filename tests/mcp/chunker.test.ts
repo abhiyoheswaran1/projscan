@@ -53,4 +53,31 @@ describe('toContentBlocks', () => {
     expect(header.hotspotsPreview).toBeDefined();
     expect(header.entries).toBeDefined(); // non-primary arrays stay in the header
   });
+
+  it('handles NaN and fractional chunkSize safely', () => {
+    const hotspots = Array.from({ length: 25 }, (_, i) => ({ id: i }));
+    const nanBlocks = toContentBlocks({ hotspots }, { chunkSize: Number.NaN });
+    expect(nanBlocks).toHaveLength(3); // 1 header + 2 chunks of default size 20 (20, 5)
+    const nanHeader = JSON.parse(nanBlocks[0].text) as { hotspotsPreview: { chunkSize: number } };
+    expect(nanHeader.hotspotsPreview.chunkSize).toBe(20);
+
+    const fracBlocks = toContentBlocks({ hotspots }, { chunkSize: 10.9, minItemsToChunk: 10 });
+    expect(fracBlocks).toHaveLength(4); // 1 header + 3 chunks of size 10 (10, 10, 5)
+    const fracHeader = JSON.parse(fracBlocks[0].text) as { hotspotsPreview: { chunkSize: number } };
+    expect(fracHeader.hotspotsPreview.chunkSize).toBe(10);
+  });
+
+  it('chunks issues, reachable, and functions payloads when above threshold', () => {
+    for (const key of ['issues', 'reachable', 'functions'] as const) {
+      const items = Array.from({ length: 25 }, (_, i) => ({ id: i }));
+      const blocks = toContentBlocks({ [key]: items }, { chunkSize: 10, minItemsToChunk: 10 });
+      expect(blocks).toHaveLength(4);
+      const header = JSON.parse(blocks[0].text) as Record<string, unknown>;
+      expect(header[`${key}Preview`]).toMatchObject({
+        totalItems: 25,
+        chunkedInto: 3,
+        chunkSize: 10,
+      });
+    }
+  });
 });

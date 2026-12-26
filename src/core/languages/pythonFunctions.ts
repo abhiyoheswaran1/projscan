@@ -1,4 +1,5 @@
 import type { FunctionInfo } from '../ast.js';
+import { pushNamedChildren, walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -36,44 +37,42 @@ export function extractPythonFunctions(root: TsNode): FunctionInfo[] {
   return out;
 }
 
-function walk(node: TsNode, className: string | null, out: FunctionInfo[]): void {
-  if (PY_FUNCTION_NODES.has(node.type)) {
-    const nameNode = node.childForFieldName
-      ? node.childForFieldName('name')
-      : findChild(node, 'identifier');
-    const fnName = nameNode?.text ?? '<anonymous>';
-    const qualifiedName = className ? `${className}.${fnName}` : fnName;
-    const line = node.startPosition.row + 1;
-    const endLine = node.endPosition.row + 1;
-    const { cc, callSites } = analyzeBody(node);
-    out.push({ name: qualifiedName, line, endLine, cyclomaticComplexity: cc, callSites });
+function walk(root: TsNode, initialClassName: string | null, out: FunctionInfo[]): void {
+  const stack: Array<{ node: TsNode; state: string | null }> = [
+    { node: root, state: initialClassName },
+  ];
+  while (stack.length > 0) {
+    const { node, state: className } = stack.pop()!;
+    if (PY_FUNCTION_NODES.has(node.type)) {
+      const nameNode = node.childForFieldName
+        ? node.childForFieldName('name')
+        : findChild(node, 'identifier');
+      const fnName = nameNode?.text ?? '<anonymous>';
+      const qualifiedName = className ? `${className}.${fnName}` : fnName;
+      const line = node.startPosition.row + 1;
+      const endLine = node.endPosition.row + 1;
+      const { cc, callSites } = analyzeBody(node);
+      out.push({ name: qualifiedName, line, endLine, cyclomaticComplexity: cc, callSites });
 
-    // Recurse into the body to find nested functions only - the CC for THIS
-    // function already correctly excluded them via the body-walker.
-    const body = node.childForFieldName ? node.childForFieldName('body') : null;
-    if (body) {
-      for (const child of body.namedChildren) {
-        walk(child, null, out);
-      }
+      // Descend into the body to find nested functions only - the CC for THIS
+      // function already correctly excluded them via the body-walker.
+      const body = node.childForFieldName ? node.childForFieldName('body') : null;
+      if (body) pushNamedChildren(stack, body, null);
+      continue;
     }
-    return;
-  }
 
-  if (node.type === 'class_definition') {
-    const nameNode = node.childForFieldName
-      ? node.childForFieldName('name')
-      : findChild(node, 'identifier');
-    const cls = nameNode?.text ?? null;
-    const body = node.childForFieldName ? node.childForFieldName('body') : null;
-    if (body) {
-      for (const child of body.namedChildren) {
-        walk(child, cls, out);
-      }
+    if (node.type === 'class_definition') {
+      const nameNode = node.childForFieldName
+        ? node.childForFieldName('name')
+        : findChild(node, 'identifier');
+      const cls = nameNode?.text ?? null;
+      const body = node.childForFieldName ? node.childForFieldName('body') : null;
+      if (body) pushNamedChildren(stack, body, cls);
+      continue;
     }
-    return;
-  }
 
-  for (const child of node.namedChildren) walk(child, className, out);
+    pushNamedChildren(stack, node, className);
+  }
 }
 
 /**
@@ -117,12 +116,16 @@ function pyCalleeName(node: TsNode | null): string | null {
   }
 }
 
-function walkSkipNested(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) {
-    if (PY_FUNCTION_NODES.has(child.type) || child.type === 'class_definition') continue;
-    walkSkipNested(child, visit);
-  }
+function walkSkipNested(root: TsNode, visit: (n: TsNode) => void): void {
+  walkNamed(root, (node) => {
+    if (
+      node !== root &&
+      (PY_FUNCTION_NODES.has(node.type) || node.type === 'class_definition')
+    ) {
+      return false;
+    }
+    visit(node);
+  });
 }
 
 function findChild(node: TsNode, type: string): TsNode | null {

@@ -144,6 +144,22 @@ describe('computeImpact (file mode)', () => {
     const r = computeImpact(g, { kind: 'file', value: 'src/b.ts' });
     expect(r.truncated).toBe(false);
   });
+
+  it('falls back to default maxDistance on non-finite values', () => {
+    const nodes = Array.from({ length: 13 }, (_, i) => file(`src/f${i}.ts`));
+    const edges: Array<[string, string]> = [];
+    for (let i = 1; i < nodes.length; i++) {
+      edges.push([nodes[i].relativePath, nodes[i - 1].relativePath]);
+    }
+    const g = makeGraph(nodes, edges);
+
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      const r = computeImpact(g, { kind: 'file', value: 'src/f0.ts' }, { maxDistance: bad });
+      expect(r.maxDistance).toBe(10);
+      expect(r.reachable).toHaveLength(10);
+      expect(r.truncated).toBe(true);
+    }
+  });
 });
 
 describe('computeImpact (symbol mode)', () => {

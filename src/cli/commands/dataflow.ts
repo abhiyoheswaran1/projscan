@@ -82,6 +82,7 @@ function printDataflow(report: DataflowReport): void {
   }
   if (report.riskCount === 0) {
     console.log('  No dataflow risks detected.');
+    printDataflowTruncationNotice(report);
     return;
   }
   console.log(`  ${chalk.bold(report.riskCount)} risk(s) detected:`);
@@ -89,6 +90,24 @@ function printDataflow(report: DataflowReport): void {
   for (const risk of report.risks) {
     printRisk(risk);
   }
+  if (report.riskCount > report.risks.length) {
+    console.log(
+      chalk.dim(
+        `  …and ${report.riskCount - report.risks.length} more (raise --max-risks to see them).`,
+      ),
+    );
+  }
+  printDataflowTruncationNotice(report);
+}
+
+function printDataflowTruncationNotice(report: DataflowReport): void {
+  if (!report.truncated) return;
+  const sources = report.truncatedSources ?? [];
+  const depthText = report.maxDepth !== undefined ? ` (max depth ${report.maxDepth})` : '';
+  const detail = sources.length > 0 ? `: ${sources.join(', ')}` : '';
+  console.log(
+    chalk.yellow(`  ! Traversal truncated${depthText}${detail}. Deeper risks may exist.`),
+  );
 }
 
 function printRisk(risk: DataflowRisk): void {

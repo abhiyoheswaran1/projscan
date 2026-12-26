@@ -43,4 +43,43 @@ describe('applyBudget', () => {
     expect(r.truncated).toBe(false);
     expect((r.value as { entries: unknown[] }).entries).toHaveLength(2);
   });
+
+  it('trims top-level arrays when over budget', () => {
+    const value = Array.from({ length: 40 }, (_, i) => ({ id: i, blob: 'x'.repeat(20) }));
+    const r = applyBudget(value, { maxTokens: 20 });
+    expect(r.truncated).toBe(true);
+    expect(Array.isArray(r.value)).toBe(true);
+    expect(r.value.length).toBeLessThan(40);
+    expect(r.value.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('terminates cleanly when a single element still exceeds maxTokens', () => {
+    const value = { entries: [{ blob: 'x'.repeat(2000) }] };
+    const r = applyBudget(value, { maxTokens: 20 });
+    expect(r.truncated).toBe(true);
+    expect(r.value.entries).toHaveLength(1);
+    expect(r.estimatedTokens).toBeGreaterThan(20);
+  });
+
+  it('trims nested arrays and large flat primitive maps when over budget', () => {
+    const deps: Record<string, string> = {};
+    const pkgs: Array<{ name: string; version: string; license: string }> = [];
+    for (let i = 0; i < 60; i++) {
+      deps[`pkg-${i}`] = '^1.0.0';
+      pkgs.push({ name: `pkg-${i}`, version: '^1.0.0', license: 'MIT' });
+    }
+    const value = {
+      available: true,
+      dependencies: deps,
+      licenses: {
+        packages: pkgs,
+        byLicense: { MIT: 60 },
+      },
+    };
+    const r = applyBudget(value, { maxTokens: 120 });
+    expect(r.truncated).toBe(true);
+    expect(r.value.licenses.packages.length).toBeLessThan(60);
+    expect(Object.keys(r.value.dependencies).length).toBeLessThan(60);
+    expect(r.estimatedTokens).toBeLessThanOrEqual(120);
+  });
 });

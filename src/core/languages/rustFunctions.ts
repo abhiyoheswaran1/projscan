@@ -1,4 +1,5 @@
 import type { FunctionInfo } from '../ast.js';
+import { pushNamedChildren, walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -33,52 +34,52 @@ export function extractRustFunctions(root: TsNode): FunctionInfo[] {
   return out;
 }
 
-function walk(node: TsNode, ownerName: string | null, out: FunctionInfo[]): void {
-  // `impl SomeType { … }` and `impl Trait for SomeType { … }` — methods inside
-  // are scoped by the impl's type.
-  if (node.type === 'impl_item') {
-    const type = node.childForFieldName ? node.childForFieldName('type') : null;
-    const name = type?.text ?? ownerName;
-    const body = node.childForFieldName ? node.childForFieldName('body') : null;
-    if (body) {
-      for (const child of body.namedChildren) walk(child, name, out);
+function walk(root: TsNode, initialOwnerName: string | null, out: FunctionInfo[]): void {
+  const stack: Array<{ node: TsNode; state: string | null }> = [
+    { node: root, state: initialOwnerName },
+  ];
+  while (stack.length > 0) {
+    const { node, state: ownerName } = stack.pop()!;
+    // `impl SomeType { … }` and `impl Trait for SomeType { … }` — methods inside
+    // are scoped by the impl's type.
+    if (node.type === 'impl_item') {
+      const type = node.childForFieldName ? node.childForFieldName('type') : null;
+      const name = type?.text ?? ownerName;
+      const body = node.childForFieldName ? node.childForFieldName('body') : null;
+      if (body) pushNamedChildren(stack, body, name);
+      continue;
     }
-    return;
-  }
-  // `trait Foo { fn bar() }` — methods inside scope by the trait name.
-  if (node.type === 'trait_item') {
-    const tname = node.childForFieldName ? node.childForFieldName('name') : null;
-    const traitName = tname?.text ?? ownerName;
-    const body = node.childForFieldName ? node.childForFieldName('body') : null;
-    if (body) {
-      for (const child of body.namedChildren) walk(child, traitName, out);
+    // `trait Foo { fn bar() }` — methods inside scope by the trait name.
+    if (node.type === 'trait_item') {
+      const tname = node.childForFieldName ? node.childForFieldName('name') : null;
+      const traitName = tname?.text ?? ownerName;
+      const body = node.childForFieldName ? node.childForFieldName('body') : null;
+      if (body) pushNamedChildren(stack, body, traitName);
+      continue;
     }
-    return;
-  }
-  // `mod foo { … }` — keep the same ownerName but recurse so nested fns
-  // outside an impl/trait still get extracted.
-  if (node.type === 'mod_item') {
-    const body = node.childForFieldName ? node.childForFieldName('body') : null;
-    if (body) {
-      for (const child of body.namedChildren) walk(child, ownerName, out);
+    // `mod foo { … }` — keep the same ownerName but descend so nested fns
+    // outside an impl/trait still get extracted.
+    if (node.type === 'mod_item') {
+      const body = node.childForFieldName ? node.childForFieldName('body') : null;
+      if (body) pushNamedChildren(stack, body, ownerName);
+      continue;
     }
-    return;
-  }
 
-  if (node.type === 'function_item' || node.type === 'function_signature_item') {
-    const nameNode = node.childForFieldName
-      ? node.childForFieldName('name')
-      : findChild(node, 'identifier');
-    const baseName = nameNode?.text ?? '<anonymous>';
-    const fnName = ownerName ? `${ownerName}.${baseName}` : baseName;
-    const line = node.startPosition.row + 1;
-    const endLine = node.endPosition.row + 1;
-    const { cc, callSites } = analyzeBody(node);
-    out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
-    return;
-  }
+    if (node.type === 'function_item' || node.type === 'function_signature_item') {
+      const nameNode = node.childForFieldName
+        ? node.childForFieldName('name')
+        : findChild(node, 'identifier');
+      const baseName = nameNode?.text ?? '<anonymous>';
+      const fnName = ownerName ? `${ownerName}.${baseName}` : baseName;
+      const line = node.startPosition.row + 1;
+      const endLine = node.endPosition.row + 1;
+      const { cc, callSites } = analyzeBody(node);
+      out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
+      continue;
+    }
 
-  for (const child of node.namedChildren) walk(child, ownerName, out);
+    pushNamedChildren(stack, node, ownerName);
+  }
 }
 
 function analyzeBody(fnNode: TsNode): { cc: number; callSites: string[] } {
@@ -154,21 +155,21 @@ function rustCalleeName(node: TsNode | null): string | null {
   }
 }
 
-function walkSkipNested(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) {
+function walkSkipNested(root: TsNode, visit: (n: TsNode) => void): void {
+  walkNamed(root, (node) => {
     if (
-      child.type === 'function_item' ||
-      child.type === 'function_signature_item' ||
-      child.type === 'closure_expression'
+      node !== root &&
+      (node.type === 'function_item' ||
+        node.type === 'function_signature_item' ||
+        node.type === 'closure_expression')
     ) {
       // Skip: nested fns and closures emit their own entries (or, in the case
       // of closures, fold into the parent — but their decision points should
       // not double-count into the parent's CC).
-      continue;
+      return false;
     }
-    walkSkipNested(child, visit);
-  }
+    visit(node);
+  });
 }
 
 function findChild(node: TsNode, type: string): TsNode | null {

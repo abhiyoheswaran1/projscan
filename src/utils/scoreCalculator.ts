@@ -96,7 +96,10 @@ function categoryBreakdown(issues: Issue[]): ScoreBreakdown['byCategory'] {
     const category = issue.category || 'uncategorized';
     const current = categories.get(category) ?? { count: 0, penalty: 0 };
     current.count += 1;
-    current.penalty += SEVERITY_WEIGHTS[issue.severity];
+    const weight = Object.hasOwn(SEVERITY_WEIGHTS, issue.severity)
+      ? SEVERITY_WEIGHTS[issue.severity]
+      : 0;
+    current.penalty += weight;
     categories.set(category, current);
   }
   return [...categories.entries()]

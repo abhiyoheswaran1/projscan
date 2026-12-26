@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import {
   program,
   getRootPath,
+  loadProjectConfig,
   setupLogLevel,
   maybeCompactBanner,
   assertFormatSupported,
@@ -10,6 +11,7 @@ import {
 import { startWatcher } from '../../core/watcher.js';
 import { collectIssues } from '../../core/issueEngine.js';
 import { scanRepository } from '../../core/repositoryScanner.js';
+import { applyConfigToIssues } from '../../utils/config.js';
 import { calculateScore } from '../../utils/scoreCalculator.js';
 
 export function registerWatch(): void {
@@ -21,6 +23,7 @@ export function registerWatch(): void {
       maybeCompactBanner();
       assertFormatSupported('watch');
       const rootPath = getRootPath();
+      const config = await loadProjectConfig();
 
       console.log(chalk.dim(`Watching ${rootPath} ...`));
       console.log(chalk.dim('Initial scan in progress.\n'));
@@ -33,8 +36,11 @@ export function registerWatch(): void {
           // Re-run doctor against the in-place-updated graph. We could pass
           // the graph through to issueEngine, but keeping the call shape the
           // same as a one-shot run means new analyzers light up automatically.
-          const scan = await scanRepository(rootPath);
-          const issues = await collectIssues(rootPath, scan.files);
+          const scan = await scanRepository(rootPath, { ignore: config.ignore });
+          let issues = await collectIssues(rootPath, scan.files, {
+            disableRules: config.disableRules,
+          });
+          issues = applyConfigToIssues(issues, config);
           const score = calculateScore(issues);
           const tag = evt.paths.length === 0 ? 'init' : `${evt.paths.length} change(s)`;
           const ts = new Date().toLocaleTimeString();
@@ -54,13 +60,19 @@ export function registerWatch(): void {
           chalk.red(`Initial scan failed: ${err instanceof Error ? err.message : String(err)}`),
         );
         handle.close();
+        await handle.closed;
         process.exit(1);
       }
 
+      let shuttingDown = false;
       const onShutdown = () => {
-        console.log(chalk.dim('\nWatcher stopped.'));
+        if (shuttingDown) return;
+        shuttingDown = true;
         handle.close();
-        process.exit(0);
+        void handle.closed.finally(() => {
+          console.log(chalk.dim('\nWatcher stopped.'));
+          process.exit(0);
+        });
       };
       process.on('SIGINT', onShutdown);
       process.on('SIGTERM', onShutdown);

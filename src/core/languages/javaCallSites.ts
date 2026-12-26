@@ -1,3 +1,5 @@
+import { walkNamed } from './treeWalk.js';
+
 /**
  * Extract call-site identifiers from a tree-sitter-java AST.
  *
@@ -20,21 +22,22 @@ export function extractJavaCallSites(root: TsNode): string[] {
   return [...seen];
 }
 
-function walk(node: TsNode, out: Set<string>): void {
-  if (node.type === 'method_invocation') {
-    const name = node.childForFieldName?.('name') ?? null;
-    if (name && (name.type === 'identifier' || name.type === 'field_identifier')) {
-      out.add(name.text);
+function walk(root: TsNode, out: Set<string>): void {
+  walkNamed(root, (node) => {
+    if (node.type === 'method_invocation') {
+      const name = node.childForFieldName?.('name') ?? null;
+      if (name && (name.type === 'identifier' || name.type === 'field_identifier')) {
+        out.add(name.text);
+      }
+    } else if (node.type === 'object_creation_expression') {
+      // `new Foo(...)` - record `Foo` so "who instantiates Foo?" works.
+      const type = node.childForFieldName?.('type') ?? null;
+      if (type) {
+        const last = lastIdentifier(type);
+        if (last) out.add(last);
+      }
     }
-  } else if (node.type === 'object_creation_expression') {
-    // `new Foo(...)` - record `Foo` so "who instantiates Foo?" works.
-    const type = node.childForFieldName?.('type') ?? null;
-    if (type) {
-      const last = lastIdentifier(type);
-      if (last) out.add(last);
-    }
-  }
-  for (const child of node.namedChildren) walk(child, out);
+  });
 }
 
 /** Pull the rightmost simple name from a type node (handles type_identifier and scoped_type_identifier). */

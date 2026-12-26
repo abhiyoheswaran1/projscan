@@ -40,19 +40,28 @@ export function extractCsharpExports(root: TsNode): AstExport[] {
   return exports;
 }
 
-function visit(node: TsNode, out: AstExport[]): void {
-  if (node.type === 'namespace_declaration' || node.type === 'file_scoped_namespace_declaration') {
-    const body = node.namedChildren.find((c) => c.type === 'declaration_list');
-    const target = body ?? node;
-    for (const c of target.namedChildren) visit(c, out);
-    return;
+function visit(root: TsNode, out: AstExport[]): void {
+  const stack: TsNode[] = [root];
+  while (stack.length > 0) {
+    const node = stack.pop()!;
+    if (
+      node.type === 'namespace_declaration' ||
+      node.type === 'file_scoped_namespace_declaration'
+    ) {
+      const body = node.namedChildren.find((c) => c.type === 'declaration_list');
+      const target = body ?? node;
+      for (let i = target.namedChildren.length - 1; i >= 0; i--) {
+        stack.push(target.namedChildren[i]);
+      }
+      continue;
+    }
+    const kind = TOP_LEVEL_KINDS[node.type];
+    if (!kind) continue;
+    if (!isPublic(node)) continue;
+    const name = nameOf(node);
+    if (!name) continue;
+    out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
   }
-  const kind = TOP_LEVEL_KINDS[node.type];
-  if (!kind) return;
-  if (!isPublic(node)) return;
-  const name = nameOf(node);
-  if (!name) return;
-  out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
 }
 
 function isPublic(node: TsNode): boolean {

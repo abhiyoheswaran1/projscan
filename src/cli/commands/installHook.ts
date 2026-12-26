@@ -53,30 +53,65 @@ function parseHookThreshold(value: string): number {
 }
 
 async function runInstallHook(rootPath: string, threshold: number, force: boolean): Promise<void> {
+  const rootReal = await fs.realpath(path.resolve(rootPath));
   const gitDir = path.join(rootPath, '.git');
-  try {
-    const stat = await fs.stat(gitDir);
-    if (!stat.isDirectory()) throw new Error('not a git repo');
-  } catch {
+  const gitStat = await lstatOptional(gitDir);
+  if (!gitStat) {
     console.error(chalk.red('✗ Not a git repository (no .git/ directory at the project root).'));
     process.exit(1);
     return;
   }
-
-  const hooksDir = path.join(gitDir, 'hooks');
-  await fs.mkdir(hooksDir, { recursive: true });
-  const hookPath = path.join(hooksDir, 'pre-commit');
-
-  const content = buildHookScript(threshold);
-  let exists = false;
-  try {
-    await fs.access(hookPath);
-    exists = true;
-  } catch {
-    // not present
+  if (gitStat.isSymbolicLink()) {
+    throw new Error('Refusing to install hook through symlinked .git path.');
+  }
+  if (!gitStat.isDirectory()) {
+    console.error(chalk.red('✗ Not a git repository (no .git/ directory at the project root).'));
+    process.exit(1);
+    return;
+  }
+  const gitDirReal = await fs.realpath(gitDir);
+  if (!isContainedWithin(rootReal, gitDirReal)) {
+    throw new Error('Refusing to install hook outside the project root.');
   }
 
-  if (exists && !force) {
+  const hooksDir = path.join(gitDir, 'hooks');
+  let hooksStat = await lstatOptional(hooksDir);
+  if (hooksStat) {
+    if (hooksStat.isSymbolicLink()) {
+      throw new Error('Refusing to install hook through symlinked .git/hooks path.');
+    }
+    if (!hooksStat.isDirectory()) {
+      throw new Error('Refusing to install hook because .git/hooks is not a directory.');
+    }
+  } else {
+    await fs.mkdir(hooksDir, { recursive: true });
+    hooksStat = await lstatOptional(hooksDir);
+    if (!hooksStat || hooksStat.isSymbolicLink() || !hooksStat.isDirectory()) {
+      throw new Error('Refusing to install hook because .git/hooks is not a safe directory.');
+    }
+  }
+  const hooksDirReal = await fs.realpath(hooksDir);
+  if (!isContainedWithin(rootReal, hooksDirReal) || !isContainedWithin(gitDirReal, hooksDirReal)) {
+    throw new Error('Refusing to install hook outside the project root.');
+  }
+
+  const hookPath = path.join(hooksDir, 'pre-commit');
+  const hookStat = await lstatOptional(hookPath);
+  if (hookStat) {
+    if (hookStat.isSymbolicLink()) {
+      throw new Error('Refusing to install hook at symlinked .git/hooks/pre-commit.');
+    }
+    if (!hookStat.isFile()) {
+      throw new Error('Refusing to install hook because .git/hooks/pre-commit is not a regular file.');
+    }
+    const hookReal = await fs.realpath(hookPath);
+    if (!isContainedWithin(rootReal, hookReal) || !isContainedWithin(hooksDirReal, hookReal)) {
+      throw new Error('Refusing to install hook outside the project root.');
+    }
+  }
+
+  const content = buildHookScript(threshold);
+  if (hookStat && !force) {
     console.log('');
     console.log(chalk.yellow('⚠ .git/hooks/pre-commit already exists. Refusing to overwrite.'));
     console.log(chalk.dim('  Pass --force to overwrite, or merge manually with the script below:'));
@@ -97,6 +132,22 @@ async function runInstallHook(rootPath: string, threshold: number, force: boolea
   console.log(
     chalk.dim('  Skip the hook for one commit with `git commit --no-verify` (use sparingly).'),
   );
+}
+
+async function lstatOptional(filePath: string) {
+  try {
+    return await fs.lstat(filePath);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') {
+      return null;
+    }
+    throw error;
+  }
+}
+
+function isContainedWithin(root: string, target: string): boolean {
+  const rel = path.relative(root, target);
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
 }
 
 function buildHookScript(threshold: number): string {

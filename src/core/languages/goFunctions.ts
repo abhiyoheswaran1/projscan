@@ -1,4 +1,5 @@
 import type { FunctionInfo } from '../ast.js';
+import { walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -30,16 +31,17 @@ export function extractGoFunctions(root: TsNode): FunctionInfo[] {
   return out;
 }
 
-function walk(node: TsNode, out: FunctionInfo[]): void {
-  if (node.type === 'function_declaration' || node.type === 'method_declaration') {
-    const fnName = nameOfGoFunction(node);
-    const line = node.startPosition.row + 1;
-    const endLine = node.endPosition.row + 1;
-    const { cc, callSites } = analyzeBody(node);
-    out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
-    return;
-  }
-  for (const child of node.namedChildren) walk(child, out);
+function walk(root: TsNode, out: FunctionInfo[]): void {
+  walkNamed(root, (node) => {
+    if (node.type === 'function_declaration' || node.type === 'method_declaration') {
+      const fnName = nameOfGoFunction(node);
+      const line = node.startPosition.row + 1;
+      const endLine = node.endPosition.row + 1;
+      const { cc, callSites } = analyzeBody(node);
+      out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
+      return false;
+    }
+  });
 }
 
 function nameOfGoFunction(node: TsNode): string {
@@ -117,21 +119,21 @@ function goCalleeName(node: TsNode | null): string | null {
   }
 }
 
-function walkSkipNested(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) {
+function walkSkipNested(root: TsNode, visit: (n: TsNode) => void): void {
+  walkNamed(root, (node) => {
     if (
-      child.type === 'function_declaration' ||
-      child.type === 'method_declaration' ||
-      child.type === 'func_literal'
+      node !== root &&
+      (node.type === 'function_declaration' ||
+        node.type === 'method_declaration' ||
+        node.type === 'func_literal')
     ) {
       // Skip: nested function literals fold into their own implicit "function"
       // but we don't emit them. The enclosing function's CC still counts the
       // call/decision points around the literal but not those *inside* it.
-      continue;
+      return false;
     }
-    walkSkipNested(child, visit);
-  }
+    visit(node);
+  });
 }
 
 function findChild(node: TsNode, type: string): TsNode | null {

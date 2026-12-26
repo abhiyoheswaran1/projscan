@@ -118,6 +118,54 @@ describe('loadSession', () => {
       expect(Array.isArray(session.touchedFiles)).toBe(false);
     }
   });
+
+  it('starts a fresh session when nested touchedFiles or events entries are corrupt', async () => {
+    const dir = path.join(tmp, '.projscan-cache');
+    await fs.mkdir(dir, { recursive: true });
+    const filePath = path.join(dir, 'session.json');
+    const now = new Date().toISOString();
+
+    const validTouch = {
+      file: 'src/a.ts',
+      source: 'tool-result',
+      lastTouchedAt: now,
+      count: 1,
+    };
+
+    for (const rawPayload of [
+      JSON.stringify({
+        schemaVersion: SESSION_SCHEMA_VERSION,
+        id: 'null-entry',
+        startedAt: now,
+        lastActivityAt: now,
+        touchedFiles: { 'src/a.ts': null },
+        events: [null],
+      }),
+      JSON.stringify({
+        schemaVersion: SESSION_SCHEMA_VERSION,
+        id: 'bad-count',
+        startedAt: now,
+        lastActivityAt: now,
+        touchedFiles: { 'src/a.ts': { ...validTouch, count: '1' } },
+        events: [],
+      }),
+      JSON.stringify({
+        schemaVersion: SESSION_SCHEMA_VERSION,
+        id: 'missing-event-kind',
+        startedAt: now,
+        lastActivityAt: now,
+        touchedFiles: { 'src/a.ts': validTouch },
+        events: [{ at: now }],
+      }),
+      `{"schemaVersion":${SESSION_SCHEMA_VERSION},"id":"proto-key","startedAt":"${now}","lastActivityAt":"${now}","touchedFiles":{"__proto__":${JSON.stringify(validTouch)}},"events":[]}`,
+    ]) {
+      await fs.writeFile(filePath, rawPayload, 'utf-8');
+      const { session, created } = await loadSession(tmp);
+      expect(created).toBe(true);
+      expect(session.touchedFiles).toEqual({});
+      expect(session.events).toEqual([]);
+    }
+  });
 });
 
 describe('recordTouch', () => {

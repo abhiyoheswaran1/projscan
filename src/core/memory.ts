@@ -201,7 +201,8 @@ export function recordRun(
 
   // Insert / update each currently-active rule.
   for (const ruleId of currentSet) {
-    const existing = memory.rules[ruleId];
+    if (ruleId === '__proto__') continue;
+    const existing = Object.hasOwn(memory.rules, ruleId) ? memory.rules[ruleId] : undefined;
     if (existing) {
       existing.lastSeenAt = nowIso;
       existing.runCount += 1;
@@ -221,7 +222,8 @@ export function recordRun(
   // Mark any rules that the user just suppressed via config (even if
   // they didn't fire this run).
   for (const ruleId of suppressedSet) {
-    const existing = memory.rules[ruleId];
+    if (ruleId === '__proto__') continue;
+    const existing = Object.hasOwn(memory.rules, ruleId) ? memory.rules[ruleId] : undefined;
     if (existing) existing.suppressedInConfig = true;
   }
 
@@ -273,6 +275,7 @@ export function findStableRules(memory: ProjectMemory): RuleObservation[] {
 export type RuleConfidence = 'high' | 'medium' | 'low';
 
 export function computeRuleConfidence(memory: ProjectMemory, ruleId: string): RuleConfidence {
+  if (ruleId === '__proto__' || !Object.hasOwn(memory.rules, ruleId)) return 'medium';
   const obs = memory.rules[ruleId];
   if (!obs) return 'medium';
   if (obs.fixedCount > 0) return 'high';
@@ -316,6 +319,7 @@ export const NOISY_RUN_COUNT = 5;
 export const NOISY_FIX_RATE = 0.2;
 
 export function computeSeverityDrift(memory: ProjectMemory, ruleId: string): SeverityDrift {
+  if (ruleId === '__proto__' || !Object.hasOwn(memory.rules, ruleId)) return 'stable';
   const obs = memory.rules[ruleId];
   if (!obs) return 'stable';
   // Suppressed-in-config means the user has *explicitly* silenced the
@@ -341,6 +345,7 @@ export function computeSeverityDrift(memory: ProjectMemory, ruleId: string): Sev
  *   low    → 0.0 + (small penalty for run-count that ages further)
  */
 export function computeRuleConfidenceScore(memory: ProjectMemory, ruleId: string): number {
+  if (ruleId === '__proto__' || !Object.hasOwn(memory.rules, ruleId)) return 0.5;
   const obs = memory.rules[ruleId];
   if (!obs) return 0.5;
   const label = computeRuleConfidence(memory, ruleId);
@@ -358,7 +363,7 @@ export function computeRuleConfidenceScore(memory: ProjectMemory, ruleId: string
 
 /** Drop a single rule's history. Returns true if the rule existed. */
 export function forgetRule(memory: ProjectMemory, ruleId: string): boolean {
-  if (!memory.rules[ruleId]) return false;
+  if (ruleId === '__proto__' || !Object.hasOwn(memory.rules, ruleId)) return false;
   delete memory.rules[ruleId];
   return true;
 }
@@ -380,8 +385,11 @@ export function recordHotspots(
   const nowIso = new Date().toISOString();
   const seen = new Set<string>();
   for (const entry of topFiles) {
+    if (entry.file === '__proto__') continue;
     seen.add(entry.file);
-    const existing = memory.hotspots[entry.file];
+    const existing = Object.hasOwn(memory.hotspots, entry.file)
+      ? memory.hotspots[entry.file]
+      : undefined;
     if (existing) {
       existing.lastSeenAt = nowIso;
       existing.runCount += 1;
@@ -428,7 +436,9 @@ export function findAcceptedHotspots(memory: ProjectMemory): HotspotObservation[
 
 /** 1.5+ — drop a single hotspot's history (analogue of forgetRule). */
 export function forgetHotspot(memory: ProjectMemory, file: string): boolean {
-  if (!memory.hotspots || !memory.hotspots[file]) return false;
+  if (!memory.hotspots || file === '__proto__' || !Object.hasOwn(memory.hotspots, file)) {
+    return false;
+  }
   delete memory.hotspots[file];
   return true;
 }
@@ -476,17 +486,60 @@ function isMissingFileError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT';
 }
 
-function isMemoryShape(value: unknown): value is ProjectMemory {
+function isRuleObservation(value: unknown): value is RuleObservation {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const v = value as Record<string, unknown>;
   return (
-    typeof v.schemaVersion === 'number' &&
-    typeof v.lastUpdatedAt === 'string' &&
-    typeof v.totalRuns === 'number' &&
-    v.rules !== null &&
-    typeof v.rules === 'object' &&
-    !Array.isArray(v.rules) &&
-    (v.hotspots === undefined ||
-      (v.hotspots !== null && typeof v.hotspots === 'object' && !Array.isArray(v.hotspots)))
+    typeof v.ruleId === 'string' &&
+    typeof v.firstSeenAt === 'string' &&
+    typeof v.lastSeenAt === 'string' &&
+    typeof v.runCount === 'number' &&
+    Number.isFinite(v.runCount) &&
+    typeof v.fixedCount === 'number' &&
+    Number.isFinite(v.fixedCount) &&
+    typeof v.suppressedInConfig === 'boolean'
   );
+}
+
+function isHotspotObservation(value: unknown): value is HotspotObservation {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.file === 'string' &&
+    typeof v.firstSeenAt === 'string' &&
+    typeof v.lastSeenAt === 'string' &&
+    typeof v.runCount === 'number' &&
+    Number.isFinite(v.runCount) &&
+    (v.lastCc === null || (typeof v.lastCc === 'number' && Number.isFinite(v.lastCc))) &&
+    typeof v.lastChurn === 'number' &&
+    Number.isFinite(v.lastChurn)
+  );
+}
+
+function isMemoryShape(value: unknown): value is ProjectMemory {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const v = value as Record<string, unknown>;
+  if (
+    typeof v.schemaVersion !== 'number' ||
+    typeof v.lastUpdatedAt !== 'string' ||
+    typeof v.totalRuns !== 'number' ||
+    !Number.isFinite(v.totalRuns) ||
+    v.rules === null ||
+    typeof v.rules !== 'object' ||
+    Array.isArray(v.rules)
+  ) {
+    return false;
+  }
+  for (const [key, entry] of Object.entries(v.rules)) {
+    if (key === '__proto__' || !isRuleObservation(entry)) return false;
+  }
+  if (v.hotspots !== undefined) {
+    if (v.hotspots === null || typeof v.hotspots !== 'object' || Array.isArray(v.hotspots)) {
+      return false;
+    }
+    for (const [key, entry] of Object.entries(v.hotspots)) {
+      if (key === '__proto__' || !isHotspotObservation(entry)) return false;
+    }
+  }
+  return true;
 }

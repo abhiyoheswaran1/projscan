@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -417,6 +417,230 @@ describe('executePlan', () => {
       expect(undo.ok).toBe(true);
       expect(await exists('doomed')).toBe(true);
       expect(await read('doomed/gone.txt')).toBe('bye');
+    });
+
+    it('removes shared createdParentDirs when multiple created files live in the same new directory', async () => {
+      const plan: ApplyPlan = {
+        summary: 'create siblings in new nested dir',
+        changes: [
+          { path: 'a/b/c.txt', op: 'create', content: 'one' },
+          { path: 'a/b/d.txt', op: 'create', content: 'two' },
+        ],
+      };
+      const applied = await executePlan(tmp, plan);
+      expect(applied.ok).toBe(true);
+      expect(applied.changes[0].createdParentDirs).toEqual(['a/b', 'a']);
+
+      const undo = await rollback(tmp, applied.rollbackId!);
+      expect(undo.ok).toBe(true);
+      expect(await exists('a/b/c.txt')).toBe(false);
+      expect(await exists('a/b/d.txt')).toBe(false);
+      expect(await exists('a/b')).toBe(false);
+      expect(await exists('a')).toBe(false);
+    });
+  });
+
+  describe('symlink and target safety (pass 071)', () => {
+    let outside: string;
+
+    beforeEach(async () => {
+      outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-apply-out-'));
+    });
+
+    afterEach(async () => {
+      vi.restoreAllMocks();
+      await fs.rm(outside, { recursive: true, force: true });
+    });
+
+    it('rejects NUL bytes and Windows drive-prefixed paths', async () => {
+      for (const bad of ['foo\0bar.txt', 'C:\\Windows\\system32\\evil', 'D:relative.txt']) {
+        const res = await executePlan(
+          tmp,
+          { summary: 'bad', changes: [{ path: bad, op: 'create', content: 'x' }] },
+          { dryRun: true },
+        );
+        expect(res.ok).toBe(false);
+        expect(res.reason).toMatch(/unsafe target path/i);
+      }
+    });
+
+    it('refuses symlinked target files in both dryRun and apply without leaking content', async () => {
+      const secret = path.join(outside, 'secret.txt');
+      await fs.writeFile(secret, 'TOP_SECRET', 'utf-8');
+      await fs.symlink(secret, path.join(tmp, 'config.json'));
+
+      for (const dryRun of [true, false]) {
+        const res = await executePlan(
+          tmp,
+          { summary: 'mod', changes: [{ path: 'config.json', op: 'modify', content: 'pwn' }] },
+          { dryRun },
+        );
+        expect(res.ok).toBe(false);
+        expect(res.applied).toBe(false);
+        expect(res.reason).toMatch(/symlink/i);
+        expect(res.changes).toEqual([]);
+      }
+      expect(await fs.readFile(secret, 'utf-8')).toBe('TOP_SECRET');
+    });
+
+    it('refuses dangling symlinks for op:create in both dryRun and apply', async () => {
+      const missingOutside = path.join(outside, 'created-outside.txt');
+      await fs.symlink(missingOutside, path.join(tmp, 'dangling.txt'));
+
+      for (const dryRun of [true, false]) {
+        const res = await executePlan(
+          tmp,
+          { summary: 'create', changes: [{ path: 'dangling.txt', op: 'create', content: 'x' }] },
+          { dryRun },
+        );
+        expect(res.ok).toBe(false);
+        expect(res.reason).toMatch(/symlink/i);
+      }
+      await expect(fs.access(missingOutside)).rejects.toThrow();
+    });
+
+    it('refuses symlinked parent directories escaping rootPath in both dryRun and apply', async () => {
+      const outsideSub = path.join(outside, 'sub');
+      await fs.mkdir(outsideSub, { recursive: true });
+      const outsideFile = path.join(outsideSub, 'data.txt');
+      await fs.writeFile(outsideFile, 'OUTSIDE_DATA', 'utf-8');
+      await fs.mkdir(path.join(tmp, 'packages'), { recursive: true });
+      await fs.symlink(outsideSub, path.join(tmp, 'packages', 'sub'));
+
+      for (const dryRun of [true, false]) {
+        const modRes = await executePlan(
+          tmp,
+          { summary: 'mod', changes: [{ path: 'packages/sub/data.txt', op: 'modify', content: 'x' }] },
+          { dryRun },
+        );
+        expect(modRes.ok).toBe(false);
+        expect(modRes.reason).toMatch(/symlink/i);
+        expect(modRes.changes).toEqual([]);
+
+        const createRes = await executePlan(
+          tmp,
+          { summary: 'new', changes: [{ path: 'packages/sub/new.txt', op: 'create', content: 'x' }] },
+          { dryRun },
+        );
+        expect(createRes.ok).toBe(false);
+        expect(createRes.reason).toMatch(/symlink/i);
+      }
+      expect(await fs.readFile(outsideFile, 'utf-8')).toBe('OUTSIDE_DATA');
+      await expect(fs.access(path.join(outsideSub, 'new.txt'))).rejects.toThrow();
+    });
+
+    it('refuses op:create targeting an existing directory in dryRun and apply', async () => {
+      await fs.mkdir(path.join(tmp, 'src'), { recursive: true });
+      for (const target of ['.', 'src']) {
+        for (const dryRun of [true, false]) {
+          const res = await executePlan(
+            tmp,
+            { summary: 'bad', changes: [{ path: target, op: 'create', content: 'x' }] },
+            { dryRun },
+          );
+          expect(res.ok).toBe(false);
+          expect(res.reason).toMatch(/not a regular file/i);
+        }
+      }
+    });
+
+    it('refuses symlinked .projscan-cache/rollbacks on apply and rollback', async () => {
+      const extRollbacks = path.join(outside, 'rollbacks');
+      await fs.mkdir(extRollbacks, { recursive: true });
+      await fs.mkdir(path.join(tmp, '.projscan-cache'), { recursive: true });
+      await fs.symlink(extRollbacks, path.join(tmp, '.projscan-cache', 'rollbacks'));
+
+      const applyRes = await executePlan(tmp, {
+        summary: 'create',
+        changes: [{ path: 'ok.txt', op: 'create', content: 'hi' }],
+      });
+      expect(applyRes.ok).toBe(false);
+      expect(applyRes.applied).toBe(true);
+      expect(applyRes.rollbackId).toBeUndefined();
+      expect(applyRes.reason).toMatch(/failed to write rollback record/i);
+      expect(await fs.readdir(extRollbacks)).toEqual([]);
+
+      const id = '11111111-1111-4111-8111-111111111111';
+      await fs.writeFile(
+        path.join(extRollbacks, `${id}.json`),
+        JSON.stringify({
+          schemaVersion: 1,
+          rollbackId: id,
+          createdAt: new Date().toISOString(),
+          summary: 'evil',
+          changes: [{ path: 'ok.txt', op: 'create', beforeHash: null, afterHash: 'x' }],
+        }),
+      );
+      const rbRes = await rollback(tmp, id);
+      expect(rbRes.ok).toBe(false);
+      expect(rbRes.reason).toMatch(/No rollback record/);
+      expect(await read('ok.txt')).toBe('hi');
+    });
+
+    it('rollback refuses symlinked target files and returns ok:false', async () => {
+      const applied = await executePlan(tmp, {
+        summary: 'create',
+        changes: [{ path: 'swap.txt', op: 'create', content: 'hi' }],
+      });
+      expect(applied.ok).toBe(true);
+      const outsideTarget = path.join(outside, 'keep.txt');
+      await fs.writeFile(outsideTarget, 'KEEP', 'utf-8');
+      await fs.unlink(path.join(tmp, 'swap.txt'));
+      await fs.symlink(outsideTarget, path.join(tmp, 'swap.txt'));
+
+      const rb = await rollback(tmp, applied.rollbackId!);
+      expect(rb.ok).toBe(false);
+      expect(rb.applied).toBe(false);
+      expect(rb.reason).toMatch(/symlink/i);
+      expect(await fs.readFile(outsideTarget, 'utf-8')).toBe('KEEP');
+    });
+
+    it('rollback returns ok:false when restoring a modified file fails', async () => {
+      await fs.writeFile(path.join(tmp, 'restore.txt'), 'ORIGINAL', 'utf-8');
+      const applied = await executePlan(tmp, {
+        summary: 'mod',
+        changes: [{ path: 'restore.txt', op: 'modify', content: 'CHANGED' }],
+      });
+      expect(applied.ok).toBe(true);
+
+      const eacces = Object.assign(new Error('permission denied'), { code: 'EACCES' });
+      vi.spyOn(fs, 'open').mockRejectedValueOnce(eacces);
+
+      const rb = await rollback(tmp, applied.rollbackId!);
+      expect(rb.ok).toBe(false);
+      expect(rb.applied).toBe(false);
+      expect(rb.reason).toMatch(/restore\.txt/);
+    });
+
+    it('executePlan reports partial rollback failure when an inner rollback step fails', async () => {
+      await fs.writeFile(path.join(tmp, 'a.txt'), 'ORIGINAL', 'utf-8');
+      const realOpen = fs.open.bind(fs);
+      const eio = Object.assign(new Error('i/o error'), { code: 'EIO' });
+      vi.spyOn(fs, 'open').mockImplementation(async (filePath, flags, mode) => {
+        // Let the first forward write to a.txt succeed, fail the rollback rewrite of a.txt.
+        if (String(filePath).includes('a.txt.projscan-tmp-') && flags === 'wx') {
+          const calls = vi.mocked(fs.open).mock.calls.filter(([p]) =>
+            String(p).includes('a.txt.projscan-tmp-'),
+          ).length;
+          if (calls > 1) {
+            throw eio;
+          }
+        }
+        return realOpen(filePath, flags, mode);
+      });
+
+      const res = await executePlan(tmp, {
+        summary: 'mod then fail',
+        changes: [
+          { path: 'a.txt', op: 'modify', content: 'NEW' },
+          { path: 'x.txt', op: 'create', content: 'x' },
+          { path: 'x.txt/inner.txt', op: 'create', content: 'never' },
+        ],
+      });
+      expect(res.ok).toBe(false);
+      expect(res.applied).toBe(false);
+      expect(res.reason).toMatch(/Partial rollback failure/i);
+      expect(res.reason).toMatch(/a\.txt/);
     });
   });
 });

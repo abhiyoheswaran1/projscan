@@ -1,7 +1,7 @@
 import type { ImportPolicyRule, ProjscanConfig } from '../types/config.js';
 
 export function applyMonorepo(obj: Record<string, unknown>, out: ProjscanConfig): void {
-  if (!obj.monorepo || typeof obj.monorepo !== 'object') return;
+  if (!obj.monorepo || typeof obj.monorepo !== 'object' || Array.isArray(obj.monorepo)) return;
   const m = obj.monorepo as Record<string, unknown>;
   const monorepo: NonNullable<ProjscanConfig['monorepo']> = {};
   if (Array.isArray(m.importPolicy)) {
@@ -16,20 +16,27 @@ function parseImportPolicyRules(raw: unknown[]): ImportPolicyRule[] {
 }
 
 function parseImportPolicyRule(entry: unknown): ImportPolicyRule | null {
-  if (!entry || typeof entry !== 'object') return null;
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
   const e = entry as Record<string, unknown>;
-  if (typeof e.from !== 'string' || !e.from) return null;
+  const from = typeof e.from === 'string' ? e.from.trim() : '';
+  if (!from) return null;
 
-  const rule: ImportPolicyRule = { from: e.from };
-  const allow = stringList(e.allow);
-  const deny = stringList(e.deny);
-  if (allow) rule.allow = allow;
-  if (deny) rule.deny = deny;
-  return rule.allow || rule.deny ? rule : null;
+  const rule: ImportPolicyRule = { from };
+  const allow = stringList(e.allow, true);
+  const deny = stringList(e.deny, false);
+  if (allow !== null) rule.allow = allow;
+  if (deny !== null) rule.deny = deny;
+  return rule.allow !== undefined || rule.deny !== undefined ? rule : null;
 }
 
-function stringList(value: unknown): string[] | null {
-  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : null;
+function stringList(value: unknown, keepExplicitEmpty: boolean): string[] | null {
+  if (!Array.isArray(value)) return null;
+  const items = value
+    .filter((v): v is string => typeof v === 'string')
+    .map((v) => v.trim())
+    .filter((v) => v.length > 0);
+  if (items.length > 0) return items;
+  return keepExplicitEmpty && value.length === 0 ? [] : null;
 }
 
 function isImportPolicyRule(rule: ImportPolicyRule | null): rule is ImportPolicyRule {

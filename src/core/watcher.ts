@@ -211,6 +211,10 @@ export function startWatcher(rootPath: string, options: WatchOptions): WatchHand
         if (!closed) {
           await options.onChange({ paths: batch, graph: currentGraph });
         }
+      } catch (err) {
+        if (!closed) {
+          options.onError?.(err instanceof Error ? err : new Error(String(err)));
+        }
       } finally {
         inFlightPromise = null;
         // If new events arrived while we were processing, schedule another flush.

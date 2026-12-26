@@ -60,7 +60,7 @@ export async function loadPreflightInputsWithDeps(
     .catch((): LoadedConfig => ({ config: {}, source: null }));
   const changedFilesPromise = options.changedFiles
     ? Promise.resolve(changedFilesFromResult(options.changedFiles))
-    : deps.safeChangedFiles(rootPath, mode, options.baseRef);
+    : deps.safeChangedFiles(rootPath, mode, options.baseRef, options.headRef);
   const sessionPromise = deps.safeSession(rootPath);
   const reviewPromise = deps.safeReviewEvidence(rootPath, mode, options);
   const scan = await deps.scanRepository(rootPath, {

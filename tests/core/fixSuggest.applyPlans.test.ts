@@ -137,6 +137,49 @@ describe('buildApplyPlanForIssue (1.6+)', () => {
       expect(scopedUpdated.dependencies).not.toHaveProperty('@scope/unused');
       expect(scopedUpdated.dependencies).toHaveProperty('keep', '^1.0.0');
     });
+
+    it('returns null for prototype property names such as toString', async () => {
+      await fs.writeFile(
+        path.join(tmp, 'package.json'),
+        JSON.stringify({ name: 't', dependencies: { chalk: '^5.0.0' }, devDependencies: {} }),
+      );
+      expect(await buildApplyPlanForIssue(issue('unused-dependency-toString'), tmp)).toBeNull();
+      expect(await buildApplyPlanForIssue(issue('unused-dependency-constructor'), tmp)).toBeNull();
+    });
+
+    it('returns null for out-of-root or symlinked manifest locations', async () => {
+      const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-apply-plans-out-'));
+      try {
+        const extPkg = path.join(outside, 'package.json');
+        await fs.writeFile(
+          extPkg,
+          JSON.stringify({ name: 'ext', dependencies: { lodash: '^4.0.0' } }),
+        );
+        // Absolute path
+        expect(
+          await buildApplyPlanForIssue(issue('unused-dependency-lodash', [{ file: extPkg }]), tmp),
+        ).toBeNull();
+        // Relative .. escape
+        const relEscape = path.relative(tmp, extPkg);
+        expect(
+          await buildApplyPlanForIssue(
+            issue('unused-dependency-lodash', [{ file: relEscape }]),
+            tmp,
+          ),
+        ).toBeNull();
+        // Symlinked workspace manifest escaping root
+        await fs.mkdir(path.join(tmp, 'packages', 'evil'), { recursive: true });
+        await fs.symlink(extPkg, path.join(tmp, 'packages', 'evil', 'package.json'));
+        expect(
+          await buildApplyPlanForIssue(
+            issue('unused-dependency-lodash', [{ file: 'packages/evil/package.json' }]),
+            tmp,
+          ),
+        ).toBeNull();
+      } finally {
+        await fs.rm(outside, { recursive: true, force: true });
+      }
+    });
   });
 
   describe('missing-test-framework', () => {
@@ -163,6 +206,18 @@ describe('buildApplyPlanForIssue (1.6+)', () => {
       await fs.writeFile(path.join(tmp, 'package.json'), JSON.stringify({ name: 't' }));
       const plan = await buildApplyPlanForIssue(issue('missing-python-test-framework'), tmp);
       expect(plan).toBeNull();
+    });
+
+    it('returns null when package.json is a symlink escaping rootPath', async () => {
+      const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-apply-plans-out-'));
+      try {
+        const extPkg = path.join(outside, 'package.json');
+        await fs.writeFile(extPkg, JSON.stringify({ name: 'ext' }));
+        await fs.symlink(extPkg, path.join(tmp, 'package.json'));
+        expect(await buildApplyPlanForIssue(issue('missing-test-framework'), tmp)).toBeNull();
+      } finally {
+        await fs.rm(outside, { recursive: true, force: true });
+      }
     });
   });
 
@@ -231,6 +286,21 @@ describe('buildApplyPlanForIssue (1.6+)', () => {
       const plan = await buildApplyPlanForIssue(issue('missing-readme'), tmp);
       expect(plan).not.toBeNull();
       expect(plan!.changes[0].content!.split('\n')[0]).toMatch(/^# projscan-apply-plans-/);
+    });
+
+    it('does not read a symlinked package.json escaping rootPath', async () => {
+      const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-apply-plans-out-'));
+      try {
+        const extPkg = path.join(outside, 'package.json');
+        await fs.writeFile(extPkg, JSON.stringify({ name: 'LEAKED_EXTERNAL_NAME' }));
+        await fs.symlink(extPkg, path.join(tmp, 'package.json'));
+        const plan = await buildApplyPlanForIssue(issue('missing-readme'), tmp);
+        expect(plan).not.toBeNull();
+        expect(plan!.changes[0].content).not.toContain('LEAKED_EXTERNAL_NAME');
+        expect(plan!.changes[0].content!.split('\n')[0]).toMatch(/^# projscan-apply-plans-/);
+      } finally {
+        await fs.rm(outside, { recursive: true, force: true });
+      }
     });
   });
 

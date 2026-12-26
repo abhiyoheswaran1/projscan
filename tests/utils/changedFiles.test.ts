@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { getChangedFiles } from '../../src/utils/changedFiles.js';
+import { getChangedFiles, isValidGitRef } from '../../src/utils/changedFiles.js';
 import { resolveGitWorktreeTarget } from '../../src/utils/gitWorktreeTarget.js';
 
 const execFileAsync = promisify(execFile);
@@ -305,9 +305,12 @@ describe('getChangedFiles', () => {
     await fs.writeFile(path.join(repo, 'a.txt'), 'one');
     await git(repo, ['add', 'a.txt']);
     await git(repo, ['commit', '-q', '-m', 'first']);
+    // Uncommitted working-tree edit must not mask an invalid explicit base ref.
+    await fs.writeFile(path.join(repo, 'wip.txt'), 'uncommitted');
 
     const result = await getChangedFiles(repo, 'nonexistent-ref');
     expect(result.available).toBe(false);
+    expect(result.baseRef).toBeNull();
   });
 
   it('targets the linked worktree when collecting changed files', async () => {
@@ -349,5 +352,57 @@ describe('getChangedFiles', () => {
 
     expect(result.available).toBe(true);
     expect(result.files).toEqual(['src/a.ts']);
+  });
+
+  it('rejects leading-dash, control-character, and whitespace git refs', async () => {
+    await fs.writeFile(path.join(repo, 'a.txt'), 'one');
+    await git(repo, ['add', 'a.txt']);
+    await git(repo, ['commit', '-q', '-m', 'first']);
+
+    expect(isValidGitRef('--all')).toBe(false);
+    expect(isValidGitRef('--output=/tmp/x')).toBe(false);
+    expect(isValidGitRef('-n')).toBe(false);
+    expect(isValidGitRef('HEAD\nmain')).toBe(false);
+    expect(isValidGitRef('HEAD main')).toBe(false);
+    expect(isValidGitRef('')).toBe(false);
+    expect(isValidGitRef('HEAD~1')).toBe(true);
+    expect(isValidGitRef('origin/main')).toBe(true);
+
+    for (const badRef of ['--all', '--output=/tmp/x', 'HEAD\nmain', 'HEAD main']) {
+      const badBase = await getChangedFiles(repo, badRef);
+      expect(badBase.available).toBe(false);
+      expect(badBase.reason).toContain('invalid git ref');
+
+      const badHead = await getChangedFiles(repo, 'HEAD', badRef);
+      expect(badHead.available).toBe(false);
+      expect(badHead.reason).toContain('invalid git ref');
+    }
+  });
+
+  it('scopes changed files to baseRef...headRef without mixing uncommitted edits when headRef !== HEAD', async () => {
+    await fs.writeFile(path.join(repo, 'c1.ts'), 'export const c1 = 1;\n');
+    await git(repo, ['add', 'c1.ts']);
+    await git(repo, ['commit', '-q', '-m', 'c1']);
+
+    await fs.writeFile(path.join(repo, 'c2.ts'), 'export const c2 = 2;\n');
+    await git(repo, ['add', 'c2.ts']);
+    await git(repo, ['commit', '-q', '-m', 'c2']);
+
+    await fs.writeFile(path.join(repo, 'c3.ts'), 'export const c3 = 3;\n');
+    await git(repo, ['add', 'c3.ts']);
+    await git(repo, ['commit', '-q', '-m', 'c3']);
+
+    // Uncommitted working-tree change should not leak into HEAD~2...HEAD~1.
+    await fs.writeFile(path.join(repo, 'wip.ts'), 'export const wip = true;\n');
+
+    const result = await getChangedFiles(repo, 'HEAD~2', 'HEAD~1');
+    expect(result.available).toBe(true);
+    expect(result.baseRef).toBe('HEAD~2');
+    expect(result.files).toEqual(['c2.ts']);
+    expect(result.uncommittedFiles).toEqual([]);
+
+    const missingHead = await getChangedFiles(repo, 'HEAD~2', 'nonexistent-head');
+    expect(missingHead.available).toBe(false);
+    expect(missingHead.reason).toContain('ref not found: nonexistent-head');
   });
 });

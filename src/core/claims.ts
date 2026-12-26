@@ -7,6 +7,17 @@ import { atomicWriteFile } from '../utils/atomicWrite.js';
 
 const execFileAsync = promisify(execFile);
 
+const LOCK_STALE_MS = 30_000;
+const LOCK_TIMEOUT_MS = 10_000;
+const LOCK_RETRY_MIN_MS = 10;
+const LOCK_RETRY_MAX_MS = 50;
+
+interface LockMetadata {
+  pid: number;
+  createdAt: number;
+  token: string;
+}
+
 /**
  * Swarm claims / leases (4.x coordination arc).
  *
@@ -73,54 +84,217 @@ export function claimTargetsOverlap(a: string, b: string): boolean {
   return nb.startsWith(`${na}/`) || na.startsWith(`${nb}/`);
 }
 
-/** Claims held by more than one agent on overlapping targets (contention). */
-export function findContendedClaims(claims: Claim[]): Claim[] {
+/** Active claims held by more than one agent on overlapping targets (contention). */
+export function findContendedClaims(claims: Claim[], now: Date = new Date()): Claim[] {
+  const active = claims.filter((c) => isClaimActive(c, now));
   const contended = new Set<Claim>();
-  for (let i = 0; i < claims.length; i++) {
-    for (let j = i + 1; j < claims.length; j++) {
+  for (let i = 0; i < active.length; i++) {
+    for (let j = i + 1; j < active.length; j++) {
       if (
-        claims[i].agent !== claims[j].agent &&
-        claimTargetsOverlap(claims[i].target, claims[j].target)
+        active[i].agent !== active[j].agent &&
+        claimTargetsOverlap(active[i].target, active[j].target)
       ) {
-        contended.add(claims[i]);
-        contended.add(claims[j]);
+        contended.add(active[i]);
+        contended.add(active[j]);
       }
     }
   }
   return [...contended];
 }
 
-function isWellShapedClaim(value: unknown): value is Claim {
-  if (!value || typeof value !== 'object') return false;
-  const c = value as Record<string, unknown>;
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isNodeErrorCode(error: unknown, code: string): boolean {
   return (
-    typeof c.id === 'string' &&
-    typeof c.target === 'string' &&
-    typeof c.agent === 'string' &&
-    typeof c.claimedAt === 'string'
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === code
   );
 }
 
-async function readStore(rootPath: string): Promise<ClaimStore> {
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isValidIsoDateString(value: unknown): value is string {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value));
+}
+
+function isWellShapedClaim(value: unknown): value is Claim {
+  if (!isPlainObject(value)) return false;
+  if (
+    !isNonEmptyString(value.id) ||
+    !isNonEmptyString(value.target) ||
+    !isNonEmptyString(value.agent) ||
+    !isValidIsoDateString(value.claimedAt)
+  ) {
+    return false;
+  }
+  if (value.note !== undefined && typeof value.note !== 'string') return false;
+  if (value.expiresAt !== undefined && !isValidIsoDateString(value.expiresAt)) return false;
+  return true;
+}
+
+function isProcessAlive(pid: number): boolean {
   try {
-    const raw = await fs.readFile(await claimStorePath(rootPath), 'utf-8');
-    const parsed = JSON.parse(raw) as Partial<ClaimStore>;
-    const claims = Array.isArray(parsed.claims) ? parsed.claims.filter(isWellShapedClaim) : [];
-    return { schemaVersion: 1, claims };
-  } catch {
-    return { schemaVersion: 1, claims: [] };
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    if (isNodeErrorCode(err, 'ESRCH')) return false;
+    return true;
   }
 }
 
-async function writeStore(rootPath: string, store: ClaimStore): Promise<void> {
-  const file = await claimStorePath(rootPath);
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  await atomicWriteFile(file, JSON.stringify(store, null, 2) + '\n');
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** All active claims, shared across the repo's worktrees. */
+function retryDelayMs(): number {
+  return (
+    LOCK_RETRY_MIN_MS + Math.floor(Math.random() * (LOCK_RETRY_MAX_MS - LOCK_RETRY_MIN_MS + 1))
+  );
+}
+
+async function isLockStale(lockPath: string): Promise<boolean> {
+  try {
+    const [raw, stat] = await Promise.all([
+      fs.readFile(lockPath, 'utf-8'),
+      fs.stat(lockPath),
+    ]);
+    const ageByMtime = Date.now() - stat.mtimeMs;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (isPlainObject(parsed)) {
+        const meta = parsed as Partial<LockMetadata>;
+        if (typeof meta.pid === 'number' && Number.isInteger(meta.pid) && meta.pid > 0) {
+          if (!isProcessAlive(meta.pid)) return true;
+        }
+        if (typeof meta.createdAt === 'number' && Number.isFinite(meta.createdAt)) {
+          if (Date.now() - meta.createdAt > LOCK_STALE_MS) return true;
+        }
+        return ageByMtime > LOCK_STALE_MS;
+      }
+    } catch {
+      // Lockfile may be mid-write between open('wx') and writeFile; only treat as stale by age.
+    }
+    return ageByMtime > LOCK_STALE_MS;
+  } catch (err) {
+    if (isNodeErrorCode(err, 'ENOENT')) return false;
+    throw err;
+  }
+}
+
+async function releaseLock(lockPath: string, token: string): Promise<void> {
+  try {
+    const raw = await fs.readFile(lockPath, 'utf-8');
+    const parsed: unknown = JSON.parse(raw);
+    if (isPlainObject(parsed) && parsed.token !== token) {
+      return;
+    }
+  } catch (err) {
+    if (isNodeErrorCode(err, 'ENOENT')) return;
+    // If metadata can't be read/parsed, still avoid leaving our own lock behind.
+  }
+  await fs.unlink(lockPath).catch(() => {});
+}
+
+async function withClaimStoreLock<T>(filePath: string, fn: () => Promise<T>): Promise<T> {
+  const lockPath = `${filePath}.lock`;
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  const token = randomUUID();
+  const deadline = Date.now() + LOCK_TIMEOUT_MS;
+
+  let acquired = false;
+  while (!acquired) {
+    try {
+      const handle = await fs.open(lockPath, 'wx');
+      try {
+        const meta: LockMetadata = {
+          pid: process.pid,
+          createdAt: Date.now(),
+          token,
+        };
+        await handle.writeFile(JSON.stringify(meta) + '\n', 'utf-8');
+      } catch (writeErr) {
+        await handle.close().catch(() => {});
+        await fs.unlink(lockPath).catch(() => {});
+        throw writeErr;
+      }
+      await handle.close();
+      acquired = true;
+    } catch (err) {
+      if (!isNodeErrorCode(err, 'EEXIST')) throw err;
+      if (await isLockStale(lockPath)) {
+        await fs.unlink(lockPath).catch(() => {});
+        continue;
+      }
+      if (Date.now() >= deadline) {
+        throw new Error(`Timed out waiting for claims lock at ${lockPath}.`, { cause: err });
+      }
+      await sleep(retryDelayMs());
+    }
+  }
+
+  try {
+    return await fn();
+  } finally {
+    await releaseLock(lockPath, token);
+  }
+}
+
+async function readStoreFromFile(filePath: string): Promise<ClaimStore> {
+  let raw: string;
+  try {
+    raw = await fs.readFile(filePath, 'utf-8');
+  } catch (err) {
+    if (isNodeErrorCode(err, 'ENOENT')) {
+      return { schemaVersion: 1, claims: [] };
+    }
+    throw err;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new Error(`Corrupt claims store at ${filePath}: invalid JSON (${detail}).`, {
+      cause: err,
+    });
+  }
+
+  if (!isPlainObject(parsed)) {
+    throw new Error(`Corrupt claims store at ${filePath}: expected a JSON object.`);
+  }
+  if (parsed.schemaVersion !== 1) {
+    throw new Error(
+      `Unsupported claims store schemaVersion (${String(parsed.schemaVersion)}) in ${filePath}; expected 1.`,
+    );
+  }
+  if (!Array.isArray(parsed.claims)) {
+    throw new Error(`Corrupt claims store at ${filePath}: expected a "claims" array.`);
+  }
+  const invalidIndex = parsed.claims.findIndex((entry) => !isWellShapedClaim(entry));
+  if (invalidIndex !== -1) {
+    throw new Error(
+      `Corrupt claims store at ${filePath}: invalid claim entry at index ${invalidIndex}.`,
+    );
+  }
+
+  return { schemaVersion: 1, claims: parsed.claims as Claim[] };
+}
+
+async function writeStoreToFile(filePath: string, store: ClaimStore): Promise<void> {
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await atomicWriteFile(filePath, JSON.stringify(store, null, 2) + '\n');
+}
+
+/** All claims (including unpruned expired leases), shared across the repo's worktrees. */
 export async function listClaims(rootPath: string): Promise<Claim[]> {
-  return (await readStore(rootPath)).claims;
+  return (await readStoreFromFile(await claimStorePath(rootPath))).claims;
 }
 
 /**
@@ -134,25 +308,43 @@ export async function addClaim(
   now: () => Date = () => new Date(),
 ): Promise<AddClaimResult> {
   const target = normalizeTarget(input.target);
-  const at = now();
-  const store = await readStore(rootPath);
-  // Only ACTIVE claims (not expired leases) by a different agent contend.
-  const contention = store.claims.filter(
-    (c) => c.agent !== input.agent && isClaimActive(c, at) && claimTargetsOverlap(c.target, target),
-  );
-  const claim: Claim = {
-    id: randomUUID(),
-    target,
-    agent: input.agent,
-    ...(input.note ? { note: input.note } : {}),
-    claimedAt: at.toISOString(),
-    ...(input.ttlSeconds && input.ttlSeconds > 0
-      ? { expiresAt: new Date(at.getTime() + input.ttlSeconds * 1000).toISOString() }
-      : {}),
-  };
-  store.claims.push(claim);
-  await writeStore(rootPath, store);
-  return { claim, contention };
+  const agent = input.agent.trim();
+  if (!target || !agent) {
+    throw new Error('Claim requires non-empty target and agent.');
+  }
+  const filePath = await claimStorePath(rootPath);
+  return withClaimStoreLock(filePath, async () => {
+    const at = now();
+    const store = await readStoreFromFile(filePath);
+    // Only ACTIVE claims (not expired leases) by a different agent contend.
+    const contention = store.claims.filter(
+      (c) => c.agent !== agent && isClaimActive(c, at) && claimTargetsOverlap(c.target, target),
+    );
+    let expiresAt: string | undefined;
+    if (input.ttlSeconds !== undefined) {
+      if (!Number.isFinite(input.ttlSeconds)) {
+        throw new Error('Claim ttlSeconds must be a finite number.');
+      }
+      if (input.ttlSeconds > 0) {
+        const expiry = new Date(at.getTime() + input.ttlSeconds * 1000);
+        if (!Number.isFinite(expiry.getTime())) {
+          throw new Error('Claim ttlSeconds exceeds valid date range.');
+        }
+        expiresAt = expiry.toISOString();
+      }
+    }
+    const claim: Claim = {
+      id: randomUUID(),
+      target,
+      agent,
+      ...(input.note ? { note: input.note } : {}),
+      claimedAt: at.toISOString(),
+      ...(expiresAt !== undefined ? { expiresAt } : {}),
+    };
+    store.claims.push(claim);
+    await writeStoreToFile(filePath, store);
+    return { claim, contention };
+  });
 }
 
 /** A claim is active unless its lease (expiresAt) has passed. No expiry = active. */
@@ -163,12 +355,15 @@ export function isClaimActive(claim: Claim, now: Date = new Date()): boolean {
 
 /** Remove expired-lease claims. Returns the claims that were pruned. */
 export async function pruneClaims(rootPath: string, now: Date = new Date()): Promise<Claim[]> {
-  const store = await readStore(rootPath);
-  const pruned = store.claims.filter((c) => !isClaimActive(c, now));
-  if (pruned.length === 0) return [];
-  store.claims = store.claims.filter((c) => isClaimActive(c, now));
-  await writeStore(rootPath, store);
-  return pruned;
+  const filePath = await claimStorePath(rootPath);
+  return withClaimStoreLock(filePath, async () => {
+    const store = await readStoreFromFile(filePath);
+    const pruned = store.claims.filter((c) => !isClaimActive(c, now));
+    if (pruned.length === 0) return [];
+    store.claims = store.claims.filter((c) => isClaimActive(c, now));
+    await writeStoreToFile(filePath, store);
+    return pruned;
+  });
 }
 
 /**
@@ -179,18 +374,21 @@ export async function releaseClaim(
   rootPath: string,
   selector: { id?: string; target?: string; agent?: string },
 ): Promise<Claim[]> {
-  const store = await readStore(rootPath);
-  const target = selector.target !== undefined ? normalizeTarget(selector.target) : undefined;
-  const matches = (c: Claim): boolean => {
-    if (selector.id !== undefined) return c.id === selector.id;
-    if (target !== undefined)
-      return c.target === target && (selector.agent === undefined || c.agent === selector.agent);
-    if (selector.agent !== undefined) return c.agent === selector.agent;
-    return false;
-  };
-  const removed = store.claims.filter(matches);
-  if (removed.length === 0) return [];
-  store.claims = store.claims.filter((c) => !matches(c));
-  await writeStore(rootPath, store);
-  return removed;
+  const filePath = await claimStorePath(rootPath);
+  return withClaimStoreLock(filePath, async () => {
+    const store = await readStoreFromFile(filePath);
+    const target = selector.target !== undefined ? normalizeTarget(selector.target) : undefined;
+    const matches = (c: Claim): boolean => {
+      if (selector.id !== undefined) return c.id === selector.id;
+      if (target !== undefined)
+        return c.target === target && (selector.agent === undefined || c.agent === selector.agent);
+      if (selector.agent !== undefined) return c.agent === selector.agent;
+      return false;
+    };
+    const removed = store.claims.filter(matches);
+    if (removed.length === 0) return [];
+    store.claims = store.claims.filter((c) => !matches(c));
+    await writeStoreToFile(filePath, store);
+    return removed;
+  });
 }

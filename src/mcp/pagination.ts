@@ -30,9 +30,20 @@ const MAX_PAGE_SIZE = 500;
  * returning stale offsets.
  */
 export function paginate<T>(items: T[], request: PageRequest, checksum: string): Page<T> {
-  const size = Math.max(1, Math.min(MAX_PAGE_SIZE, request.pageSize ?? DEFAULT_PAGE_SIZE));
+  const rawPageSize = request.pageSize;
+  const normalizedSize =
+    typeof rawPageSize === 'number' && Number.isFinite(rawPageSize)
+      ? Math.floor(rawPageSize)
+      : DEFAULT_PAGE_SIZE;
+  const size = Math.max(1, Math.min(MAX_PAGE_SIZE, normalizedSize));
   const decoded = decodeCursor(request.cursor);
-  const offset = decoded && decoded.checksum === checksum ? decoded.offset : 0;
+  const offset =
+    decoded &&
+    decoded.checksum === checksum &&
+    Number.isInteger(decoded.offset) &&
+    decoded.offset >= 0
+      ? decoded.offset
+      : 0;
 
   const slice = items.slice(offset, offset + size);
   const nextOffset = offset + slice.length;
@@ -60,7 +71,12 @@ export function decodeCursor(cursor?: string): DecodedCursor | null {
   try {
     const json = Buffer.from(cursor, 'base64').toString('utf-8');
     const parsed = JSON.parse(json) as DecodedCursor;
-    if (typeof parsed.offset !== 'number' || typeof parsed.checksum !== 'string') {
+    if (
+      typeof parsed.offset !== 'number' ||
+      !Number.isInteger(parsed.offset) ||
+      parsed.offset < 0 ||
+      typeof parsed.checksum !== 'string'
+    ) {
       return null;
     }
     return parsed;
@@ -82,6 +98,9 @@ export function listChecksum(items: unknown[]): string {
 /** Extract pageSize + cursor from MCP args, defaulting conservatively. */
 export function readPageParams(args: Record<string, unknown>): PageRequest {
   const cursor = typeof args.cursor === 'string' ? args.cursor : undefined;
-  const pageSize = typeof args.page_size === 'number' ? args.page_size : undefined;
+  const pageSize =
+    typeof args.page_size === 'number' && Number.isFinite(args.page_size)
+      ? Math.floor(args.page_size)
+      : undefined;
   return { cursor, pageSize };
 }

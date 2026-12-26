@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { computeSimulation } from '../../src/core/simulate.js';
+import { computeSimulation, formatRiskDelta } from '../../src/core/simulate.js';
 
 let tmp: string;
 
@@ -139,4 +139,19 @@ test('returns low-confidence evidence instead of pretending a vague plan is prec
     'No repo files matched the plan. Mention a file, symbol, command, package, or module name for a stronger simulation.',
   );
   expect(report.proofCommands).toContain('projscan assess --mode fix-first --format json');
+});
+
+test.each(['', '   '])('rejects empty or whitespace plan %j', async (plan) => {
+  await expect(computeSimulation(tmp, { plan })).rejects.toThrow(
+    'simulate requires a non-empty plan',
+  );
+});
+
+test('formatRiskDelta normalizes non-finite and negative values', () => {
+  expect(formatRiskDelta(4)).toBe('+4');
+  expect(formatRiskDelta(0)).toBe('+0');
+  expect(formatRiskDelta(-5)).toBe('-5');
+  expect(formatRiskDelta(Number.NaN)).toBe('+0');
+  expect(formatRiskDelta(Number.POSITIVE_INFINITY)).toBe('+0');
+  expect(formatRiskDelta(Number.NEGATIVE_INFINITY)).toBe('+0');
 });

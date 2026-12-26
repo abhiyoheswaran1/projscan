@@ -22,6 +22,9 @@ const PRIMARY_ARRAY_KEYS = [
   'importers',
   'files',
   'definedIn',
+  'issues',
+  'reachable',
+  'functions',
 ];
 
 export interface ContentBlock {
@@ -36,7 +39,10 @@ export interface ChunkOptions {
 }
 
 export function toContentBlocks(value: unknown, options: ChunkOptions = {}): ContentBlock[] {
-  const chunkSize = Math.max(1, options.chunkSize ?? DEFAULT_CHUNK_SIZE);
+  const chunkSize =
+    typeof options.chunkSize === 'number' && Number.isFinite(options.chunkSize)
+      ? Math.max(1, Math.floor(options.chunkSize))
+      : DEFAULT_CHUNK_SIZE;
   const minItemsToChunk = options.minItemsToChunk ?? chunkSize;
 
   if (!value || typeof value !== 'object' || Array.isArray(value)) {

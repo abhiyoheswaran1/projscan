@@ -1,4 +1,10 @@
-import { dispatchMcpRequest, type McpDispatchHandlers } from './serverDispatch.js';
+import {
+  dispatchMcpRequest,
+  fail,
+  JSONRPC_ERROR,
+  type JsonRpcResponse,
+  type McpDispatchHandlers,
+} from './serverDispatch.js';
 import { parseJsonRpcMessage } from './serverMessage.js';
 import type { McpServerHandle } from './serverTypes.js';
 
@@ -8,10 +14,20 @@ export function createMcpMessageHandler(
   return async function handleMessage(line: string): Promise<string | null> {
     const parsed = parseJsonRpcMessage(line);
     if (parsed.kind === 'empty') return null;
-    if (parsed.kind === 'error') return JSON.stringify(parsed.response);
+    if (parsed.kind === 'error') return serializeResponse(parsed.response);
 
     const response = await dispatchMcpRequest(parsed.request, dispatchHandlers);
     if (!response) return null;
-    return JSON.stringify(response);
+    return serializeResponse(response);
   };
+}
+
+function serializeResponse(response: JsonRpcResponse): string {
+  try {
+    return JSON.stringify(response);
+  } catch {
+    return JSON.stringify(
+      fail(response.id, JSONRPC_ERROR.InternalError, 'Failed to serialize response'),
+    );
+  }
 }

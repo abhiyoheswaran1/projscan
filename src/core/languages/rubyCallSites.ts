@@ -1,3 +1,5 @@
+import { walkNamed } from './treeWalk.js';
+
 /**
  * Extract call-site identifiers from a tree-sitter-ruby AST.
  *
@@ -22,18 +24,19 @@ export function extractRubyCallSites(root: TsNode): string[] {
   return [...seen];
 }
 
-function walk(node: TsNode, out: Set<string>): void {
-  if (node.type === 'call') {
-    const methodNode = node.childForFieldName?.('method') ?? findChild(node, 'identifier');
-    if (
-      methodNode &&
-      (methodNode.type === 'identifier' || methodNode.type === 'constant') &&
-      !REQUIRE_NAMES.has(methodNode.text)
-    ) {
-      out.add(methodNode.text);
+function walk(root: TsNode, out: Set<string>): void {
+  walkNamed(root, (node) => {
+    if (node.type === 'call') {
+      const methodNode = node.childForFieldName?.('method') ?? findChild(node, 'identifier');
+      if (
+        methodNode &&
+        (methodNode.type === 'identifier' || methodNode.type === 'constant') &&
+        !REQUIRE_NAMES.has(methodNode.text)
+      ) {
+        out.add(methodNode.text);
+      }
     }
-  }
-  for (const child of node.namedChildren) walk(child, out);
+  });
 }
 
 function findChild(node: TsNode, type: string): TsNode | null {

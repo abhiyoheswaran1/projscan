@@ -1,9 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import {
   suggestFixForIssue,
   syntheticIssue,
   previewSuggestionForIssue,
   findIssue,
+  readExcerpt,
 } from '../../src/core/fixSuggest.js';
 import type { Issue } from '../../src/types.js';
 
@@ -154,5 +158,44 @@ describe('syntheticIssue + findIssue', () => {
   it('findIssue returns matching issue', () => {
     const target = issue({ id: 'target' });
     expect(findIssue([issue({ id: 'a' }), target], 'target')).toBe(target);
+  });
+});
+
+describe('readExcerpt path containment (pass 071)', () => {
+  let root: string;
+  let outside: string;
+  let secretFile: string;
+
+  beforeEach(async () => {
+    root = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-excerpt-root-'));
+    outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-excerpt-out-'));
+    secretFile = path.join(outside, 'secret.txt');
+    await fs.writeFile(secretFile, 'line1\nsecret-line\nline3\n', 'utf-8');
+    await fs.writeFile(path.join(root, 'local.ts'), 'const a = 1;\nconst b = 2;\n', 'utf-8');
+  });
+
+  afterEach(async () => {
+    await fs.rm(root, { recursive: true, force: true });
+    await fs.rm(outside, { recursive: true, force: true });
+  });
+
+  it('reads a contained relative file', async () => {
+    const excerpt = await readExcerpt(root, { file: 'local.ts', line: 1 }, 1);
+    expect(excerpt).not.toBeNull();
+    expect(excerpt!.lines).toContain('const a = 1;');
+  });
+
+  it('returns null for absolute paths', async () => {
+    expect(await readExcerpt(root, { file: secretFile, line: 2 })).toBeNull();
+  });
+
+  it('returns null for .. traversal paths', async () => {
+    const relEscape = path.relative(root, secretFile);
+    expect(await readExcerpt(root, { file: relEscape, line: 2 })).toBeNull();
+  });
+
+  it('returns null for symlink-escaping paths', async () => {
+    await fs.symlink(secretFile, path.join(root, 'escape.txt'));
+    expect(await readExcerpt(root, { file: 'escape.txt', line: 2 })).toBeNull();
   });
 });

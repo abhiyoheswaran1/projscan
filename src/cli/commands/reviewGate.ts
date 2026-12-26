@@ -74,7 +74,7 @@ export function registerReviewGate(): void {
           printReviewGateConsole(report);
         }
 
-        if (shouldFailReviewGate(report, cmdOpts)) process.exit(1);
+        if (shouldFailReviewGate(report, cmdOpts)) process.exitCode = 1;
       } catch (err) {
         console.error(chalk.red(err instanceof Error ? err.message : String(err)));
         process.exit(1);

@@ -36,23 +36,29 @@ export function extractPhpExports(root: TsNode): AstExport[] {
   return exports;
 }
 
-function visit(node: TsNode, out: AstExport[], depth: number): void {
-  const kind = TOP_LEVEL_EXPORTS[node.type];
-  if (kind && depth === 0) {
-    const name = nameOf(node);
-    if (name) {
-      out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
+function visit(root: TsNode, out: AstExport[], depth: number): void {
+  const stack: TsNode[] = [root];
+  while (stack.length > 0) {
+    const node = stack.pop()!;
+    const kind = TOP_LEVEL_EXPORTS[node.type];
+    if (kind && depth === 0) {
+      const name = nameOf(node);
+      if (name) {
+        out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
+      }
+      continue;
     }
-    return;
-  }
-  // namespace_definition wraps further declarations; descend with the same
-  // depth so we still classify its top-level children as exports.
-  if (node.type === 'namespace_definition') {
-    const body = node.namedChildren.find(
-      (c) => c.type === 'declaration_list' || c.type === 'compound_statement',
-    );
-    if (body) {
-      for (const c of body.namedChildren) visit(c, out, depth);
+    // namespace_definition wraps further declarations; descend with the same
+    // depth so we still classify its top-level children as exports.
+    if (node.type === 'namespace_definition') {
+      const body = node.namedChildren.find(
+        (c) => c.type === 'declaration_list' || c.type === 'compound_statement',
+      );
+      if (body) {
+        for (let i = body.namedChildren.length - 1; i >= 0; i--) {
+          stack.push(body.namedChildren[i]);
+        }
+      }
     }
   }
 }

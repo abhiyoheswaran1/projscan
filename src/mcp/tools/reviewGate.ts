@@ -53,7 +53,7 @@ export const reviewGateTool: McpTool = {
     },
   },
   handler: async (args, rootPath) => {
-    const feedbackPath = stringArg(args.feedback_path);
+    const feedbackPath = stringArg(args.feedback_path, 'feedback_path');
     if (feedbackPath !== undefined) {
       await resolveContainedReadPath(rootPath, feedbackPath, {
         rejectAbsolute: true,
@@ -63,23 +63,28 @@ export const reviewGateTool: McpTool = {
     const { config } = await loadConfig(rootPath);
     return {
       reviewGate: await computeReviewGate(rootPath, {
-        intent: stringArg(args.intent),
-        contractPath: stringArg(args.contract_path),
-        saveContractPath: stringArg(args.save_contract_path),
-        outputPassportPath: stringArg(args.output_passport_path),
-        outputPath: stringArg(args.output_path),
+        intent: stringArg(args.intent, 'intent'),
+        contractPath: stringArg(args.contract_path, 'contract_path'),
+        saveContractPath: stringArg(args.save_contract_path, 'save_contract_path'),
+        outputPassportPath: stringArg(args.output_passport_path, 'output_passport_path'),
+        outputPath: stringArg(args.output_path, 'output_path'),
         maxFiles: finiteNumberArg(args.max_files),
         feedbackPath,
-        baseRef: stringArg(args.base_ref),
-        ledgerPath: stringArg(args.ledger_path),
+        baseRef: stringArg(args.base_ref, 'base_ref'),
+        ledgerPath: stringArg(args.ledger_path, 'ledger_path'),
         proofRecipes: config.proofRecipes,
       }),
     };
   },
 };
 
-function stringArg(value: unknown): string | undefined {
-  return typeof value === 'string' ? value : undefined;
+function stringArg(value: unknown, label: string): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  if (value.includes('\0')) {
+    throw new Error(`${label} must not contain NUL bytes`);
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
 }
 
 function finiteNumberArg(value: unknown): number | undefined {

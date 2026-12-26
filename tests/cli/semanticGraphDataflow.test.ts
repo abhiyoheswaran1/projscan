@@ -73,6 +73,19 @@ test('semantic-graph answers a targeted importer query from the CLI', async () =
   );
 });
 
+test('semantic-graph --query emits parseable JSON without --format json or --quiet', async () => {
+  const result = await runCli(['semantic-graph', '--query', 'importers', '--file', 'src/util.ts']);
+
+  expect(result.exitCode).toBe(0);
+  const payload = JSON.parse(result.stdout);
+  expect(payload).toEqual(
+    expect.objectContaining({
+      file: 'src/util.ts',
+      importers: expect.arrayContaining(['src/bridge.ts']),
+    }),
+  );
+});
+
 test('dataflow renders bridge risk JSON', async () => {
   const result = await runCli(['dataflow', '--format', 'json', '--quiet']);
 
@@ -82,6 +95,97 @@ test('dataflow renders bridge risk JSON', async () => {
   expect(payload.risks).toEqual(
     expect.arrayContaining([expect.objectContaining({ kind: 'bridge', bridgeFn: 'bridge' })]),
   );
+});
+
+test('dataflow console output prints footer when risks are capped by --max-risks', async () => {
+  await fs.writeFile(
+    path.join(tmp, 'src', 'extra.ts'),
+    `import { exec } from 'child_process';
+
+export function directRisk() {
+  exec(process.env.EXTRA ?? 'echo ok');
+}
+`,
+  );
+  const result = await runCli(['dataflow', '--max-risks', '1', '--quiet']);
+
+  expect(result.exitCode).toBe(0);
+  expect(result.stdout).toMatch(/risk\(s\) detected:/);
+  expect(result.stdout).toContain('more (raise --max-risks to see them).');
+});
+
+test('dataflow console output surfaces traversal truncation when riskCount is 0', async () => {
+  await fs.rm(path.join(tmp, 'src', 'bridge.ts'));
+  const hops = 14;
+  const lines = [
+    `import { exec } from 'child_process';`,
+    `export function entry() { return step1(process.env.SECRET); }`,
+  ];
+  for (let i = 1; i < hops; i += 1) {
+    lines.push(`function step${i}(v: unknown) { return step${i + 1}(v); }`);
+  }
+  lines.push(`function step${hops}(v: unknown) { exec(String(v)); }`);
+  await fs.writeFile(path.join(tmp, 'src', 'deep.ts'), lines.join('\n') + '\n');
+
+  const result = await runCli(['dataflow', '--quiet']);
+
+  expect(result.exitCode).toBe(0);
+  expect(result.stdout).toContain('No dataflow risks detected.');
+  expect(result.stdout).toContain('Traversal truncated');
+  expect(result.stdout).toContain('max depth 12');
+  expect(result.stdout).toContain('entry');
+});
+
+test('dataflow forwards --include-tests, --include-broad-file-io, and --include-generated', async () => {
+  await fs.mkdir(path.join(tmp, 'tests'), { recursive: true });
+  await fs.writeFile(
+    path.join(tmp, 'tests', 'sample.test.ts'),
+    `import { exec } from 'child_process';
+export function testRisk() {
+  exec(process.env.TEST_SECRET ?? 'echo ok');
+}
+`,
+  );
+  await fs.writeFile(
+    path.join(tmp, 'src', 'io.ts'),
+    `import { readFileSync, writeFileSync } from 'node:fs';
+export function ioRisk() {
+  const data = readFileSync('/tmp/in', 'utf-8');
+  writeFileSync('/tmp/out', data);
+}
+`,
+  );
+  await fs.mkdir(path.join(tmp, 'src', 'generated'), { recursive: true });
+  await fs.writeFile(
+    path.join(tmp, 'src', 'generated', 'gen.ts'),
+    `import { exec } from 'child_process';
+export function genRisk() {
+  exec(process.env.GEN_SECRET ?? 'echo ok');
+}
+`,
+  );
+
+  const baseline = JSON.parse(
+    (await runCli(['dataflow', '--format', 'json', '--quiet'])).stdout,
+  );
+  expect(baseline.risks.some((r: { files: string[] }) => r.files.includes('tests/sample.test.ts'))).toBe(false);
+  expect(baseline.risks.some((r: { files: string[] }) => r.files.includes('src/io.ts'))).toBe(false);
+  expect(baseline.risks.some((r: { files: string[] }) => r.files.includes('src/generated/gen.ts'))).toBe(false);
+
+  const withTests = JSON.parse(
+    (await runCli(['dataflow', '--include-tests', '--format', 'json', '--quiet'])).stdout,
+  );
+  expect(withTests.risks.some((r: { files: string[] }) => r.files.includes('tests/sample.test.ts'))).toBe(true);
+
+  const withIo = JSON.parse(
+    (await runCli(['dataflow', '--include-broad-file-io', '--format', 'json', '--quiet'])).stdout,
+  );
+  expect(withIo.risks.some((r: { files: string[] }) => r.files.includes('src/io.ts'))).toBe(true);
+
+  const withGen = JSON.parse(
+    (await runCli(['dataflow', '--include-generated', '--format', 'json', '--quiet'])).stdout,
+  );
+  expect(withGen.risks.some((r: { files: string[] }) => r.files.includes('src/generated/gen.ts'))).toBe(true);
 });
 
 async function runCli(

@@ -12,6 +12,16 @@ describe('parse', () => {
     expect(parse('>=3.4.5')).toEqual({ major: 3, minor: 4, patch: 5 });
   });
 
+  it('handles leading whitespace before range prefixes', () => {
+    expect(parse(' ^1.2.3')).toEqual({ major: 1, minor: 2, patch: 3 });
+    expect(parse(' >=1.2.3')).toEqual({ major: 1, minor: 2, patch: 3 });
+    expect(parse('\t~2.0.0 ')).toEqual({ major: 2, minor: 0, patch: 0 });
+  });
+
+  it('returns null for non-string inputs at runtime', () => {
+    expect(parse(123 as unknown as string)).toBeNull();
+  });
+
   it('strips v prefix', () => {
     expect(parse('v1.2.3')).toEqual({ major: 1, minor: 2, patch: 3 });
   });
@@ -52,5 +62,10 @@ describe('drift', () => {
     expect(drift(null, '1.0.0')).toBe('unknown');
     expect(drift('1.0.0', null)).toBe('unknown');
     expect(drift('latest', '1.0.0')).toBe('unknown');
+  });
+
+  it('handles leading whitespace before range prefixes', () => {
+    expect(drift(' ^1.2.3', ' >=1.3.0')).toBe('minor');
+    expect(drift(' >=1.2.3', ' ^2.0.0')).toBe('major');
   });
 });

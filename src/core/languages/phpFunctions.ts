@@ -1,4 +1,5 @@
 import type { FunctionInfo } from '../ast.js';
+import { pushNamedChildren, walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -35,52 +36,56 @@ export function extractPhpFunctions(root: TsNode): FunctionInfo[] {
   return out;
 }
 
-function walk(node: TsNode, ownerName: string | null, out: FunctionInfo[]): void {
-  // Containers that scope methods by their type name.
-  if (
-    node.type === 'class_declaration' ||
-    node.type === 'interface_declaration' ||
-    node.type === 'trait_declaration' ||
-    node.type === 'enum_declaration'
-  ) {
-    const nameNode = node.childForFieldName
-      ? node.childForFieldName('name')
-      : findChild(node, 'name');
-    const cls = nameNode?.text ?? ownerName;
-    const body = node.childForFieldName
-      ? node.childForFieldName('body')
-      : findChild(node, 'declaration_list');
-    if (body) {
-      for (const child of body.namedChildren) walk(child, cls, out);
+function walk(root: TsNode, initialOwnerName: string | null, out: FunctionInfo[]): void {
+  const stack: Array<{ node: TsNode; state: string | null }> = [
+    { node: root, state: initialOwnerName },
+  ];
+  while (stack.length > 0) {
+    const { node, state: ownerName } = stack.pop()!;
+    // Containers that scope methods by their type name.
+    if (
+      node.type === 'class_declaration' ||
+      node.type === 'interface_declaration' ||
+      node.type === 'trait_declaration' ||
+      node.type === 'enum_declaration'
+    ) {
+      const nameNode = node.childForFieldName
+        ? node.childForFieldName('name')
+        : findChild(node, 'name');
+      const cls = nameNode?.text ?? ownerName;
+      const body = node.childForFieldName
+        ? node.childForFieldName('body')
+        : findChild(node, 'declaration_list');
+      if (body) pushNamedChildren(stack, body, cls);
+      continue;
     }
-    return;
-  }
 
-  // namespace_definition wraps everything in a namespace { ... } block; descend.
-  if (node.type === 'namespace_definition') {
-    for (const child of node.namedChildren) walk(child, ownerName, out);
-    return;
-  }
-  if (node.type === 'declaration_list' || node.type === 'compound_statement') {
-    for (const child of node.namedChildren) walk(child, ownerName, out);
-    return;
-  }
+    // namespace_definition wraps everything in a namespace { ... } block; descend.
+    if (node.type === 'namespace_definition') {
+      pushNamedChildren(stack, node, ownerName);
+      continue;
+    }
+    if (node.type === 'declaration_list' || node.type === 'compound_statement') {
+      pushNamedChildren(stack, node, ownerName);
+      continue;
+    }
 
-  if (node.type === 'function_definition' || node.type === 'method_declaration') {
-    const nameNode = node.childForFieldName
-      ? node.childForFieldName('name')
-      : findChild(node, 'name');
-    const baseName = nameNode?.text ?? '<anonymous>';
-    const fnName =
-      ownerName && node.type === 'method_declaration' ? `${ownerName}.${baseName}` : baseName;
-    const line = node.startPosition.row + 1;
-    const endLine = node.endPosition.row + 1;
-    const { cc, callSites } = analyzeBody(node);
-    out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
-    return;
-  }
+    if (node.type === 'function_definition' || node.type === 'method_declaration') {
+      const nameNode = node.childForFieldName
+        ? node.childForFieldName('name')
+        : findChild(node, 'name');
+      const baseName = nameNode?.text ?? '<anonymous>';
+      const fnName =
+        ownerName && node.type === 'method_declaration' ? `${ownerName}.${baseName}` : baseName;
+      const line = node.startPosition.row + 1;
+      const endLine = node.endPosition.row + 1;
+      const { cc, callSites } = analyzeBody(node);
+      out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
+      continue;
+    }
 
-  for (const child of node.namedChildren) walk(child, ownerName, out);
+    pushNamedChildren(stack, node, ownerName);
+  }
 }
 
 function analyzeBody(fnNode: TsNode): { cc: number; callSites: string[] } {
@@ -146,20 +151,20 @@ function phpCalleeName(callNode: TsNode): string | null {
   }
 }
 
-function walkSkipNested(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) {
+function walkSkipNested(root: TsNode, visit: (n: TsNode) => void): void {
+  walkNamed(root, (node) => {
     if (
-      child.type === 'function_definition' ||
-      child.type === 'method_declaration' ||
-      child.type === 'anonymous_function_creation_expression' ||
-      child.type === 'arrow_function'
+      node !== root &&
+      (node.type === 'function_definition' ||
+        node.type === 'method_declaration' ||
+        node.type === 'anonymous_function_creation_expression' ||
+        node.type === 'arrow_function')
     ) {
       // Nested fn: skip so its decisions don't double-count into the parent.
-      continue;
+      return false;
     }
-    walkSkipNested(child, visit);
-  }
+    visit(node);
+  });
 }
 
 function findChild(node: TsNode, type: string): TsNode | null {

@@ -27,6 +27,7 @@ import {
   type PluginAnalyzerContext,
 } from './plugins.js';
 import { applyConfigToIssues, loadConfig } from '../utils/config.js';
+import { isRuleDisabled } from '../utils/configIssueRules.js';
 import type { DataflowReport, SemanticGraphReport } from '../types.js';
 import type { InlineRuleSuppression } from '../types/config.js';
 
@@ -37,6 +38,7 @@ type Checker = (rootPath: string, files: FileEntry[]) => Promise<Issue[]>;
 export interface IssueCollectionOptions {
   scanEnvValues?: boolean;
   useConfig?: boolean;
+  disableRules?: string[];
 }
 
 const checkers: Checker[] = [
@@ -114,7 +116,7 @@ export async function collectIssues(
   // Best-effort: any disk failure here is swallowed and does not affect
   // the returned issues. Await it so callers do not race hidden memory writes
   // during temp-root cleanup or MCP request shutdown.
-  await recordRunInMemory(rootPath, issues);
+  await recordRunInMemory(rootPath, issues, options.disableRules);
 
   return issues;
 }
@@ -205,11 +207,26 @@ function createPluginAnalyzerContext(rootPath: string, files: FileEntry[]): Plug
  * this run's rule ids, and persists. Errors are swallowed; the analyzer
  * pipeline never fails because of memory.
  */
-async function recordRunInMemory(rootPath: string, issues: Issue[]): Promise<void> {
+async function recordRunInMemory(
+  rootPath: string,
+  issues: Issue[],
+  disableRules?: string[],
+): Promise<void> {
   try {
     const memory = await loadMemory(rootPath);
     const ids = issues.map((i) => i.id).filter((id): id is string => typeof id === 'string');
-    recordRun(memory, ids);
+    const disabled = disableRules ?? [];
+    const suppressedIds = new Set<string>();
+    for (const rule of disabled) {
+      if (typeof rule === 'string' && !rule.endsWith('*')) suppressedIds.add(rule);
+    }
+    for (const id of ids) {
+      if (isRuleDisabled(id, disabled)) suppressedIds.add(id);
+    }
+    for (const ruleId of Object.keys(memory.rules)) {
+      if (isRuleDisabled(ruleId, disabled)) suppressedIds.add(ruleId);
+    }
+    recordRun(memory, ids, suppressedIds);
     await saveMemory(rootPath, memory);
   } catch {
     // best-effort

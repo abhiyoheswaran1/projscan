@@ -148,6 +148,150 @@ describe('detectWorkspaces', () => {
     expect(names).toContain('core');
     expect(names).toContain('web');
   });
+
+  it('does not follow directory symlink cycles or out-of-repo symlinks in collectPackages', async () => {
+    const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-outside-'));
+    try {
+      await writeJson('package.json', { name: 'root', workspaces: ['packages/**'] });
+      await writeJson('packages/a/package.json', { name: 'a' });
+      await fs.writeFile(
+        path.join(outsideDir, 'package.json'),
+        JSON.stringify({ name: 'external-leak' }),
+      );
+      await fs.symlink('..', path.join(tmp, 'packages/a/loop'));
+      await fs.symlink(outsideDir, path.join(tmp, 'packages/ext'));
+
+      const info = await detectWorkspaces(tmp);
+      expect(info.kind).toBe('npm');
+      expect(info.packages.map((p) => p.name).sort()).toEqual(['a', 'root']);
+    } finally {
+      await fs.rm(outsideDir, { recursive: true, force: true });
+    }
+  });
+
+  it('does not follow directory symlink cycles or out-of-repo symlinks in collectNxPackages', async () => {
+    const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-nx-outside-'));
+    try {
+      await writeJson('nx.json', {});
+      await writeJson('apps/web/project.json', { name: 'web' });
+      await fs.writeFile(
+        path.join(outsideDir, 'project.json'),
+        JSON.stringify({ name: 'external-nx' }),
+      );
+      await fs.symlink('..', path.join(tmp, 'apps/web/loop'));
+      await fs.symlink(outsideDir, path.join(tmp, 'apps/ext'));
+
+      const info = await detectWorkspaces(tmp);
+      expect(info.kind).toBe('nx');
+      expect(info.packages.map((p) => p.name)).toEqual(['web']);
+    } finally {
+      await fs.rm(outsideDir, { recursive: true, force: true });
+    }
+  });
+
+  it('handles malformed package.json and lerna.json workspace declarations without throwing', async () => {
+    await writeJson('package.json', ['not-an-object']);
+    expect(await detectWorkspaces(tmp)).toEqual({ kind: 'none', packages: [] });
+
+    await writeJson('package.json', { name: 'root', workspaces: ['packages/*', 123, '  ', null] });
+    await writeJson('packages/a/package.json', { name: 'a' });
+    await writeJson('packages/bad/package.json', ['array-pkg']);
+    const npmInfo = await detectWorkspaces(tmp);
+    expect(npmInfo.kind).toBe('npm');
+    expect(npmInfo.packages.map((p) => p.name).sort()).toEqual(['a', 'root']);
+
+    await fs.rm(path.join(tmp, 'package.json'));
+    await writeJson('lerna.json', { packages: 'packages/*' });
+    expect((await detectWorkspaces(tmp)).kind).toBe('none');
+
+    await writeJson('lerna.json', { packages: ['packages/*', 42, ''] });
+    const lernaInfo = await detectWorkspaces(tmp);
+    expect(lernaInfo.kind).toBe('lerna');
+    expect(lernaInfo.packages.map((p) => p.name)).toEqual(['a']);
+
+    await writeJson('lerna.json', { packages: [] });
+    await writeJson('package.json', { name: 'root' });
+    expect((await detectWorkspaces(tmp)).kind).toBe('none');
+  });
+
+  it('handles column-0 and inline YAML comments in pnpm-workspace.yaml', async () => {
+    await writeJson('package.json', { name: 'root' });
+    await writeText(
+      'pnpm-workspace.yaml',
+      [
+        'packages: # workspace globs',
+        '# column-0 comment should not end packages section',
+        "  - 'packages/*' # inline comment",
+        '  - apps/* # unquoted inline comment',
+        "  - 'tools/a#b'",
+        'onlyBuiltDependencies:',
+        "  - 'ignored-after-next-key'",
+      ].join('\n'),
+    );
+    await writeJson('packages/lib/package.json', { name: 'lib' });
+    await writeJson('apps/web/package.json', { name: 'web' });
+    await writeJson('tools/a#b/package.json', { name: 'hash-pkg' });
+    await writeJson('ignored-after-next-key/package.json', { name: 'nope' });
+
+    const info = await detectWorkspaces(tmp);
+    expect(info.kind).toBe('pnpm');
+    expect(info.packages.map((p) => p.name).sort()).toEqual(['hash-pkg', 'lib', 'root', 'web']);
+  });
+
+  it('does not detect pnpm when pnpm-workspace.yaml is empty, malformed, or packages: []', async () => {
+    await writeJson('package.json', { name: 'root' });
+    await writeText('pnpm-workspace.yaml', '');
+    expect((await detectWorkspaces(tmp)).kind).toBe('none');
+
+    await writeText('pnpm-workspace.yaml', 'packages: []\n');
+    expect((await detectWorkspaces(tmp)).kind).toBe('none');
+
+    await writeText('pnpm-workspace.yaml', 'packages: "not-a-list"\n');
+    expect((await detectWorkspaces(tmp)).kind).toBe('none');
+
+    await writeText('pnpm-workspace.yaml', '# just a comment\n');
+    expect((await detectWorkspaces(tmp)).kind).toBe('none');
+  });
+
+  it('normalizes ./ prefixes, deduplicates overlapping patterns, and keeps root once', async () => {
+    await writeJson('package.json', {
+      name: 'root',
+      workspaces: ['.', './', './packages/*', 'packages/a'],
+    });
+    await writeJson('packages/a/package.json', { name: 'a' });
+    const info = await detectWorkspaces(tmp);
+    expect(info.kind).toBe('npm');
+    expect(info.packages).toEqual([
+      { name: 'root', relativePath: '', version: undefined, isRoot: true },
+      { name: 'a', relativePath: 'packages/a', version: undefined, isRoot: false },
+    ]);
+  });
+
+  it('normalizes workspace.json root: "." and ./ paths without duplicating root', async () => {
+    await writeJson('nx.json', {});
+    await writeJson('workspace.json', {
+      projects: {
+        rootApp: '.',
+        dupWeb: './apps/web',
+      },
+    });
+    await writeJson('apps/web/project.json', { name: 'web' });
+
+    const noRootPkg = await detectWorkspaces(tmp);
+    expect(noRootPkg.kind).toBe('nx');
+    expect(noRootPkg.packages).toEqual([
+      { name: 'rootApp', relativePath: '', isRoot: true },
+      { name: 'web', relativePath: 'apps/web', isRoot: false },
+    ]);
+
+    await writeJson('package.json', { name: 'monorepo-root' });
+    const withRootPkg = await detectWorkspaces(tmp);
+    expect(withRootPkg.kind).toBe('nx');
+    expect(withRootPkg.packages).toEqual([
+      { name: 'monorepo-root', relativePath: '', version: undefined, isRoot: true },
+      { name: 'web', relativePath: 'apps/web', isRoot: false },
+    ]);
+  });
 });
 
 describe('findPackageForFile / filterFilesByPackage', () => {

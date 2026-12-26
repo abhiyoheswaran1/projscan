@@ -1,4 +1,5 @@
 import type { AstImport } from '../ast.js';
+import { walkNamed } from './treeWalk.js';
 
 /** Minimal tree-sitter node surface we depend on. */
 interface TsNode {
@@ -39,23 +40,24 @@ const DESCEND_TYPES = new Set([
   'block',
 ]);
 
-function visit(node: TsNode, out: AstImport[]): void {
-  for (const child of node.namedChildren) {
-    switch (child.type) {
+function visit(root: TsNode, out: AstImport[]): void {
+  walkNamed(root, (node) => {
+    if (node === root) return;
+    switch (node.type) {
       case 'import_statement':
-        handleImport(child, out);
-        break;
+        handleImport(node, out);
+        return false;
       case 'import_from_statement':
-        handleImportFrom(child, out);
-        break;
+        handleImportFrom(node, out);
+        return false;
       case 'future_import_statement':
         // Language pragma, not a real dependency.
-        break;
+        return false;
       default:
-        if (DESCEND_TYPES.has(child.type)) visit(child, out);
+        if (!DESCEND_TYPES.has(node.type)) return false;
         break;
     }
-  }
+  });
 }
 
 function handleImport(node: TsNode, out: AstImport[]): void {

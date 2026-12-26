@@ -398,6 +398,39 @@ test('review-gate falls back to cwd when run inside a non-git directory without 
   }
 });
 
+test('review-gate emits complete valid JSON with exitCode 1 when --fail-on-needs-proof triggers on large output', async () => {
+  // Generate enough recipes/context so the serialized JSON report easily exceeds a 64 KB pipe buffer.
+  const largeRecipes = Array.from({ length: 160 }, (_, idx) => ({
+    id: `large-proof-recipe-${idx}`,
+    matches: ['src/billing/**'],
+    requiredCommands: [`npm run test:billing`],
+    requiredReviewers: [`@billing-team-${idx}`],
+    forbiddenFiles: ['src/billing/paymentGateway.ts'],
+    reason: `Large review-gate output padding entry ${idx}: ${'x'.repeat(240)}`,
+  }));
+  await fs.writeFile(
+    path.join(tmp, '.projscanrc.json'),
+    `${JSON.stringify({ proofRecipes: largeRecipes }, null, 2)}\n`,
+  );
+
+  const result = await runCli([
+    'review-gate',
+    '--intent',
+    'is my agent allowed to change billing retry logic?',
+    '--format',
+    'json',
+    '--fail-on-needs-proof',
+    '--quiet',
+  ]);
+
+  expect(result.exitCode).toBe(1);
+  expect(result.stdout.length).toBeGreaterThan(64 * 1024);
+  const report = JSON.parse(result.stdout);
+  expect(report.kind).toBe('review-gate');
+  expect(report.decision.allowReview).toBe(false);
+  expect(['needs-proof', 'drifted', 'blocked']).toContain(report.status);
+});
+
 async function git(args: string[]): Promise<void> {
   await execFileAsync('git', args, { cwd: tmp });
 }

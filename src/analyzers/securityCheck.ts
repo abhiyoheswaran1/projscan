@@ -44,7 +44,7 @@ const SECRET_PATTERNS: { name: string; pattern: RegExp }[] = [
   { name: 'Stripe Secret Key', pattern: /sk_(?:live|test)_[A-Za-z0-9]{24,}/ },
   { name: 'Stripe Webhook Secret', pattern: /whsec_[A-Za-z0-9]{24,}/ },
   { name: 'Slack Token', pattern: /xox[bpras]-[A-Za-z0-9-]+/ },
-  { name: 'Private Key', pattern: /-----BEGIN (?:RSA |EC |DSA )?PRIVATE KEY-----/ },
+  { name: 'Private Key', pattern: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/ },
   {
     name: 'Generic Secret',
     pattern: /(?:password|secret|api_key|apikey|token|auth)\s*[=:]\s*['"]([^'"]{8,})['"]/i,
@@ -110,7 +110,8 @@ export async function check(
     (f) =>
       f.sizeBytes <= MAX_FILE_SIZE &&
       (options.scanEnvValues === true || !isEnvLikeFile(f.relativePath)) &&
-      (SCANNABLE_EXTENSIONS.has(f.extension) || path.basename(f.relativePath).startsWith('.env')),
+      (SCANNABLE_EXTENSIONS.has(f.extension.toLowerCase()) ||
+        path.basename(f.relativePath).startsWith('.env')),
   );
 
   // 1.9+ — was Promise.all unbounded; on a 50K-file repo that opens
@@ -121,7 +122,7 @@ export async function check(
   );
 
   for (const result of scanResults) {
-    if (result) issues.push(result);
+    issues.push(...result);
   }
 
   // Detection 4: Missing .gitignore .env pattern
@@ -155,7 +156,8 @@ export async function check(
   return issues;
 }
 
-async function scanFileForSecrets(file: FileEntry): Promise<Issue | null> {
+async function scanFileForSecrets(file: FileEntry): Promise<Issue[]> {
+  const issues: Issue[] = [];
   try {
     const content = await fs.readFile(file.absolutePath, 'utf-8');
 
@@ -163,22 +165,32 @@ async function scanFileForSecrets(file: FileEntry): Promise<Issue | null> {
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index] ?? '';
       if (isCommentOnlyLine(line)) continue;
-      for (const { name, pattern } of SECRET_PATTERNS) {
-        const match = pattern.exec(line);
-        if (!match || isBenignSecretMatch(name, match, line, content)) continue;
-        return {
-          id: 'hardcoded-secret',
-          title: `Potential ${name} detected in ${file.relativePath}`,
-          description: `The file "${file.relativePath}" appears to contain a hardcoded secret. Move it to environment variables.`,
-          severity: 'error',
-          category: 'security',
-          fixAvailable: false,
-          locations: [{ file: file.relativePath, line: index + 1 }],
-        };
-      }
+      const secretName = findSecretNameOnLine(line, content);
+      if (!secretName) continue;
+      issues.push({
+        id: 'hardcoded-secret',
+        title: `Potential ${secretName} detected in ${file.relativePath}`,
+        description: `The file "${file.relativePath}" appears to contain a hardcoded secret. Move it to environment variables.`,
+        severity: 'error',
+        category: 'security',
+        fixAvailable: false,
+        locations: [{ file: file.relativePath, line: index + 1 }],
+      });
     }
   } catch {
     // Skip files that can't be read
+  }
+  return issues;
+}
+
+function findSecretNameOnLine(line: string, content: string): string | null {
+  for (const { name, pattern } of SECRET_PATTERNS) {
+    const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
+    const globalPattern = new RegExp(pattern.source, flags);
+    for (const match of line.matchAll(globalPattern)) {
+      if (isBenignSecretMatch(name, match, line, content)) continue;
+      return name;
+    }
   }
   return null;
 }

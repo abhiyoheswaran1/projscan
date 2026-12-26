@@ -106,4 +106,108 @@ describe('parseCoverage', () => {
     expect(map.get('src/a.ts')).toBe(50);
     expect(map.get('nope')).toBeUndefined();
   });
+
+  it('normalizes relative ./ and Windows backslash paths against rootPath even when cwd differs', async () => {
+    const lcov = [
+      'SF:./src/a.ts',
+      'LF:10',
+      'LH:6',
+      'end_of_record',
+      'SF:src\\sub\\b.ts',
+      'LF:4',
+      'LH:2',
+      'end_of_record',
+      '',
+    ].join('\n');
+    await fs.writeFile(path.join(tmp, 'coverage', 'lcov.info'), lcov);
+
+    const originalCwd = process.cwd();
+    const otherDir = await makeTempDir();
+    try {
+      process.chdir(otherDir);
+      const report = await parseCoverage(tmp);
+      expect(report.available).toBe(true);
+      expect(report.files.map((f) => f.relativePath)).toEqual(['src/a.ts', 'src/sub/b.ts']);
+      expect(report.files[0].lineCoverage).toBe(60);
+      expect(report.files[1].lineCoverage).toBe(50);
+    } finally {
+      process.chdir(originalCwd);
+      await fs.rm(otherDir, { recursive: true, force: true });
+    }
+  });
+
+  it('flushes trailing LCOV records at EOF without end_of_record', async () => {
+    const lcov = ['SF:./src/first.ts', 'LF:10', 'LH:5', 'SF:./src/last.ts', 'LF:4', 'LH:3'].join(
+      '\n',
+    );
+    await fs.writeFile(path.join(tmp, 'coverage', 'lcov.info'), lcov);
+
+    const report = await parseCoverage(tmp);
+    expect(report.available).toBe(true);
+    expect(report.files).toHaveLength(2);
+    expect(report.files.find((f) => f.relativePath === 'src/first.ts')?.lineCoverage).toBe(50);
+    expect(report.files.find((f) => f.relativePath === 'src/last.ts')?.lineCoverage).toBe(75);
+  });
+
+  it('clamps negative LF/LH values in LCOV to zero', async () => {
+    const lcov = ['SF:./src/neg.ts', 'LF:-10', 'LH:-5', 'end_of_record'].join('\n');
+    await fs.writeFile(path.join(tmp, 'coverage', 'lcov.info'), lcov);
+
+    const report = await parseCoverage(tmp);
+    expect(report.available).toBe(true);
+    expect(report.files[0].linesFound).toBe(0);
+    expect(report.files[0].linesHit).toBe(0);
+    expect(report.files[0].lineCoverage).toBe(0);
+    expect(Number.isFinite(report.totalCoverage)).toBe(true);
+  });
+
+  it('fails to parse non-empty non-LCOV garbage text', async () => {
+    await fs.writeFile(path.join(tmp, 'coverage', 'lcov.info'), 'this is not valid lcov\n');
+
+    const report = await parseCoverage(tmp);
+    expect(report.available).toBe(false);
+    expect(report.reason).toMatch(/Failed to parse coverage\/lcov\.info/);
+  });
+
+  it('rejects non-object JSON payloads for coverage-final and coverage-summary', async () => {
+    for (const payload of ['[]', '"hello"', '42', 'null']) {
+      await fs.writeFile(path.join(tmp, 'coverage', 'coverage-final.json'), payload);
+      const finalReport = await parseCoverage(tmp);
+      expect(finalReport.available).toBe(false);
+      expect(finalReport.reason).toMatch(/Failed to parse coverage\/coverage-final\.json/);
+    }
+    await fs.rm(path.join(tmp, 'coverage', 'coverage-final.json'));
+
+    for (const payload of ['[]', '"hello"', '42', 'null']) {
+      await fs.writeFile(path.join(tmp, 'coverage', 'coverage-summary.json'), payload);
+      const summaryReport = await parseCoverage(tmp);
+      expect(summaryReport.available).toBe(false);
+      expect(summaryReport.reason).toMatch(/Failed to parse coverage\/coverage-summary\.json/);
+    }
+  });
+
+  it('guards coverage-summary.json against null/non-finite numeric fields', async () => {
+    await fs.writeFile(
+      path.join(tmp, 'coverage', 'coverage-summary.json'),
+      JSON.stringify({
+        'src/null-pct.ts': { lines: { total: 10, covered: 4, pct: null } },
+        'src/unknown-pct.ts': { lines: { total: 0, covered: 0, pct: 'Unknown' } },
+        'src/bad-counts.ts': { lines: { total: -5, covered: null, pct: -10 } },
+      }),
+    );
+
+    const report = await parseCoverage(tmp);
+    expect(report.available).toBe(true);
+    const nullPct = report.files.find((f) => f.relativePath === 'src/null-pct.ts');
+    expect(nullPct?.lineCoverage).toBe(40);
+
+    const unknownPct = report.files.find((f) => f.relativePath === 'src/unknown-pct.ts');
+    expect(unknownPct?.lineCoverage).toBe(0);
+
+    const badCounts = report.files.find((f) => f.relativePath === 'src/bad-counts.ts');
+    expect(badCounts?.linesFound).toBe(0);
+    expect(badCounts?.linesHit).toBe(0);
+    expect(badCounts?.lineCoverage).toBe(0);
+    expect(Number.isFinite(report.totalCoverage)).toBe(true);
+  });
 });

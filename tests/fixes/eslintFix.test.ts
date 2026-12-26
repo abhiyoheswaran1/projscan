@@ -1,22 +1,32 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import fs from 'node:fs/promises';
 import { eslintFix } from '../../src/fixes/eslintFix.js';
 
 vi.mock('node:child_process', () => ({
   execFileSync: vi.fn(),
 }));
 
-vi.mock('node:fs/promises');
+vi.mock('../../src/utils/atomicWrite.js', () => ({
+  atomicWriteFile: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('../../src/utils/containedPath.js', () => ({
+  resolveNoSymlinkPath: vi.fn(async (root: string, rel: string) => ({
+    absPath: `${root}/${rel}`,
+    rootReal: root,
+    stat: null,
+  })),
+}));
 
 vi.mock('../../src/utils/fileHelpers.js', () => ({
   fileExists: vi.fn(),
 }));
 
 import { execFileSync } from 'node:child_process';
+import { atomicWriteFile } from '../../src/utils/atomicWrite.js';
 import { fileExists } from '../../src/utils/fileHelpers.js';
 
 describe('eslintFix', () => {
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('has correct metadata', () => {
     expect(eslintFix.id).toBe('add-eslint');
@@ -25,7 +35,6 @@ describe('eslintFix', () => {
 
   it('installs eslint with TypeScript plugins when tsconfig exists', async () => {
     vi.mocked(fileExists).mockResolvedValue(true);
-    vi.mocked(fs.writeFile).mockResolvedValue();
 
     await eslintFix.apply('/proj');
 
@@ -36,7 +45,6 @@ describe('eslintFix', () => {
 
   it('installs only eslint via execFile (no shell) when no tsconfig', async () => {
     vi.mocked(fileExists).mockResolvedValue(false);
-    vi.mocked(fs.writeFile).mockResolvedValue();
 
     await eslintFix.apply('/proj');
 
@@ -53,7 +61,6 @@ describe('eslintFix', () => {
   // --ignore-scripts blocks lifecycle-script RCE from a hostile scanned repo.
   it('always passes --ignore-scripts so a hostile repo cannot run lifecycle scripts', async () => {
     vi.mocked(fileExists).mockResolvedValue(false);
-    vi.mocked(fs.writeFile).mockResolvedValue();
 
     await eslintFix.apply('/proj');
 
@@ -61,22 +68,19 @@ describe('eslintFix', () => {
     expect(args).toContain('--ignore-scripts');
   });
 
-  it('writes .eslintrc.json config file', async () => {
+  it('writes .eslintrc.json config file atomically', async () => {
     vi.mocked(fileExists).mockResolvedValue(false);
-    vi.mocked(fs.writeFile).mockResolvedValue();
 
     await eslintFix.apply('/proj');
 
-    expect(fs.writeFile).toHaveBeenCalledWith(
+    expect(atomicWriteFile).toHaveBeenCalledWith(
       expect.stringContaining('.eslintrc.json'),
       expect.any(String),
-      'utf-8',
     );
   });
 
   it('uses 60s timeout on execFileSync', async () => {
     vi.mocked(fileExists).mockResolvedValue(false);
-    vi.mocked(fs.writeFile).mockResolvedValue();
 
     await eslintFix.apply('/proj');
 

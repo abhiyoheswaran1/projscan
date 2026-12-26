@@ -73,6 +73,58 @@ describe('reportPrDiffHtml', () => {
     expect(renderer).toBeDefined();
     expect(renderer!.cyclomaticComplexity).toBeLessThanOrEqual(4);
   });
+
+  it('escapes untrusted refs, shas, paths, and symbol names', async () => {
+    const payload = '<script>alert("x\'&")</script>';
+    const escaped = '&lt;script&gt;alert(&quot;x&#39;&amp;&quot;)&lt;/script&gt;';
+    const out = await captureStdout(() =>
+      reportPrDiffHtml(
+        makePrDiff({
+          base: { ref: payload, resolvedSha: '<b>"1234' },
+          head: { ref: payload, resolvedSha: '<i>\'567' },
+          filesAdded: [payload],
+          filesRemoved: [payload],
+          filesModified: [
+            {
+              relativePath: payload,
+              status: 'modified',
+              exportsAdded: [payload],
+              exportsRemoved: [payload],
+              exportsRenamed: [{ from: payload, to: payload }],
+              importsAdded: [payload],
+              importsRemoved: [payload],
+              callsAdded: [],
+              callsRemoved: [],
+              cyclomaticDelta: 1,
+              fanInDelta: 0,
+            },
+          ],
+          totalFilesChanged: 3,
+        }),
+      ),
+    );
+    expect(out).not.toContain(payload);
+    expect(out).not.toContain('<b>"1234');
+    expect(out).not.toContain("<i>'567");
+    expect(out).toContain('&lt;b&gt;&quot;12');
+    expect(out).toContain('&lt;i&gt;&#39;56');
+    expect(out).toContain(escaped);
+  });
+
+  it('renders overflow notices for added and removed file lists', async () => {
+    const out = await captureStdout(() =>
+      reportPrDiffHtml(
+        makePrDiff({
+          filesAdded: Array.from({ length: 102 }, (_, i) => `src/add${i}.ts`),
+          filesRemoved: Array.from({ length: 103 }, (_, i) => `src/rem${i}.ts`),
+          filesModified: [],
+          totalFilesChanged: 205,
+        }),
+      ),
+    );
+    expect(out).toContain('… and 2 more file(s)');
+    expect(out).toContain('… and 3 more file(s)');
+  });
 });
 
 function makePrDiff(overrides: Partial<PrDiffReport> = {}): PrDiffReport {

@@ -3,7 +3,8 @@ import { resolveContainedReadPath } from '../../utils/containedPath.js';
 import type { AssessMode } from '../../types/assess.js';
 import type { McpTool } from './_shared.js';
 
-const ASSESS_MODES = new Set<AssessMode>(['standard', 'fix-first', 'ship-readiness']);
+const ASSESS_MODE_LIST: readonly AssessMode[] = ['standard', 'fix-first', 'ship-readiness'];
+const ASSESS_MODES = new Set<AssessMode>(ASSESS_MODE_LIST);
 
 export const assessTool: McpTool = {
   name: 'projscan_assess',
@@ -18,6 +19,7 @@ export const assessTool: McpTool = {
       },
       mode: {
         type: 'string',
+        enum: ASSESS_MODE_LIST,
         description:
           'Assessment mode: standard, fix-first, or ship-readiness. fix-first returns the shortest action queue.',
       },
@@ -47,10 +49,7 @@ export const assessTool: McpTool = {
       assess: await computeAssess(rootPath, {
         goal: typeof args.goal === 'string' ? args.goal : undefined,
         mode: parseMode(args.mode),
-        maxCards:
-          typeof args.max_cards === 'number' && Number.isFinite(args.max_cards)
-            ? args.max_cards
-            : undefined,
+        maxCards: parseMaxCards(args.max_cards),
         feedbackPath,
       }),
     };
@@ -58,7 +57,19 @@ export const assessTool: McpTool = {
 };
 
 function parseMode(value: unknown): AssessMode | undefined {
-  return typeof value === 'string' && ASSESS_MODES.has(value as AssessMode)
-    ? (value as AssessMode)
-    : undefined;
+  if (value === undefined) return undefined;
+  if (typeof value === 'string' && ASSESS_MODES.has(value as AssessMode)) {
+    return value as AssessMode;
+  }
+  throw new Error(
+    `Unsupported mode ${String(value)}. Supported modes: ${ASSESS_MODE_LIST.join(', ')}`,
+  );
+}
+
+function parseMaxCards(value: unknown): number | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+    throw new Error('max_cards must be a positive integer');
+  }
+  return value;
 }

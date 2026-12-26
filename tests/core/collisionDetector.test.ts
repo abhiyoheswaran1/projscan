@@ -180,6 +180,20 @@ describe('detectCollisions', () => {
     expect(report.available).toBe(true);
     expect(report.collisions).toEqual([]);
   });
+
+  it('returns available=false with missing-ref reason when explicit baseRef does not exist', async () => {
+    // Dirty the main worktree to ensure uncommitted files do not mask the missing baseRef.
+    await fs.writeFile(
+      path.join(root, 'src', 'db.ts'),
+      'export function query(sql: string) { return sql.trim(); }\n',
+    );
+
+    const report = await detectCollisions(root, { baseRef: 'nonexistent-ref' });
+
+    expect(report.available).toBe(false);
+    expect(report.reason).toContain('ref not found: nonexistent-ref');
+    expect(report.collisions).toEqual([]);
+  });
 });
 
 describe('detectCollisions — transitive recall (opt-in)', () => {

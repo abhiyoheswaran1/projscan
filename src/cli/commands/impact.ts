@@ -1,5 +1,7 @@
+import path from 'node:path';
 import ora from 'ora';
 import chalk from 'chalk';
+import { InvalidArgumentError } from 'commander';
 
 import {
   program,
@@ -25,7 +27,7 @@ export function registerImpact(): void {
       'Transitive blast radius for a file (repo path) or symbol (--symbol). Cycle-safe; depth-bounded.',
     )
     .option('--symbol', 'treat <target> as a symbol (export) name instead of a file path')
-    .option('--max-distance <n>', 'BFS depth limit (default 10)', (v) => parseInt(v, 10))
+    .option('--max-distance <n>', 'BFS depth limit (default 10)', parsePositiveInt)
     .option(
       '--cross-repo',
       '1.6+: also include callers in sibling repos registered via `projscan workspace add` (symbol mode only)',
@@ -49,12 +51,12 @@ export function registerImpact(): void {
 
           const t = cmdOpts.symbol
             ? { kind: 'symbol' as const, value: target }
-            : { kind: 'file' as const, value: target };
+            : { kind: 'file' as const, value: normalizeImpactFileTarget(target) };
           const crossRepoGraphs = cmdOpts.crossRepo
             ? await buildCrossRepoGraphs(rootPath)
             : undefined;
           const report = computeImpact(graph, t, {
-            ...(cmdOpts.maxDistance ? { maxDistance: cmdOpts.maxDistance } : {}),
+            ...(cmdOpts.maxDistance !== undefined ? { maxDistance: cmdOpts.maxDistance } : {}),
             ...(crossRepoGraphs ? { crossRepoGraphs } : {}),
           });
 
@@ -97,4 +99,24 @@ async function buildCrossRepoGraphs(rootPath: string): Promise<Map<string, CodeG
     }
   }
   return out;
+}
+
+function normalizeImpactFileTarget(target: string): string {
+  const posix = target.replace(/\\/g, '/');
+  if (path.posix.isAbsolute(posix)) return target;
+  const normalized = path.posix.normalize(posix);
+  if (normalized === '..' || normalized.startsWith('../')) return target;
+  return normalized;
+}
+
+function parsePositiveInt(value: string): number {
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    throw new InvalidArgumentError('value must be a positive integer');
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+    throw new InvalidArgumentError('value must be a positive integer');
+  }
+  return parsed;
 }

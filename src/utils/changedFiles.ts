@@ -31,16 +31,27 @@ export interface ChangedFilesResult {
   gitCommonRoot?: string | null;
 }
 
+/** Reject git refs that start with `-` or contain ASCII control characters or whitespace. */
+export function isValidGitRef(ref: string): boolean {
+  if (typeof ref !== 'string' || ref.length === 0 || ref.startsWith('-')) return false;
+  // eslint-disable-next-line no-control-regex
+  return !/[\x00-\x1f\x7f]/.test(ref) && !/\s/.test(ref);
+}
+
 /**
  * Return files changed since a git base ref. Uses three-dot diff semantics
- * (merge-base…HEAD) to surface "new in this branch" changes. Falls back
+ * (merge-base…headRef) to surface "new in this branch" changes. Falls back
  * across a list of common base refs, then HEAD~1 if none exist.
+ *
+ * When an explicit headRef is supplied and is not 'HEAD', uncommitted
+ * working-tree changes are excluded so the result matches ref-to-ref diffs.
  *
  * Returned paths are relative (POSIX-style) to rootPath, matching FileEntry.relativePath.
  */
 export async function getChangedFiles(
   rootPath: string,
   explicitBaseRef?: string,
+  explicitHeadRef?: string,
 ): Promise<ChangedFilesResult> {
   const target = await resolveGitWorktreeTarget(rootPath).catch(() => null);
   const gitCwd = target?.effectiveWorktreePath ?? rootPath;
@@ -59,7 +70,49 @@ export async function getChangedFiles(
     );
   }
 
-  const explicit = Boolean(explicitBaseRef);
+  const explicitBase = explicitBaseRef !== undefined;
+  const explicitHead = explicitHeadRef !== undefined;
+  const headRef = explicitHeadRef ?? 'HEAD';
+
+  if (explicitBase && !isValidGitRef(explicitBaseRef)) {
+    return withTargetMetadata(
+      {
+        available: false,
+        reason: `invalid git ref: ${explicitBaseRef}`,
+        baseRef: null,
+        files: [],
+        uncommittedFiles: [],
+      },
+      target,
+    );
+  }
+  if (explicitHead && !isValidGitRef(explicitHeadRef)) {
+    return withTargetMetadata(
+      {
+        available: false,
+        reason: `invalid git ref: ${explicitHeadRef}`,
+        baseRef: null,
+        files: [],
+        uncommittedFiles: [],
+      },
+      target,
+    );
+  }
+  if (explicitHead && !(await refExists(gitCwd, headRef))) {
+    return withTargetMetadata(
+      {
+        available: false,
+        reason: `ref not found: ${headRef}`,
+        baseRef: null,
+        files: [],
+        uncommittedFiles: [],
+      },
+      target,
+    );
+  }
+
+  const explicit = explicitBase || explicitHead;
+  const includeUncommitted = !explicitHead || headRef === 'HEAD';
   const candidates = explicitBaseRef ? [explicitBaseRef] : [...DEFAULT_BASE_REFS, 'HEAD~1'];
   let lastError: string | null = null;
 
@@ -69,10 +122,10 @@ export async function getChangedFiles(
       lastError = `ref not found: ${ref}`;
       continue;
     }
-    const resolvesToHead = await refResolvesToHead(gitCwd, ref);
+    const resolvesToHead = await refResolvesToHead(gitCwd, ref, headRef);
     if (resolvesToHead) {
-      const reason = `base ref "${ref}" resolves to HEAD and would hide committed changes`;
-      if (explicit) {
+      const reason = `base ref "${ref}" resolves to ${headRef} and would hide committed changes`;
+      if (explicitBase) {
         return withTargetMetadata(
           {
           available: false,
@@ -88,7 +141,7 @@ export async function getChangedFiles(
       continue;
     }
     try {
-      const raw = await diffNames(gitCwd, ref);
+      const raw = await diffNames(gitCwd, ref, headRef, includeUncommitted);
       const files = scopeToSubdirectory(raw.files, subPrefix);
       const uncommittedFiles = scopeToSubdirectory(raw.uncommittedFiles, subPrefix);
       return withTargetMetadata(
@@ -120,17 +173,19 @@ export async function getChangedFiles(
     }
   }
 
-  // Last resort: include uncommitted changes only
-  try {
-    const files = scopeToSubdirectory(await statusNames(gitCwd), subPrefix);
-    if (files.length > 0) {
-      return withTargetMetadata(
-        { available: true, baseRef: '(working tree)', files, uncommittedFiles: files },
-        target,
-      );
+  // Last resort: include uncommitted changes only when no explicit ref was specified.
+  if (!explicit) {
+    try {
+      const files = scopeToSubdirectory(await statusNames(gitCwd), subPrefix);
+      if (files.length > 0) {
+        return withTargetMetadata(
+          { available: true, baseRef: '(working tree)', files, uncommittedFiles: files },
+          target,
+        );
+      }
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
     }
-  } catch (err) {
-    lastError = err instanceof Error ? err.message : String(err);
   }
 
   return withTargetMetadata(
@@ -176,10 +231,14 @@ function withTargetMetadata(
   };
 }
 
-async function refResolvesToHead(rootPath: string, ref: string): Promise<boolean> {
+async function refResolvesToHead(
+  rootPath: string,
+  ref: string,
+  headRef = 'HEAD',
+): Promise<boolean> {
   try {
     const [head, candidate] = await Promise.all([
-      resolveRef(rootPath, 'HEAD'),
+      resolveRef(rootPath, headRef),
       resolveRef(rootPath, ref),
     ]);
     return head === candidate;
@@ -189,9 +248,12 @@ async function refResolvesToHead(rootPath: string, ref: string): Promise<boolean
 }
 
 async function resolveRef(rootPath: string, ref: string): Promise<string> {
-  const { stdout } = await execFileAsync('git', ['rev-parse', '--verify', ref], {
-    cwd: rootPath,
-  });
+  if (!isValidGitRef(ref)) throw new Error(`invalid git ref: ${ref}`);
+  const { stdout } = await execFileAsync(
+    'git',
+    ['rev-parse', '--verify', '--end-of-options', ref],
+    { cwd: rootPath },
+  );
   return stdout.trim();
 }
 
@@ -205,8 +267,11 @@ async function isGitRepo(rootPath: string): Promise<boolean> {
 }
 
 async function refExists(rootPath: string, ref: string): Promise<boolean> {
+  if (!isValidGitRef(ref)) return false;
   try {
-    await execFileAsync('git', ['rev-parse', '--verify', '--quiet', ref], { cwd: rootPath });
+    await execFileAsync('git', ['rev-parse', '--verify', '--quiet', '--end-of-options', ref], {
+      cwd: rootPath,
+    });
     return true;
   } catch {
     return false;
@@ -216,19 +281,25 @@ async function refExists(rootPath: string, ref: string): Promise<boolean> {
 async function diffNames(
   rootPath: string,
   baseRef: string,
+  headRef = 'HEAD',
+  includeUncommitted = true,
 ): Promise<{ files: string[]; uncommittedFiles: string[] }> {
+  if (!isValidGitRef(baseRef)) throw new Error(`invalid git ref: ${baseRef}`);
+  if (!isValidGitRef(headRef)) throw new Error(`invalid git ref: ${headRef}`);
   const { stdout } = await execFileAsync(
     'git',
-    ['diff', '-z', '--name-only', `${baseRef}...HEAD`],
+    ['diff', '-z', '--name-only', '--end-of-options', `${baseRef}...${headRef}`, '--'],
     { cwd: rootPath, encoding: 'buffer', maxBuffer: 10 * 1024 * 1024 },
   );
 
   // Also include uncommitted changes so PR-style runs cover work-in-progress edits.
   let uncommitted: string[] = [];
-  try {
-    uncommitted = await statusNames(rootPath);
-  } catch {
-    // ignore
+  if (includeUncommitted) {
+    try {
+      uncommitted = await statusNames(rootPath);
+    } catch {
+      // ignore
+    }
   }
 
   const set = new Set<string>();

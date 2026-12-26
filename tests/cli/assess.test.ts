@@ -170,7 +170,7 @@ test('assess emits Baseframe assessment when --task-id and --intent are passed w
   expect(assessment.intent).toBe('Implement password reset');
 });
 
-test('assess fails instead of ignoring --task-id or --intent without the matching Baseframe option', async () => {
+test('assess fails instead of ignoring --task-id, --intent, or --replace-workflow without matching Baseframe options', async () => {
   const missingIntent = await runCli(['assess', '--task-id', 'task-only-20260626-01', '--quiet']);
   expect(missingIntent.exitCode).toBe(1);
   expect(missingIntent.stderr).toContain('requires --intent');
@@ -183,6 +183,75 @@ test('assess fails instead of ignoring --task-id or --intent without the matchin
   ]);
   expect(missingTaskId.exitCode).toBe(1);
   expect(missingTaskId.stderr).toContain('requires --task-id');
+
+  const replaceOnly = await runCli(['assess', '--replace-workflow', '--quiet']);
+  expect(replaceOnly.exitCode).toBe(1);
+  expect(replaceOnly.stderr).toContain('requires --intent');
+});
+
+test('assess fails without --replace-workflow on a conflicting or corrupt manifest and succeeds with --replace-workflow', async () => {
+  await fs.mkdir(path.join(tmp, '.baseframe'), { recursive: true });
+  const manifestPath = path.join(tmp, '.baseframe/agent-workflow.json');
+  await fs.writeFile(
+    manifestPath,
+    `${JSON.stringify(
+      {
+        schemaVersion: '1.0',
+        taskId: 'previous-task-20260626-01',
+        intent: 'Previous task',
+        createdAt: '2026-06-20T08:00:00.000Z',
+        updatedAt: '2026-06-20T09:00:00.000Z',
+        tools: { agentloopkit: { status: 'completed' } },
+      },
+      null,
+      2,
+    )}\n`,
+  );
+
+  const conflict = await runCli([
+    'assess',
+    '--intent',
+    'New task',
+    '--task-id',
+    'new-task-20260626-02',
+    '--emit-baseframe',
+    '--quiet',
+  ]);
+  expect(conflict.exitCode).toBe(1);
+  expect(conflict.stderr).toContain('previous-task-20260626-01');
+
+  await fs.writeFile(manifestPath, '{not json\n');
+  const corrupt = await runCli([
+    'assess',
+    '--intent',
+    'New task',
+    '--task-id',
+    'new-task-20260626-02',
+    '--emit-baseframe',
+    '--quiet',
+  ]);
+  expect(corrupt.exitCode).toBe(1);
+  expect(corrupt.stderr).toContain('Could not read workflow manifest');
+
+  const replaced = await runCli([
+    'assess',
+    '--intent',
+    'New task',
+    '--task-id',
+    'new-task-20260626-02',
+    '--emit-baseframe',
+    '--replace-workflow',
+    '--quiet',
+  ]);
+  expect(replaced.exitCode).toBe(0);
+  expect(replaced.stdout.trim()).toBe(
+    '.baseframe/evidence/new-task-20260626-02/projscan-assessment.json',
+  );
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf-8'));
+  expect(manifest.taskId).toBe('new-task-20260626-02');
+  expect(manifest.intent).toBe('New task');
+  expect(manifest.tools.agentloopkit).toBeUndefined();
+  expect(manifest.tools.projscan.status).toBe('completed');
 });
 
 test('assess rejects invalid Baseframe task IDs', async () => {

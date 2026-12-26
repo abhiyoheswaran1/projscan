@@ -490,11 +490,12 @@ async function readValidatedWorkflowManifest(
     throw new Error(`Existing workflow manifest is not a file: ${manifestPath}`);
   }
 
+  if (options.replaceWorkflow === true) {
+    return {};
+  }
+
   const existing = await readManifest(manifestPath);
   if (typeof existing.taskId === 'string' && existing.taskId !== taskId) {
-    if (options.replaceWorkflow === true) {
-      return {};
-    }
     throw new Error(
       `Workflow manifest already belongs to task ${existing.taskId}; refusing to mix task ${taskId}. Pass --replace-workflow (or remove .baseframe/agent-workflow.json) to start a new task.`,
     );
@@ -527,7 +528,10 @@ async function writeWorkflowManifest(input: {
     schemaVersion: '1.0',
     taskId: input.taskId,
     intent: input.intent,
-    createdAt: typeof existing.createdAt === 'string' ? existing.createdAt : input.updatedAt,
+    createdAt:
+      typeof existing.createdAt === 'string' && existing.createdAt.trim().length > 0
+        ? existing.createdAt
+        : input.updatedAt,
     updatedAt: input.updatedAt,
     tools: {
       ...existingTools,
@@ -546,6 +550,15 @@ async function readManifest(manifestPath: string): Promise<Record<string, unknow
   try {
     const parsed = JSON.parse(await fs.readFile(manifestPath, 'utf-8'));
     if (!isRecord(parsed)) throw new Error('workflow manifest must be a JSON object');
+    if (parsed.schemaVersion !== '1.0') {
+      throw new Error('workflow manifest schemaVersion must be "1.0"');
+    }
+    if (typeof parsed.taskId !== 'string' || !parsed.taskId.trim()) {
+      throw new Error('workflow manifest taskId must be a non-empty string');
+    }
+    if (parsed.tools !== undefined && !isRecord(parsed.tools)) {
+      throw new Error('workflow manifest tools must be a JSON object');
+    }
     return parsed;
   } catch (err) {
     throw new Error(

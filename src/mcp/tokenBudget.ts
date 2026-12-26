@@ -49,14 +49,26 @@ export function applyBudget<T>(value: T, options: BudgetOptions = {}): BudgetRes
 
   // Try trimming truncatable arrays progressively: halve each step.
   const paths = options.truncatablePaths ?? findArrayPaths(current);
-  if (paths.length === 0) {
+  const canTrimTopLevelArray = Array.isArray(current) && options.truncatablePaths === undefined;
+  const allowMapFallback = options.truncatablePaths === undefined && !Array.isArray(current);
+  const mapPaths = allowMapFallback ? findPrimitiveMapPaths(current) : [];
+  if (paths.length === 0 && !canTrimTopLevelArray && mapPaths.length === 0) {
     return { value: current, truncated: true, estimatedTokens: tokens };
   }
 
   let attempt = 0;
   while (tokens > maxTokens && attempt < 20) {
-    current = trimArrays(current, paths, 0.5);
-    serialized = safeStringify(current);
+    let next = trimArrays(current, paths, 0.5);
+    let nextSerialized = safeStringify(next);
+    if ((next === current || nextSerialized.length >= serialized.length) && mapPaths.length > 0) {
+      next = trimPrimitiveMaps(current, mapPaths, 0.5);
+      nextSerialized = safeStringify(next);
+    }
+    if (next === current || nextSerialized.length >= serialized.length) {
+      break;
+    }
+    current = next;
+    serialized = nextSerialized;
     tokens = estimateTokens(serialized);
     attempt++;
   }
@@ -118,32 +130,128 @@ export function attachCostSidecar(value: unknown, estimatedTokens: number): unkn
 }
 
 /**
- * Find top-level array field names - our convention is that MCP results
- * expose a primary array (hotspots, entries, findings, files) worth
- * trimming before scalar fields.
+ * Find top-level and nested (up to depth 2) array field paths using dot
+ * notation so tools with nested lists (e.g. `licenses.packages`,
+ * `sizes.packages`) respect `max_tokens` without duplicating truncation logic.
  */
-function findArrayPaths(value: unknown): string[] {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return [];
+function findArrayPaths(value: unknown, prefix = '', depth = 0): string[] {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || depth > 2) return [];
   const paths: string[] = [];
   for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
-    if (Array.isArray(v)) paths.push(key);
+    const full = prefix ? `${prefix}.${key}` : key;
+    if (Array.isArray(v)) {
+      paths.push(full);
+    } else if (depth < 2 && isPlainObject(v)) {
+      paths.push(...findArrayPaths(v, full, depth + 1));
+    }
   }
   return paths;
 }
 
 /**
- * Shrink arrays at the given paths by the factor (0–1). Preserves shape.
- * Returns a new object, does not mutate.
+ * Find flat primitive-valued record maps (e.g. `dependencies`,
+ * `devDependencies`, `licenses.byLicense`) that can be trimmed if array
+ * truncation alone is still over budget.
  */
-function trimArrays<T>(value: T, paths: string[], factor: number): T {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
-  const clone = { ...(value as Record<string, unknown>) };
-  for (const key of paths) {
-    const arr = clone[key];
-    if (Array.isArray(arr) && arr.length > 1) {
-      const keep = Math.max(1, Math.floor(arr.length * factor));
-      clone[key] = arr.slice(0, keep);
+function findPrimitiveMapPaths(value: unknown, prefix = '', depth = 0): string[] {
+  if (!isPlainObject(value) || depth > 2) return [];
+  const paths: string[] = [];
+  for (const [key, v] of Object.entries(value)) {
+    if (!isPlainObject(v)) continue;
+    const full = prefix ? `${prefix}.${key}` : key;
+    if (isPrimitiveMap(v)) {
+      if (Object.keys(v).length > 1) paths.push(full);
+    } else if (depth < 2) {
+      paths.push(...findPrimitiveMapPaths(v, full, depth + 1));
     }
   }
-  return clone as T;
+  return paths;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isPrimitiveMap(value: Record<string, unknown>): boolean {
+  const entries = Object.values(value);
+  return (
+    entries.length > 0 &&
+    entries.every(
+      (v) =>
+        v === null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean',
+    )
+  );
+}
+
+/**
+ * Shrink arrays at the given (optionally dotted) paths by the factor (0–1).
+ * Preserves shape. Returns a new object, does not mutate.
+ */
+function trimArrays<T>(value: T, paths: string[], factor: number): T {
+  if (Array.isArray(value)) {
+    if (value.length <= 1) return value;
+    const keep = Math.max(1, Math.floor(value.length * factor));
+    return value.slice(0, keep) as T;
+  }
+  if (!isPlainObject(value)) return value;
+  let current: Record<string, unknown> = value;
+  let changed = false;
+  for (const pathStr of paths) {
+    const segments = pathStr.split('.');
+    const next = updateAtPath(current, segments, (target) => {
+      if (Array.isArray(target) && target.length > 1) {
+        const keep = Math.max(1, Math.floor(target.length * factor));
+        return target.slice(0, keep);
+      }
+      return target;
+    });
+    if (next !== current) {
+      current = next;
+      changed = true;
+    }
+  }
+  return (changed ? current : value) as T;
+}
+
+/**
+ * Shrink primitive-valued map objects at the given dotted paths by factor.
+ */
+function trimPrimitiveMaps<T>(value: T, paths: string[], factor: number): T {
+  if (!isPlainObject(value)) return value;
+  let current: Record<string, unknown> = value;
+  let changed = false;
+  for (const pathStr of paths) {
+    const segments = pathStr.split('.');
+    const next = updateAtPath(current, segments, (target) => {
+      if (!isPlainObject(target)) return target;
+      const keys = Object.keys(target);
+      if (keys.length <= 1) return target;
+      const keep = Math.max(1, Math.floor(keys.length * factor));
+      return Object.fromEntries(keys.slice(0, keep).map((k) => [k, target[k]]));
+    });
+    if (next !== current) {
+      current = next;
+      changed = true;
+    }
+  }
+  return (changed ? current : value) as T;
+}
+
+function updateAtPath(
+  obj: Record<string, unknown>,
+  segments: string[],
+  updater: (target: unknown) => unknown,
+): Record<string, unknown> {
+  const [head, ...rest] = segments;
+  if (!head || !Object.hasOwn(obj, head)) return obj;
+  const existing = obj[head];
+  if (rest.length === 0) {
+    const updated = updater(existing);
+    if (updated === existing) return obj;
+    return { ...obj, [head]: updated };
+  }
+  if (!isPlainObject(existing)) return obj;
+  const updatedChild = updateAtPath(existing, rest, updater);
+  if (updatedChild === existing) return obj;
+  return { ...obj, [head]: updatedChild };
 }

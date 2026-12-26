@@ -75,6 +75,59 @@ test('preflight console labels scale-only caution as manual sign-off', async () 
   expect(result.stdout).not.toContain('caution: manual review sign-off');
 });
 
+test('preflight before_merge honors --head-ref for changedFiles and marks missing head-ref unavailable', async () => {
+  await git(['init', '-q']);
+  await git(['config', 'user.email', 'agent@example.com']);
+  await git(['config', 'user.name', 'Agent']);
+  await git(['add', '.']);
+  await git(['commit', '-q', '-m', 'c1']);
+
+  await fs.writeFile(path.join(tmp, 'src', 'c2.ts'), 'export const c2 = 2;\n');
+  await git(['add', '.']);
+  await git(['commit', '-q', '-m', 'c2']);
+
+  await fs.writeFile(path.join(tmp, 'src', 'c3.ts'), 'export const c3 = 3;\n');
+  await git(['add', '.']);
+  await git(['commit', '-q', '-m', 'c3']);
+
+  await fs.writeFile(path.join(tmp, 'src', 'wip.ts'), 'export const wip = true;\n');
+
+  const scoped = await runCli([
+    'preflight',
+    '--mode',
+    'before_merge',
+    '--base-ref',
+    'HEAD~2',
+    '--head-ref',
+    'HEAD~1',
+    '--format',
+    'json',
+    '--quiet',
+  ]);
+  expect(scoped.exitCode).toBe(0);
+  const scopedReport = JSON.parse(scoped.stdout);
+  expect(scopedReport.evidence.changedFiles.available).toBe(true);
+  expect(scopedReport.evidence.changedFiles.files).toEqual(['src/c2.ts']);
+
+  const missing = await runCli([
+    'preflight',
+    '--mode',
+    'before_merge',
+    '--base-ref',
+    'HEAD~2',
+    '--head-ref',
+    'nonexistent-head',
+    '--format',
+    'json',
+    '--quiet',
+  ]);
+  expect(missing.exitCode).toBe(0);
+  const missingReport = JSON.parse(missing.stdout);
+  expect(missingReport.evidence.changedFiles.available).toBe(false);
+  const check = missingReport.requiredChecks.find((c: { name: string }) => c.name === 'changed-files');
+  expect(check?.status).toBe('unavailable');
+});
+
 test('preflight rejects unsupported formats through the shared matrix', async () => {
   const result = await runCli(['preflight', '--format', 'sarif', '--quiet']);
 

@@ -23,8 +23,8 @@ export function registerTaint(): void {
     .description('Source-to-sink reachability over the call graph (1.6+)')
     .option('--source <name...>', 'add a custom source name (repeatable)')
     .option('--sink <name...>', 'add a custom sink name (repeatable)')
-    .option('--limit <n>', 'cap flows shown', '50')
-    .action(async (opts: { source?: string[]; sink?: string[]; limit?: string }) => {
+    .option('--limit <n>', 'cap flows shown', parsePositiveInt, 50)
+    .action(async (opts: { source?: string[]; sink?: string[]; limit?: number }) => {
       setupLogLevel();
       maybeCompactBanner();
       const rootPath = getRootPath();
@@ -35,7 +35,7 @@ export function registerTaint(): void {
         const graph = await buildCodeGraph(rootPath, scan.files);
         const sources = [...(config.taint?.sources ?? []), ...(opts.source ?? [])];
         const sinks = [...(config.taint?.sinks ?? []), ...(opts.sink ?? [])];
-        const limit = Math.max(1, Math.min(500, parseInt(opts.limit ?? '50', 10) || 50));
+        const limit = Math.max(1, Math.min(500, opts.limit ?? 50));
         const report = computeTaint(graph, { sources, sinks });
 
         if (format === 'json') {
@@ -44,7 +44,9 @@ export function registerTaint(): void {
               {
                 ...report,
                 flows: report.flows.slice(0, limit),
-                truncated: report.flows.length > limit,
+                truncated: report.available
+                  ? report.flows.length > limit || Boolean(report.truncated)
+                  : false,
               },
               null,
               2,
@@ -76,6 +78,7 @@ function renderTaint(report: TaintReport, limit: number): void {
         `  Effective sources: ${report.effectiveSources.length}; sinks: ${report.effectiveSinks.length}.`,
       ),
     );
+    printTaintTruncationNotice(report);
     return;
   }
   console.log(`  ${chalk.bold(report.flowCount)} flow(s) detected:`);
@@ -91,4 +94,23 @@ function renderTaint(report: TaintReport, limit: number): void {
   if (report.flowCount > limit) {
     console.log(chalk.dim(`  …and ${report.flowCount - limit} more (raise --limit to see them).`));
   }
+  printTaintTruncationNotice(report);
+}
+
+function printTaintTruncationNotice(report: TaintReport): void {
+  if (!report.truncated) return;
+  const sources = report.truncatedSources ?? [];
+  const depthText = report.maxDepth !== undefined ? ` (max depth ${report.maxDepth})` : '';
+  const detail = sources.length > 0 ? `: ${sources.join(', ')}` : '';
+  console.log(
+    chalk.yellow(`  ! Traversal truncated${depthText}${detail}. Deeper flows may exist.`),
+  );
+}
+
+function parsePositiveInt(value: string): number {
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    throw new Error('value must be a positive integer');
+  }
+  return parsed;
 }

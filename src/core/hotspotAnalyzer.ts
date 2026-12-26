@@ -28,7 +28,11 @@ export async function analyzeHotspots(
   issues: Issue[],
   options: HotspotOptions = {},
 ): Promise<HotspotReport> {
-  const limit = Math.max(1, Math.min(100, options.limit ?? 10));
+  const rawLimit =
+    typeof options.limit === 'number' && Number.isFinite(options.limit)
+      ? Math.floor(options.limit)
+      : 10;
+  const limit = Math.max(1, Math.min(200, rawLimit));
   const since = options.since ?? DEFAULT_SINCE;
 
   const isRepo = await isGitRepository(rootPath);

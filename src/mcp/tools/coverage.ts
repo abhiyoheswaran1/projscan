@@ -17,6 +17,14 @@ export const coverageTool: McpTool = {
         type: 'number',
         description: 'How many entries to return (default: 30, max: 200).',
       },
+      cursor: {
+        type: 'string',
+        description: 'Opaque cursor from a previous response.',
+      },
+      page_size: {
+        type: 'number',
+        description: 'Items per page (default 50, max 500).',
+      },
       max_tokens: {
         type: 'number',
         description:
@@ -29,19 +37,20 @@ export const coverageTool: McpTool = {
     const coverage = await parseCoverage(rootPath);
     const scan = await scanRepository(rootPath);
     const issues = await collectIssues(rootPath, scan.files);
-    const rawLimit = typeof args.limit === 'number' ? args.limit : 200;
-    const limit = Math.max(1, Math.min(500, rawLimit));
-    const hotspots = await analyzeHotspots(rootPath, scan.files, issues, {
+    const rawLimit =
+      typeof args.limit === 'number' && Number.isFinite(args.limit) ? Math.floor(args.limit) : 30;
+    const limit = Math.max(1, Math.min(200, rawLimit));
+    const passes = await resolvePackageFilter(rootPath, args);
+    const targetFiles = passes
+      ? scan.files.filter((f) => passes(f.relativePath))
+      : scan.files;
+    const hotspots = await analyzeHotspots(rootPath, targetFiles, issues, {
       limit,
       coverage: coverage.available ? coverageMap(coverage) : undefined,
     });
     const joined = joinCoverageWithHotspots(hotspots, coverage);
     if (!joined.available) return joined;
-    const passes = await resolvePackageFilter(rootPath, args);
-    const filteredEntries = passes
-      ? joined.entries.filter((e) => passes(e.relativePath))
-      : joined.entries;
-    const page = paginate(filteredEntries, readPageParams(args), listChecksum(filteredEntries));
+    const page = paginate(joined.entries, readPageParams(args), listChecksum(joined.entries));
     return {
       available: true,
       coverageSource: joined.coverageSource,

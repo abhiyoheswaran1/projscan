@@ -47,6 +47,49 @@ describe('mapWithConcurrency', () => {
     expect(maxInFlight).toBe(1);
   });
 
+  it('treats NaN concurrency as 1 (sequential) and returns all results', async () => {
+    let maxInFlight = 0;
+    let inFlight = 0;
+    const indices: number[] = [];
+    const result = await mapWithConcurrency([1, 2, 3], Number.NaN, async (n, i) => {
+      indices.push(i);
+      inFlight++;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise((r) => setTimeout(r, 1));
+      inFlight--;
+      return n;
+    });
+    expect(result).toEqual([1, 2, 3]);
+    expect(indices).toEqual([0, 1, 2]);
+    expect(maxInFlight).toBe(1);
+  });
+
+  it('floors fractional concurrency and avoids sparse holes', async () => {
+    const indices: number[] = [];
+    const result = await mapWithConcurrency([1, 2, 3], 1.5, async (n, i) => {
+      indices.push(i);
+      return n;
+    });
+    expect(result).toEqual([1, 2, 3]);
+    expect(indices).toEqual([0, 1, 2]);
+    expect(0 in result && 1 in result && 2 in result).toBe(true);
+    expect(Object.keys(result)).toEqual(['0', '1', '2']);
+  });
+
+  it('processes all items when concurrency is Infinity', async () => {
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const result = await mapWithConcurrency([1, 2, 3, 4], Infinity, async (n) => {
+      inFlight++;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise((r) => setTimeout(r, 5));
+      inFlight--;
+      return n * 2;
+    });
+    expect(result).toEqual([2, 4, 6, 8]);
+    expect(maxInFlight).toBe(4);
+  });
+
   it('propagates errors from a task in a batch', async () => {
     await expect(
       mapWithConcurrency([1, 2, 3], 2, async (n) => {

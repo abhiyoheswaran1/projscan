@@ -1,9 +1,10 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { buildCodeGraph, exportsOf, incrementallyUpdateGraph } from '../../src/core/codeGraph.js';
 import { scanRepository } from '../../src/core/repositoryScanner.js';
+import { pythonAdapter } from '../../src/core/languages/pythonAdapter.js';
 
 let tmp: string;
 
@@ -117,5 +118,21 @@ export function newApi() { return 2; }
     const graph = await buildCodeGraph(tmp, scan.files);
     const result = await incrementallyUpdateGraph(graph, tmp, []);
     expect(result).toBe(graph);
+  });
+
+  it('drops a file modified to exceed maxFileSize without reading or parsing it', async () => {
+    await write('src/mod.py', 'def hello():\n    return 1\n');
+    const scan = await scanRepository(tmp);
+    const graph = await buildCodeGraph(tmp, scan.files);
+    expect(graph.files.has('src/mod.py')).toBe(true);
+
+    const parseSpy = vi.spyOn(pythonAdapter, 'parse');
+    const oversized = '# ' + 'a'.repeat(1024 * 1024 + 32) + '\n';
+    await write('src/mod.py', oversized);
+
+    await incrementallyUpdateGraph(graph, tmp, ['src/mod.py']);
+    expect(graph.files.has('src/mod.py')).toBe(false);
+    expect(parseSpy).not.toHaveBeenCalled();
+    parseSpy.mockRestore();
   });
 });

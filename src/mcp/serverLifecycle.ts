@@ -17,21 +17,26 @@ export interface McpServerLifecycle {
 export function createMcpServerLifecycle(options: McpServerLifecycleOptions): McpServerLifecycle {
   let watchHandle: WatchHandle | null = null;
   let watchStartPromise: Promise<void> | null = null;
+  let closed = false;
+  let closePromise: Promise<void> | null = null;
 
   async function ensureFileWatcherStarted(): Promise<void> {
-    if (!options.watchEnabled) return;
+    if (!options.watchEnabled || closed) return;
     if (!watchStartPromise) watchStartPromise = startFileWatcher();
     await watchStartPromise;
   }
 
-  async function startFileWatcher(): Promise<void> {
-    if (!options.notify) return;
-    const notify = options.notify;
+  function startFileWatcher(): Promise<void> {
+    if (closed || !options.notify) return Promise.resolve();
+    return runFileWatcher(options.notify);
+  }
+
+  async function runFileWatcher(notify: (payload: string) => void): Promise<void> {
     watchHandle = startWatcher(options.rootPath, {
       onChange: async ({ paths, graph }) => {
         // The watcher fires once on startup with `paths: []` (the initial
         // graph build). Skip it; clients only care about deltas.
-        if (paths.length === 0) return;
+        if (closed || paths.length === 0) return;
         notify(
           JSON.stringify({
             jsonrpc: '2.0',
@@ -53,19 +58,18 @@ export function createMcpServerLifecycle(options: McpServerLifecycleOptions): Mc
     }
   }
 
-  async function close(): Promise<void> {
+  function close(): Promise<void> {
+    closed = true;
+    if (!closePromise) closePromise = runClose();
+    return closePromise;
+  }
+
+  async function runClose(): Promise<void> {
     const handle = watchHandle;
     watchHandle = null;
     if (handle) handle.close();
 
-    for (const cancel of options.toolWatches.values()) {
-      try {
-        cancel();
-      } catch {
-        // Best-effort: shutdown should continue after one bad cancel hook.
-      }
-    }
-    options.toolWatches.clear();
+    cancelToolWatches(options.toolWatches);
 
     if (watchStartPromise) {
       await watchStartPromise.catch(() => undefined);
@@ -76,4 +80,15 @@ export function createMcpServerLifecycle(options: McpServerLifecycleOptions): Mc
   }
 
   return { ensureFileWatcherStarted, close };
+}
+
+function cancelToolWatches(toolWatches: Map<string, () => void>): void {
+  for (const cancel of toolWatches.values()) {
+    try {
+      cancel();
+    } catch {
+      // Best-effort: shutdown should continue after one bad cancel hook.
+    }
+  }
+  toolWatches.clear();
 }

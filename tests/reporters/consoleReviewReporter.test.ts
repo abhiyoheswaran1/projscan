@@ -55,6 +55,115 @@ describe('consoleReviewReporter', () => {
     expect(reviewOut).toContain('Verdict: 👀 REVIEW');
     expect(okOut).toContain('Verdict: ✅ OK');
   });
+
+  it('handles NaN, Infinity, and undefined numeric metrics without throwing or leaking them', async () => {
+    const report = makeReview({
+      changedFiles: [
+        {
+          relativePath: 'src/undef.ts',
+          status: 'modified',
+          riskScore: undefined as unknown as number,
+          cyclomaticComplexity: undefined as unknown as number,
+          cyclomaticDelta: undefined as unknown as number,
+          exportsAdded: 0,
+          exportsRemoved: 0,
+          importsAdded: 0,
+          importsRemoved: 0,
+        },
+        {
+          relativePath: 'src/nan.ts',
+          status: 'added',
+          riskScore: Number.NaN,
+          cyclomaticComplexity: Number.NaN,
+          cyclomaticDelta: Number.NaN,
+          exportsAdded: 0,
+          exportsRemoved: 0,
+          importsAdded: 0,
+          importsRemoved: 0,
+        },
+        {
+          relativePath: 'src/inf.ts',
+          status: 'removed',
+          riskScore: Number.POSITIVE_INFINITY,
+          cyclomaticComplexity: Number.NEGATIVE_INFINITY,
+          cyclomaticDelta: Number.POSITIVE_INFINITY,
+          exportsAdded: 0,
+          exportsRemoved: 0,
+          importsAdded: 0,
+          importsRemoved: 0,
+        },
+      ],
+      riskyFunctions: [
+        {
+          file: 'src/undef.ts',
+          name: 'undefFn',
+          line: 1,
+          endLine: 5,
+          cyclomaticComplexity: undefined as unknown as number,
+          baseCc: undefined as unknown as number,
+          reason: 'added',
+        },
+        {
+          file: 'src/nan.ts',
+          name: 'nanFn',
+          line: 2,
+          endLine: 6,
+          cyclomaticComplexity: Number.NaN,
+          baseCc: Number.NaN,
+          reason: 'jumped',
+        },
+        {
+          file: 'src/inf.ts',
+          name: 'infFn',
+          line: 3,
+          endLine: 7,
+          cyclomaticComplexity: Number.POSITIVE_INFINITY,
+          baseCc: 5,
+          reason: 'crossed-threshold',
+        },
+      ],
+      newCycles: [],
+      dependencyChanges: [],
+    });
+
+    const out = stripAnsi(await captureStdout(() => reportReview(report)));
+
+    expect(out).not.toContain('NaN');
+    expect(out).not.toContain('Infinity');
+    expect(out).not.toContain('undefined');
+    expect(out).toContain('modified risk    -    CC   - (Δ   )  src/undef.ts');
+    expect(out).toContain('added    risk    -    CC   - (Δ   )  src/nan.ts');
+    expect(out).toContain('removed  risk    -    CC   - (Δ   )  src/inf.ts');
+    expect(out).toContain('CC   - undefFn  src/undef.ts:1 [added] (new)');
+    expect(out).toContain('CC   - nanFn  src/nan.ts:2 [jumped] (new)');
+    expect(out).toContain('CC   - infFn  src/inf.ts:3 [crossed-threshold] (5 → -)');
+  });
+
+  it('renders an available report with empty sections and null resolvedSha values', async () => {
+    const out = stripAnsi(
+      await captureStdout(() =>
+        reportReview(
+          makeReview({
+            base: { ref: 'main', resolvedSha: null },
+            head: { ref: 'feature/empty', resolvedSha: null },
+            changedFiles: [],
+            newCycles: [],
+            riskyFunctions: [],
+            dependencyChanges: [],
+            summary: [],
+            verdict: 'ok',
+          }),
+        ),
+      ),
+    );
+
+    expect(out).toContain('base main (?) → head feature/empty (?)');
+    expect(out).toContain('Verdict: ✅ OK');
+    expect(out).not.toContain('Changed files (top by risk):');
+    expect(out).not.toContain('New / expanded cycles');
+    expect(out).not.toContain('Risky functions');
+    expect(out).not.toContain('Dependency changes:');
+  });
 });
 
 function makeReview(overrides: Partial<ReviewReport> = {}): ReviewReport {

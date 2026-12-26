@@ -1,4 +1,5 @@
 import type { AstImport } from '../ast.js';
+import { walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -28,16 +29,14 @@ export function extractGoImports(root: TsNode): AstImport[] {
   return out;
 }
 
-function visit(node: TsNode, out: AstImport[]): void {
-  for (const child of node.namedChildren) {
-    if (child.type === 'import_declaration') {
-      handleImportDecl(child, out);
-    } else {
-      // Imports must be top-level in Go, but we still descend through any
-      // top-level wrappers (e.g. source_file).
-      visit(child, out);
+function visit(root: TsNode, out: AstImport[]): void {
+  walkNamed(root, (node) => {
+    if (node === root) return;
+    if (node.type === 'import_declaration') {
+      handleImportDecl(node, out);
+      return false;
     }
-  }
+  });
 }
 
 function handleImportDecl(node: TsNode, out: AstImport[]): void {

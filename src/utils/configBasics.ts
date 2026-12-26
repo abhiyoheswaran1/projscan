@@ -3,7 +3,7 @@ import { normalizeCiFailOn } from './ciFailOn.js';
 
 export function applyMinScore(obj: Record<string, unknown>, out: ProjscanConfig): void {
   if (typeof obj.minScore === 'number' && Number.isFinite(obj.minScore)) {
-    out.minScore = Math.max(0, Math.min(100, Math.floor(obj.minScore)));
+    out.minScore = Math.max(0, Math.min(100, obj.minScore));
   }
 }
 
@@ -30,12 +30,14 @@ export function applyDisableRules(obj: Record<string, unknown>, out: ProjscanCon
   );
 }
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 export function applySuppress(obj: Record<string, unknown>, out: ProjscanConfig): void {
   if (!obj.suppress || typeof obj.suppress !== 'object' || Array.isArray(obj.suppress)) return;
   const raw = obj.suppress as Record<string, unknown>;
   const suppress: Record<string, string[]> = {};
   for (const [rule, value] of Object.entries(raw)) {
-    if (!Array.isArray(value)) continue;
+    if (UNSAFE_KEYS.has(rule) || !Array.isArray(value)) continue;
     const patterns = value.filter((v): v is string => typeof v === 'string' && v.length > 0);
     if (patterns.length > 0) suppress[rule] = patterns;
   }

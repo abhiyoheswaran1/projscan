@@ -57,6 +57,16 @@ describe('architectureCheck', () => {
       const issues = await check('/proj', files);
       expect(issues.find((i) => i.id === `large-${name}-dir`)).toBeDefined();
     });
+
+    it('counts files in nested suspect directories only once', async () => {
+      const files = [
+        makeFile('README.md', 500),
+        makeFile('.editorconfig', 50),
+        ...utilsFiles(6, 'src/utils/shared'),
+      ];
+      const issues = await check('/proj', files);
+      expect(issues.filter((i) => i.id.startsWith('large-') && i.id.endsWith('-dir'))).toEqual([]);
+    });
   });
 
   describe('source directory organization', () => {

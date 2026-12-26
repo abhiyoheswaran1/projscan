@@ -2,6 +2,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import { renderSimulateMarkdown } from '../../src/cli/commands/simulate.js';
+import type { SimulateReport } from '../../src/types/simulate.js';
 import { spawnCli } from '../helpers/cli.js';
 
 const repoRoot = path.resolve(__dirname, '..', '..');
@@ -120,6 +122,97 @@ test('simulate requires a plan', async () => {
   expect(result.exitCode).toBe(1);
   expect(result.stdout).toBe('');
   expect(result.stderr).toContain('required option');
+});
+
+test.each(['', '   '])('simulate rejects empty or whitespace --plan %j in json and console modes', async (plan) => {
+  const jsonResult = await runCli(['simulate', '--plan', plan, '--format', 'json', '--quiet']);
+  expect(jsonResult.exitCode).toBe(1);
+  const payload = JSON.parse(jsonResult.stdout);
+  expect(payload).toEqual({ ok: false, error: 'simulate requires a non-empty plan' });
+
+  const consoleResult = await runCli(['simulate', '--plan', plan, '--quiet']);
+  expect(consoleResult.exitCode).toBe(1);
+  expect(consoleResult.stderr).toContain('simulate requires a non-empty plan');
+});
+
+test.each(['0', '-2', 'abc', '1.5', '2abc'])(
+  'simulate rejects invalid --max-files %s cleanly',
+  async (value) => {
+    const result = await runCli([
+      'simulate',
+      '--plan',
+      'split bugHunt.ts',
+      '--max-files',
+      value,
+      '--format',
+      'json',
+      '--quiet',
+    ]);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toContain('--max-files');
+    expect(result.stderr).toContain('value must be a positive integer');
+    expect(result.stderr).not.toMatch(/^\s+at\s+/m);
+  },
+);
+
+test('renderSimulateMarkdown formats non-finite and negative risk deltas safely', () => {
+  const makeAlternative = (
+    id: 'bounded-extraction' | 'test-first' | 'leave-unchanged',
+    riskDelta: number,
+  ) => ({
+    id,
+    title: id,
+    summary: 'summary',
+    riskDelta,
+    blastRadius: 1,
+    confidence: 'medium' as const,
+    proofCommands: ['npm test'],
+    reason: 'reason',
+    tradeoffs: ['tradeoff'],
+  });
+  const baseReport: SimulateReport = {
+    schemaVersion: 1,
+    plan: 'test plan',
+    verdict: 'worth-doing',
+    confidence: 'medium',
+    summary: 'summary',
+    filesLikelyTouched: [],
+    testsLikelyAffected: [],
+    contractsLikelyAffected: [],
+    riskDelta: {
+      baselineScore: 70,
+      projectedScore: 65,
+      delta: -5,
+      basis: ['test'],
+    },
+    rolloutPlan: [],
+    proofCommands: [],
+    evidence: [],
+    alternatives: [
+      makeAlternative('bounded-extraction', Number.NaN),
+      makeAlternative('test-first', Number.POSITIVE_INFINITY),
+      makeAlternative('leave-unchanged', Number.NEGATIVE_INFINITY),
+    ],
+    recommendedAlternative: makeAlternative('bounded-extraction', -3),
+    warnings: [],
+  };
+
+  const md = renderSimulateMarkdown(baseReport);
+  expect(md).toContain('- **Risk delta:** -5');
+  expect(md).not.toContain('+NaN');
+  expect(md).not.toContain('+Infinity');
+  expect(md).not.toContain('+-');
+
+  const nonFiniteTop = renderSimulateMarkdown({
+    ...baseReport,
+    riskDelta: { ...baseReport.riskDelta, delta: Number.NaN },
+  });
+  expect(nonFiniteTop).toContain('- **Risk delta:** +0');
+  expect(nonFiniteTop).not.toContain('+NaN');
+  expect(nonFiniteTop).not.toContain('+Infinity');
+  expect(nonFiniteTop).not.toContain('+-');
 });
 
 async function runCli(

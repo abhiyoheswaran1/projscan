@@ -70,4 +70,24 @@ describe('collectIssues trust config', () => {
     expect(secrets[0].locations?.[0]).toEqual({ file: 'src/real-secret.ts', line: 1 });
     expect(issues.find((issue) => issue.id === 'env-file-committed')).toBeDefined();
   });
+
+  it('does not let an inline suppression on line 1 hide a secret on line 2 of the same file', async () => {
+    await write(
+      'src/mixed-secrets.ts',
+      [
+        `const fixtureKey = "${FAKE_AWS_ACCESS_KEY}"; // projscan-ignore-line hardcoded-secret -- test fixture`,
+        `const leakedKey = "${FAKE_AWS_ACCESS_KEY}";`,
+      ].join('\n'),
+    );
+    const scan = await scanRepository(tmp);
+    const issues = await collectIssues(tmp, scan.files);
+    const secrets = issues.filter(
+      (issue) =>
+        issue.id === 'hardcoded-secret' &&
+        issue.locations?.[0]?.file === 'src/mixed-secrets.ts',
+    );
+
+    expect(secrets).toHaveLength(1);
+    expect(secrets[0].locations?.[0]).toEqual({ file: 'src/mixed-secrets.ts', line: 2 });
+  });
 });

@@ -26,20 +26,26 @@ export function issueRemediation(issue: Issue): string | undefined {
   return undefined;
 }
 
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
 export function formatIssueLocations(issue: Issue, maxLocations = 6): string | undefined {
   const locations = issue.locations ?? [];
   if (locations.length === 0) return undefined;
-  const shown = locations.slice(0, maxLocations).map(formatLocation);
+  const limit = isFiniteNumber(maxLocations) ? Math.max(0, Math.floor(maxLocations)) : 0;
+  if (limit === 0) return `(+${locations.length} more)`;
+  const shown = locations.slice(0, limit).map(formatLocation);
   const overflow = locations.length - shown.length;
   return overflow > 0 ? `${shown.join(', ')} (+${overflow} more)` : shown.join(', ');
 }
 
 function primaryLocation(issue: Issue): IssueLocation | undefined {
-  return issue.locations?.find((location) => typeof location.line === 'number') ?? issue.locations?.[0];
+  return issue.locations?.find((location) => isFiniteNumber(location.line)) ?? issue.locations?.[0];
 }
 
 function formatLocation(location: IssueLocation): string {
-  const line = typeof location.line === 'number' ? `:${location.line}` : '';
-  const column = typeof location.column === 'number' ? `:${location.column}` : '';
-  return `${location.file}${line}${column}`;
+  if (!isFiniteNumber(location.line)) return location.file;
+  const column = isFiniteNumber(location.column) ? `:${location.column}` : '';
+  return `${location.file}:${location.line}${column}`;
 }

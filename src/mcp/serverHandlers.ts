@@ -49,10 +49,9 @@ async function handleInitialize(
   rawParams: unknown,
   options: CreateMcpDispatchHandlersOptions,
 ): Promise<JsonRpcResponse> {
-  const params = (rawParams ?? {}) as { protocolVersion?: string };
-  const requested = params.protocolVersion;
-  const negotiated =
-    requested && SUPPORTED_PROTOCOL_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSION;
+  const params = asParamsObject(rawParams);
+  if (!params) return fail(id, JSONRPC_ERROR.InvalidParams, 'Invalid initialize params');
+  const negotiated = negotiateProtocolVersion(params.protocolVersion);
   await options.lifecycle.ensureFileWatcherStarted();
   return ok(id, {
     protocolVersion: negotiated,
@@ -74,19 +73,14 @@ async function handleToolsCall(
   rawParams: unknown,
   options: CreateMcpDispatchHandlersOptions,
 ): Promise<JsonRpcResponse> {
-  const params = (rawParams ?? {}) as {
-    name?: string;
-    arguments?: Record<string, unknown>;
-    _meta?: { progressToken?: string | number };
-  };
-  const name = params.name;
-  if (!name) return fail(id, JSONRPC_ERROR.InvalidParams, 'Missing tool name');
+  const parsed = validateToolCallParams(rawParams);
+  if (!parsed.ok) return fail(id, JSONRPC_ERROR.InvalidParams, parsed.message);
+  const { name, args, progressToken } = parsed;
   const handler = getToolHandler(name);
   if (!handler) return fail(id, JSONRPC_ERROR.MethodNotFound, `Unknown tool: ${name}`);
 
   try {
-    const args = params.arguments ?? {};
-    const emit = buildProgressEmitter(options.notify, params._meta?.progressToken);
+    const emit = buildProgressEmitter(options.notify, progressToken);
     const ctx = createToolContext(options.notify, options.toolWatches);
     const result = await withProgress(emit, () => handler(args, options.rootPath, ctx));
     const { payload, estimatedTokens } = applyToolBudgetAndCost(result, args);
@@ -109,10 +103,10 @@ async function handlePromptsGet(
   rawParams: unknown,
   rootPath: string,
 ): Promise<JsonRpcResponse> {
-  const params = (rawParams ?? {}) as { name?: string; arguments?: Record<string, unknown> };
-  if (!params.name) return fail(id, JSONRPC_ERROR.InvalidParams, 'Missing prompt name');
+  const parsed = validatePromptGetParams(rawParams);
+  if (!parsed.ok) return fail(id, JSONRPC_ERROR.InvalidParams, parsed.message);
   try {
-    const result = await getPrompt(params.name, params.arguments ?? {}, rootPath);
+    const result = await getPrompt(parsed.name, parsed.args, rootPath);
     return ok(id, result);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -125,13 +119,92 @@ async function handleResourcesRead(
   rawParams: unknown,
   rootPath: string,
 ): Promise<JsonRpcResponse> {
-  const params = (rawParams ?? {}) as { uri?: string };
-  if (!params.uri) return fail(id, JSONRPC_ERROR.InvalidParams, 'Missing resource uri');
+  const parsed = validateResourceReadParams(rawParams);
+  if (!parsed.ok) return fail(id, JSONRPC_ERROR.InvalidParams, parsed.message);
   try {
-    const content = await readResource(params.uri, rootPath);
+    const content = await readResource(parsed.uri, rootPath);
     return ok(id, { contents: [content] });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return fail(id, JSONRPC_ERROR.InvalidParams, message);
   }
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function asParamsObject(rawParams: unknown): Record<string, unknown> | null {
+  if (rawParams === undefined) return {};
+  return isPlainObject(rawParams) ? rawParams : null;
+}
+
+function asArgumentsObject(rawArgs: unknown): Record<string, unknown> | null {
+  if (rawArgs === undefined) return {};
+  return isPlainObject(rawArgs) ? rawArgs : null;
+}
+
+function negotiateProtocolVersion(requested: unknown): string {
+  return typeof requested === 'string' && SUPPORTED_PROTOCOL_VERSIONS.includes(requested)
+    ? requested
+    : PROTOCOL_VERSION;
+}
+
+function validateRequiredString(
+  value: unknown,
+  missingMessage: string,
+  invalidMessage: string,
+): { ok: true; value: string } | { ok: false; message: string } {
+  if (value === undefined || value === '') return { ok: false, message: missingMessage };
+  if (typeof value !== 'string') return { ok: false, message: invalidMessage };
+  return { ok: true, value };
+}
+
+function validateToolCallParams(
+  rawParams: unknown,
+):
+  | { ok: true; name: string; args: Record<string, unknown>; progressToken: unknown }
+  | { ok: false; message: string } {
+  const params = asParamsObject(rawParams);
+  if (!params) return { ok: false, message: 'Invalid tools/call params' };
+  const nameCheck = validateRequiredString(
+    params.name,
+    'Missing tool name',
+    'Tool name must be a non-empty string',
+  );
+  if (!nameCheck.ok) return nameCheck;
+  const args = asArgumentsObject(params.arguments);
+  if (!args) return { ok: false, message: 'Tool arguments must be an object' };
+  const meta = isPlainObject(params._meta) ? params._meta : undefined;
+  return { ok: true, name: nameCheck.value, args, progressToken: meta?.progressToken };
+}
+
+function validatePromptGetParams(
+  rawParams: unknown,
+): { ok: true; name: string; args: Record<string, unknown> } | { ok: false; message: string } {
+  const params = asParamsObject(rawParams);
+  if (!params) return { ok: false, message: 'Invalid prompts/get params' };
+  const nameCheck = validateRequiredString(
+    params.name,
+    'Missing prompt name',
+    'Prompt name must be a non-empty string',
+  );
+  if (!nameCheck.ok) return nameCheck;
+  const args = asArgumentsObject(params.arguments);
+  if (!args) return { ok: false, message: 'Prompt arguments must be an object' };
+  return { ok: true, name: nameCheck.value, args };
+}
+
+function validateResourceReadParams(
+  rawParams: unknown,
+): { ok: true; uri: string } | { ok: false; message: string } {
+  const params = asParamsObject(rawParams);
+  if (!params) return { ok: false, message: 'Invalid resources/read params' };
+  const uriCheck = validateRequiredString(
+    params.uri,
+    'Missing resource uri',
+    'Resource uri must be a non-empty string',
+  );
+  if (!uriCheck.ok) return uriCheck;
+  return { ok: true, uri: uriCheck.value };
 }

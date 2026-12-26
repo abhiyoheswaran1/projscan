@@ -1,5 +1,7 @@
 import type { ProjscanConfig, ReportPolicyPreset } from '../types/config.js';
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 export function applyReportPolicies(obj: Record<string, unknown>, out: ProjscanConfig): void {
   if (
     !obj.reportPolicies ||
@@ -13,7 +15,8 @@ export function applyReportPolicies(obj: Record<string, unknown>, out: ProjscanC
 
   for (const [rawName, rawPolicy] of Object.entries(raw)) {
     const name = rawName.trim();
-    const policy = name ? normalizeReportPolicy(rawPolicy) : null;
+    if (!name || UNSAFE_KEYS.has(name)) continue;
+    const policy = normalizeReportPolicy(rawPolicy);
     if (policy) policies[name] = policy;
   }
 

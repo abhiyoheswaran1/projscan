@@ -21,6 +21,7 @@ describe('fileWalker', () => {
   afterEach(async () => {
     if (tmpDir) {
       await fs.rm(tmpDir, { recursive: true, force: true });
+      tmpDir = '';
     }
   });
 
@@ -114,5 +115,94 @@ describe('fileWalker', () => {
     expect(patterns).toContain('**/.projscan-cache/**');
     expect(patterns).toContain('**/.projscan-memory/**');
     expect(patterns).toContain('**/.DS_Store');
+  });
+
+  it('should return an empty array for empty options.paths', async () => {
+    tmpDir = await createTmpDir();
+    await createFile(tmpDir, 'src/index.ts', 'export const a = 1;');
+
+    const files = await walkFiles(tmpDir, { paths: [] });
+    expect(files).toEqual([]);
+  });
+
+  it('should return an empty array for a non-existent rootPath', async () => {
+    const missing = path.join(os.tmpdir(), `projscan-missing-${Date.now()}`);
+    const files = await walkFiles(missing);
+    expect(files).toEqual([]);
+  });
+
+  it('should reject escaping and absolute entries in options.paths while preserving literal brackets and parens', async () => {
+    const parent = await createTmpDir();
+    tmpDir = parent;
+    const repoRoot = path.join(parent, 'repo');
+    const outsideFile = path.join(parent, 'outside.ts');
+
+    await createFile(repoRoot, 'src/app/[id]/page.tsx', 'export default 1;');
+    await createFile(repoRoot, 'src/app/(auth)/login/page.tsx', 'export default 2;');
+    await createFile(repoRoot, 'node_modules/pkg/index.js', 'module.exports = {};');
+    await createFile(parent, 'outside.ts', 'export const secret = true;');
+
+    const files = await walkFiles(repoRoot, {
+      paths: [
+        'src/app/[id]/page.tsx',
+        'src/app/(auth)/login/page.tsx',
+        'node_modules/pkg/index.js',
+        '../outside.ts',
+        'src/../../outside.ts',
+        '..\\outside.ts',
+        outsideFile,
+        'C:\\secret.ts',
+      ],
+    });
+
+    expect(files.map((f) => f.relativePath).sort()).toEqual([
+      'src/app/(auth)/login/page.tsx',
+      'src/app/[id]/page.tsx',
+    ]);
+  });
+
+  it('should not follow symlinked directories or symlink loops', async () => {
+    const parent = await createTmpDir();
+    tmpDir = parent;
+    const repoRoot = path.join(parent, 'repo');
+    const externalDir = path.join(parent, 'external');
+
+    await createFile(repoRoot, 'src/index.ts', 'export const ok = true;');
+    await createFile(externalDir, 'secret.ts', 'export const secret = true;');
+    await fs.symlink(externalDir, path.join(repoRoot, 'external-link'));
+    await fs.symlink(repoRoot, path.join(repoRoot, 'self-loop'));
+
+    const files = await walkFiles(repoRoot);
+    expect(files.map((f) => f.relativePath)).toEqual(['src/index.ts']);
+  });
+
+  it('should skip unreadable subdirectories when walking a readable root', async () => {
+    if (process.platform === 'win32' || process.getuid?.() === 0) return;
+    tmpDir = await createTmpDir();
+    await createFile(tmpDir, 'readable.ts', 'export const ok = true;');
+    const lockedDir = path.join(tmpDir, 'locked');
+    await createFile(lockedDir, 'hidden.ts', 'export const hidden = true;');
+    await fs.chmod(lockedDir, 0o000);
+
+    try {
+      const files = await walkFiles(tmpDir);
+      expect(files.map((f) => f.relativePath)).toEqual(['readable.ts']);
+    } finally {
+      await fs.chmod(lockedDir, 0o755);
+    }
+  });
+
+  it('should surface EACCES when rootPath itself is unreadable', async () => {
+    if (process.platform === 'win32' || process.getuid?.() === 0) return;
+    tmpDir = await createTmpDir();
+    const lockedRoot = path.join(tmpDir, 'locked-root');
+    await createFile(lockedRoot, 'index.ts', 'export const ok = true;');
+    await fs.chmod(lockedRoot, 0o000);
+
+    try {
+      await expect(walkFiles(lockedRoot)).rejects.toMatchObject({ code: 'EACCES' });
+    } finally {
+      await fs.chmod(lockedRoot, 0o755);
+    }
   });
 });

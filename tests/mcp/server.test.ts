@@ -131,5 +131,4 @@ describe('MCP server', () => {
       expect(response.error?.message).toContain(`Method not found: ${method}`);
     }
   });
-
 });

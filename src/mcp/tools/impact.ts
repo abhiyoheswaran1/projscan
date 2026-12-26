@@ -51,7 +51,10 @@ export const impactTool: McpTool = {
         '`file` and `symbol` are mutually exclusive — pass exactly one. Use `file` for file-level blast radius, `symbol` for symbol-level callers.',
       );
     }
-    const maxDistance = typeof args.max_distance === 'number' ? args.max_distance : undefined;
+    const maxDistance =
+      typeof args.max_distance === 'number' && Number.isFinite(args.max_distance)
+        ? Math.max(1, Math.floor(args.max_distance))
+        : undefined;
 
     emitProgress(0, 3, 'scanning repository');
     const scan = await scanRepository(rootPath);

@@ -88,4 +88,110 @@ describe('reportReviewHtml', () => {
     expect(renderer).toBeDefined();
     expect(renderer!.cyclomaticComplexity).toBeLessThanOrEqual(4);
   });
+
+  it('escapes untrusted review fields and allowlists CSS class tokens', async () => {
+    const payload = '<script>alert("x\'&")</script>';
+    const escaped = '&lt;script&gt;alert(&quot;x&#39;&amp;&quot;)&lt;/script&gt;';
+    const report = makeReviewReport({
+      base: { ref: payload, resolvedSha: '<b>"1234' },
+      head: { ref: payload, resolvedSha: '<i>\'567' },
+      verdict: 'block" onclick="evil' as 'block',
+      summary: [payload],
+      changedFiles: [
+        {
+          relativePath: payload,
+          status: 'added" onmouseover="x' as 'added',
+          riskScore: 10,
+          cyclomaticComplexity: 5,
+          cyclomaticDelta: 1,
+          exportsAdded: 0,
+          exportsRemoved: 0,
+          importsAdded: 0,
+          importsRemoved: 0,
+        },
+      ],
+      newCycles: [
+        {
+          classification: 'new" onclick="x' as 'new',
+          files: [payload],
+          size: 1,
+        },
+      ],
+      riskyFunctions: [
+        {
+          file: payload,
+          name: payload,
+          line: 1,
+          endLine: 2,
+          cyclomaticComplexity: 12,
+          baseCc: null,
+          reason: payload as 'added',
+        },
+      ],
+      dependencyChanges: [
+        {
+          workspace: payload,
+          manifestFile: payload,
+          added: [{ name: payload, version: payload, kind: payload as 'dep' }],
+          removed: [{ name: payload, version: payload, kind: payload as 'dev' }],
+          bumped: [{ name: payload, from: payload, to: payload, kind: payload as 'dep' }],
+        },
+      ],
+    });
+    const out = await captureStdout(() => reportReviewHtml(report));
+    expect(out).not.toContain(payload);
+    expect(out).not.toContain('onclick="evil');
+    expect(out).not.toContain('onmouseover="x');
+    expect(out).not.toContain('<b>"1234');
+    expect(out).not.toContain("<i>'567");
+    expect(out).toContain('class="verdict-ok"');
+    expect(out).toContain('&lt;b&gt;&quot;12');
+    expect(out).toContain('&lt;i&gt;&#39;56');
+    expect(out).toContain('<span class="tag">new&quot; onclick=&quot;x</span>');
+    expect(out).toContain(escaped);
+  });
+
+  it('renders overflow notices for bounded review lists', async () => {
+    const report = makeReviewReport({
+      summary: Array.from({ length: 102 }, (_, i) => `s${i}`),
+      changedFiles: Array.from({ length: 103 }, (_, i) => ({
+        relativePath: `src/f${i}.ts`,
+        status: 'modified' as const,
+        riskScore: 1,
+        cyclomaticComplexity: 1,
+        cyclomaticDelta: 0,
+        exportsAdded: 0,
+        exportsRemoved: 0,
+        importsAdded: 0,
+        importsRemoved: 0,
+      })),
+      newCycles: Array.from({ length: 101 }, (_, i) => ({
+        classification: 'new' as const,
+        files: [`src/c${i}.ts`],
+        size: 1,
+      })),
+      riskyFunctions: Array.from({ length: 54 }, (_, i) => ({
+        file: `src/fn${i}.ts`,
+        name: `fn${i}`,
+        line: 1,
+        endLine: 2,
+        cyclomaticComplexity: 10,
+        baseCc: null,
+        reason: 'added' as const,
+      })),
+      dependencyChanges: Array.from({ length: 101 }, (_, i) => ({
+        workspace: `pkg-${i}`,
+        manifestFile: `packages/pkg-${i}/package.json`,
+        added: [],
+        removed: [],
+        bumped: [],
+      })),
+    });
+    const out = await captureStdout(() => reportReviewHtml(report));
+    expect(out).toContain('… and 2 more item(s)');
+    expect(out).toContain('… and 3 more file(s)');
+    expect(out).toContain('… and 1 more cycle(s)');
+    expect(out).toContain('… and 4 more function(s)');
+    expect(out).toContain('… and 1 more manifest(s)');
+  });
 });
