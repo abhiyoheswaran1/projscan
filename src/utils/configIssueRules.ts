@@ -21,7 +21,7 @@ export function applyConfigToIssues(issues: Issue[], config: ProjscanConfig): Is
     });
 }
 
-function isRuleDisabled(id: string, disabled: string[]): boolean {
+export function isRuleDisabled(id: string, disabled: string[]): boolean {
   for (const rule of disabled) {
     if (rule === id) return true;
     if (rule.endsWith('*') && id.startsWith(rule.slice(0, -1))) return true;

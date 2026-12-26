@@ -56,7 +56,9 @@ export function registerDoctor(): void {
           redactPaths: cmdOpts.redactPaths,
         });
         const scan = await scanRepository(rootPath, { ignore: config.ignore });
-        let issues = await collectIssues(rootPath, scan.files);
+        let issues = await collectIssues(rootPath, scan.files, {
+          disableRules: config.disableRules,
+        });
         issues = applyConfigToIssues(issues, config);
         if (cmdOpts.changedOnly) {
           issues = await filterIssuesByChangedFiles(
