@@ -50,17 +50,21 @@ export async function isWorktreeClean(rootPath: string): Promise<boolean> {
   return untracked.code === 0 && untracked.stdout.trim().length === 0;
 }
 
+function normalizeResolvedSha(result: { code: number; stdout: string }): string | null {
+  if (result.code !== 0) return null;
+  const sha = result.stdout.trim();
+  return sha || null;
+}
+
 export async function resolveSha(rootPath: string, ref: string): Promise<string | null> {
   if (!isValidGitRef(ref)) return null;
-  const { code, stdout } = await runReviewGit(rootPath, [
+  const result = await runReviewGit(rootPath, [
     'rev-parse',
     '--verify',
     '--end-of-options',
     `${ref}^{commit}`,
   ]).catch(() => ({ code: 1, stdout: '', stderr: '' }));
-  if (code !== 0) return null;
-  const sha = stdout.trim();
-  return sha || null;
+  return normalizeResolvedSha(result);
 }
 
 export async function pickDefaultBase(rootPath: string): Promise<string> {
