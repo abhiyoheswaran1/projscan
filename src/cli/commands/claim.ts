@@ -53,25 +53,29 @@ export function registerClaim(): void {
         else console.error(chalk.red(message));
         process.exit(1);
       }
-      const result = await addClaim(rootPath, {
-        target,
-        agent: cmdOpts.agent,
-        ...(cmdOpts.note ? { note: cmdOpts.note } : {}),
-        ...(ttlSeconds !== undefined ? { ttlSeconds } : {}),
-      });
-      if (format === 'json') {
-        console.log(JSON.stringify(result, null, 2));
-        return;
-      }
-      console.log(
-        `${chalk.green('✓')} claimed ${chalk.bold(result.claim.target)} for ${chalk.bold(result.claim.agent)}`,
-      );
-      if (result.contention.length > 0) {
+      try {
+        const result = await addClaim(rootPath, {
+          target,
+          agent: cmdOpts.agent,
+          ...(cmdOpts.note ? { note: cmdOpts.note } : {}),
+          ...(ttlSeconds !== undefined ? { ttlSeconds } : {}),
+        });
+        if (format === 'json') {
+          console.log(JSON.stringify(result, null, 2));
+          return;
+        }
         console.log(
-          chalk.yellow(
-            `  ⚠ contention: also held by ${result.contention.map((c) => `${c.agent} (${c.target})`).join(', ')}`,
-          ),
+          `${chalk.green('✓')} claimed ${chalk.bold(result.claim.target)} for ${chalk.bold(result.claim.agent)}`,
         );
+        if (result.contention.length > 0) {
+          console.log(
+            chalk.yellow(
+              `  ⚠ contention: also held by ${result.contention.map((c) => `${c.agent} (${c.target})`).join(', ')}`,
+            ),
+          );
+        }
+      } catch (err) {
+        reportClaimError(format, err);
       }
     });
 
@@ -91,20 +95,24 @@ export function registerClaim(): void {
         else console.error(chalk.red(message));
         process.exit(1);
       }
-      const released = await releaseClaim(rootPath, {
-        ...(id ? { id } : {}),
-        ...(cmdOpts.target ? { target: cmdOpts.target } : {}),
-        ...(cmdOpts.agent ? { agent: cmdOpts.agent } : {}),
-      });
-      if (format === 'json') {
-        console.log(JSON.stringify({ ok: true, released }, null, 2));
-        return;
+      try {
+        const released = await releaseClaim(rootPath, {
+          ...(id ? { id } : {}),
+          ...(cmdOpts.target ? { target: cmdOpts.target } : {}),
+          ...(cmdOpts.agent ? { agent: cmdOpts.agent } : {}),
+        });
+        if (format === 'json') {
+          console.log(JSON.stringify({ ok: true, released }, null, 2));
+          return;
+        }
+        console.log(
+          released.length > 0
+            ? `${chalk.green('✓')} released ${released.length} claim(s)`
+            : chalk.dim('  no matching claims to release'),
+        );
+      } catch (err) {
+        reportClaimError(format, err);
       }
-      console.log(
-        released.length > 0
-          ? `${chalk.green('✓')} released ${released.length} claim(s)`
-          : chalk.dim('  no matching claims to release'),
-      );
     });
 
   claim
@@ -115,17 +123,28 @@ export function registerClaim(): void {
       maybeCompactBanner();
       const format = assertFormatSupported('claim prune');
       const rootPath = getRootPath();
-      const pruned = await pruneClaims(rootPath);
-      if (format === 'json') {
-        console.log(JSON.stringify({ ok: true, pruned }, null, 2));
-        return;
+      try {
+        const pruned = await pruneClaims(rootPath);
+        if (format === 'json') {
+          console.log(JSON.stringify({ ok: true, pruned }, null, 2));
+          return;
+        }
+        console.log(
+          pruned.length > 0
+            ? `${chalk.green('✓')} pruned ${pruned.length} expired claim(s)`
+            : chalk.dim('  no expired claims'),
+        );
+      } catch (err) {
+        reportClaimError(format, err);
       }
-      console.log(
-        pruned.length > 0
-          ? `${chalk.green('✓')} pruned ${pruned.length} expired claim(s)`
-          : chalk.dim('  no expired claims'),
-      );
     });
+}
+
+function reportClaimError(format: string, err: unknown): never {
+  const message = err instanceof Error ? err.message : String(err);
+  if (format === 'json') console.log(JSON.stringify({ ok: false, error: message }, null, 2));
+  else console.error(chalk.red(message));
+  process.exit(1);
 }
 
 async function runList(): Promise<void> {
@@ -133,7 +152,12 @@ async function runList(): Promise<void> {
   maybeCompactBanner();
   const format = assertFormatSupported('claim list');
   const rootPath = getRootPath();
-  const claims = await listClaims(rootPath);
+  let claims;
+  try {
+    claims = await listClaims(rootPath);
+  } catch (err) {
+    reportClaimError(format, err);
+  }
   if (format === 'json') {
     console.log(JSON.stringify({ claims }, null, 2));
     return;
@@ -157,8 +181,8 @@ async function runList(): Promise<void> {
     );
     console.log(chalk.dim(`      ${c.id}`));
   }
-  // Surface any overlapping holders so contention is visible at a glance.
-  const contendedTargets = new Set(findContendedClaims(claims).map((c) => c.target));
+  // Surface any overlapping active holders so contention is visible at a glance.
+  const contendedTargets = new Set(findContendedClaims(claims, now).map((c) => c.target));
   if (contendedTargets.size > 0) {
     console.log('');
     console.log(

@@ -1,5 +1,5 @@
 import { detectCollisions, type CollisionReport } from './collisionDetector.js';
-import { listClaims, findContendedClaims, type Claim } from './claims.js';
+import { listClaims, findContendedClaims, isClaimActive, type Claim } from './claims.js';
 import { deriveMergeRisk, type MergeRiskReport } from './mergeRisk.js';
 import {
   buildCoordinateCommandEvidence,
@@ -43,6 +43,8 @@ export interface CoordinationInputs {
 /** Pure: fold the three swarm signals into a summary + readiness verdict. */
 export function summarizeCoordination(inputs: CoordinationInputs): CoordinationSummary {
   const { collisionReport, claims, mergeRisk } = inputs;
+  const now = new Date();
+  const activeClaims = claims.filter((c) => isClaimActive(c, now));
 
   if (!collisionReport.available) {
     return {
@@ -51,7 +53,7 @@ export function summarizeCoordination(inputs: CoordinationInputs): CoordinationS
       ...(collisionReport.reason ? { reason: collisionReport.reason } : {}),
       worktreeCount: collisionReport.worktrees.length,
       collisions: { total: 0, high: 0, medium: 0 },
-      claims: { total: claims.length, contendedTargets: 0 },
+      claims: { total: activeClaims.length, contendedTargets: 0 },
       mergeRisk: { hotspotCount: 0, integrationOrder: [] },
       readiness: 'clear',
       summary: [collisionReport.reason ?? 'Coordination unavailable.'],
@@ -64,7 +66,8 @@ export function summarizeCoordination(inputs: CoordinationInputs): CoordinationS
 
   const high = collisionReport.collisions.filter((c) => c.severity === 'high').length;
   const medium = collisionReport.collisions.filter((c) => c.severity === 'medium').length;
-  const contendedTargets = new Set(findContendedClaims(claims).map((c) => c.target)).size;
+  const contendedTargets = new Set(findContendedClaims(activeClaims, now).map((c) => c.target))
+    .size;
 
   const readiness: CoordinationReadiness =
     high > 0 || contendedTargets > 0 ? 'conflicted' : medium > 0 ? 'caution' : 'clear';
@@ -90,7 +93,7 @@ export function summarizeCoordination(inputs: CoordinationInputs): CoordinationS
     available: true,
     worktreeCount: collisionReport.worktrees.length,
     collisions: { total: collisionReport.collisions.length, high, medium },
-    claims: { total: claims.length, contendedTargets },
+    claims: { total: activeClaims.length, contendedTargets },
     mergeRisk: {
       hotspotCount: mergeRisk.hotFiles.length,
       integrationOrder: mergeRisk.integrationOrder.map((o) => ({

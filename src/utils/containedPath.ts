@@ -114,6 +114,18 @@ export async function resolveContainedReadPath(
     baseRoot = rootResolved;
   } else if (!options.rejectAbsolute && isContainedRelative(rootReal, candidate)) {
     baseRoot = rootReal;
+  } else if (!options.rejectAbsolute && path.isAbsolute(trimmed)) {
+    // Handle symlinked ancestors of root (e.g. /var -> /private/var on macOS)
+    // when rootPath is already realpath-resolved (process.cwd()).
+    const resolvedCandidate = await resolveExistingAncestorRealpath(candidate);
+    if (!isContainedRelative(rootReal, resolvedCandidate)) {
+      throw new Error(`${label} must stay inside the project root.`);
+    }
+    const relative = path.relative(rootReal, resolvedCandidate);
+    if (relative) {
+      await assertSegmentsContained(rootReal, relative, label);
+    }
+    return resolvedCandidate;
   } else {
     throw new Error(`${label} must stay inside the project root.`);
   }
@@ -144,6 +156,23 @@ async function resolveRealRoot(rootResolved: string): Promise<string> {
   } catch (error) {
     if (isNodeErrorCode(error, 'ENOENT')) return rootResolved;
     throw error;
+  }
+}
+
+async function resolveExistingAncestorRealpath(candidate: string): Promise<string> {
+  const trailing: string[] = [];
+  let current = candidate;
+  while (true) {
+    try {
+      const real = await fs.realpath(current);
+      return trailing.length > 0 ? path.join(real, ...trailing.reverse()) : real;
+    } catch (error) {
+      if (!isNodeErrorCode(error, 'ENOENT')) throw error;
+      const parent = path.dirname(current);
+      if (parent === current) return candidate;
+      trailing.push(path.basename(current));
+      current = parent;
+    }
   }
 }
 

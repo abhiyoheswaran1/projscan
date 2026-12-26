@@ -10,6 +10,7 @@ import {
   releaseClaim,
   isClaimActive,
   pruneClaims,
+  findContendedClaims,
 } from '../../src/core/claims.js';
 
 const execFileAsync = promisify(execFile);
@@ -155,5 +156,148 @@ describe('claim leases (TTL / staleness)', () => {
       'src/forever.ts',
       'src/live.ts',
     ]);
+  });
+
+  it('findContendedClaims ignores expired leases paired with an active claim', async () => {
+    const { claim: expired } = await addClaim(
+      root,
+      { target: 'src/auth.ts', agent: 'a', ttlSeconds: 60 },
+      thunk(T0),
+    );
+    const { claim: active } = await addClaim(
+      sibling,
+      { target: 'src/auth.ts', agent: 'b' },
+      thunk('2026-06-05T00:02:00.000Z'),
+    );
+    expect(findContendedClaims([expired, active], D('2026-06-05T00:02:00.000Z'))).toEqual([]);
+    expect(findContendedClaims([expired, active], D('2026-06-05T00:00:30.000Z')).length).toBe(2);
+  });
+});
+
+describe('claim concurrency and lock recovery', () => {
+  async function claimsFilePath(cwd: string): Promise<string> {
+    const { stdout } = await execFileAsync('git', ['rev-parse', '--git-common-dir'], { cwd });
+    return path.join(path.resolve(cwd, stdout.trim()), 'projscan', 'claims.json');
+  }
+
+  it('retains all concurrent claims across root and sibling worktrees and surfaces contention', async () => {
+    const results = await Promise.all([
+      addClaim(root, { target: 'src/shared.ts', agent: 'agent-1' }),
+      addClaim(sibling, { target: 'src/shared.ts', agent: 'agent-2' }),
+      addClaim(root, { target: 'src/shared.ts', agent: 'agent-3' }),
+      addClaim(sibling, { target: 'src/shared.ts', agent: 'agent-4' }),
+    ]);
+
+    const stored = await listClaims(root);
+    expect(stored).toHaveLength(4);
+    expect(new Set(stored.map((c) => c.agent))).toEqual(
+      new Set(['agent-1', 'agent-2', 'agent-3', 'agent-4']),
+    );
+    // Only the first writer sees zero contention; all subsequent writers see prior claims.
+    const contendedCounts = results.map((r) => r.contention.length).sort((a, b) => a - b);
+    expect(contendedCounts).toEqual([0, 1, 2, 3]);
+  });
+
+  it('recovers from an expired pre-existing lockfile', async () => {
+    const file = await claimsFilePath(root);
+    const lockPath = `${file}.lock`;
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(
+      lockPath,
+      JSON.stringify({ pid: process.pid, createdAt: Date.now() - 60_000, token: 'stale-token' }),
+    );
+    const oldTime = new Date(Date.now() - 60_000);
+    await fs.utimes(lockPath, oldTime, oldTime);
+
+    const { claim } = await addClaim(root, { target: 'src/recovered.ts', agent: 'agent-a' });
+    expect(claim.target).toBe('src/recovered.ts');
+    expect((await listClaims(root)).map((c) => c.id)).toEqual([claim.id]);
+    await expect(fs.access(lockPath)).rejects.toThrow();
+  });
+
+  it('recovers from a lockfile left by a dead PID even when mtime is fresh', async () => {
+    const file = await claimsFilePath(root);
+    const lockPath = `${file}.lock`;
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    // PID 999999 is not a running process in test environments.
+    await fs.writeFile(
+      lockPath,
+      JSON.stringify({ pid: 999999, createdAt: Date.now(), token: 'dead-pid-token' }),
+    );
+
+    const { claim } = await addClaim(sibling, { target: 'src/dead-lock.ts', agent: 'agent-b' });
+    expect(claim.target).toBe('src/dead-lock.ts');
+    await expect(fs.access(lockPath)).rejects.toThrow();
+  });
+});
+
+describe('claim store validation and corruption handling', () => {
+  async function writeRawStore(content: string): Promise<string> {
+    const { stdout } = await execFileAsync('git', ['rev-parse', '--git-common-dir'], { cwd: root });
+    const file = path.join(path.resolve(root, stdout.trim()), 'projscan', 'claims.json');
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, content, 'utf-8');
+    return file;
+  }
+
+  it('throws on corrupt JSON without clobbering claims.json', async () => {
+    const raw = '{not-valid-json';
+    const file = await writeRawStore(raw);
+    await expect(listClaims(root)).rejects.toThrow(/Corrupt claims store/);
+    await expect(addClaim(root, { target: 'src/a.ts', agent: 'a' })).rejects.toThrow(
+      /Corrupt claims store/,
+    );
+    expect(await fs.readFile(file, 'utf-8')).toBe(raw);
+  });
+
+  it('throws on null JSON without clobbering claims.json', async () => {
+    const raw = 'null\n';
+    const file = await writeRawStore(raw);
+    await expect(listClaims(root)).rejects.toThrow(/expected a JSON object/);
+    await expect(pruneClaims(root)).rejects.toThrow(/expected a JSON object/);
+    expect(await fs.readFile(file, 'utf-8')).toBe(raw);
+  });
+
+  it('throws on unsupported schemaVersion without clobbering claims.json', async () => {
+    const raw = JSON.stringify({ schemaVersion: 2, claims: [] });
+    const file = await writeRawStore(raw);
+    await expect(listClaims(root)).rejects.toThrow(/Unsupported claims store schemaVersion/);
+    await expect(releaseClaim(root, { agent: 'a' })).rejects.toThrow(
+      /Unsupported claims store schemaVersion/,
+    );
+    expect(await fs.readFile(file, 'utf-8')).toBe(raw);
+  });
+
+  it('throws on malformed expiresAt or empty required fields without clobbering claims.json', async () => {
+    const badExpiry = JSON.stringify({
+      schemaVersion: 1,
+      claims: [
+        {
+          id: 'c1',
+          target: 'src/a.ts',
+          agent: 'a',
+          claimedAt: '2026-06-05T00:00:00.000Z',
+          expiresAt: 'not-a-date',
+        },
+      ],
+    });
+    const file = await writeRawStore(badExpiry);
+    await expect(listClaims(root)).rejects.toThrow(/invalid claim entry/);
+    expect(await fs.readFile(file, 'utf-8')).toBe(badExpiry);
+
+    const emptyAgent = JSON.stringify({
+      schemaVersion: 1,
+      claims: [
+        {
+          id: 'c1',
+          target: 'src/a.ts',
+          agent: '   ',
+          claimedAt: '2026-06-05T00:00:00.000Z',
+        },
+      ],
+    });
+    await fs.writeFile(file, emptyAgent, 'utf-8');
+    await expect(listClaims(root)).rejects.toThrow(/invalid claim entry/);
+    expect(await fs.readFile(file, 'utf-8')).toBe(emptyAgent);
   });
 });

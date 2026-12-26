@@ -65,6 +65,33 @@ test('handoff can write a markdown artifact for the next agent', async () => {
   expect(markdown).not.toContain('projscan preflight --format json');
 });
 
+test('handoff rejects --write traversal, external absolute paths, and escaping symlinks', async () => {
+  const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-handoff-outside-'));
+  try {
+    const relOutside = path.relative(tmp, path.join(outsideDir, 'traversal.md'));
+    const traversal = await runCli(['handoff', '--write', relOutside, '--quiet']);
+    expect(traversal.exitCode).toBe(1);
+    expect(traversal.stderr).toContain('--write');
+    await expect(fs.access(path.join(outsideDir, 'traversal.md'))).rejects.toThrow();
+
+    const absOutside = path.join(outsideDir, 'absolute.md');
+    const externalAbs = await runCli(['handoff', '--write', absOutside, '--quiet']);
+    expect(externalAbs.exitCode).toBe(1);
+    expect(externalAbs.stderr).toContain('--write');
+    await expect(fs.access(absOutside)).rejects.toThrow();
+
+    const linkTarget = path.join(outsideDir, 'symlink-target.md');
+    const linkPath = path.join(tmp, 'escape-link.md');
+    await fs.symlink(linkTarget, linkPath);
+    const symlinkRes = await runCli(['handoff', '--write', 'escape-link.md', '--quiet']);
+    expect(symlinkRes.exitCode).toBe(1);
+    expect(symlinkRes.stderr).toContain('--write');
+    await expect(fs.access(linkTarget)).rejects.toThrow();
+  } finally {
+    await fs.rm(outsideDir, { recursive: true, force: true });
+  }
+});
+
 test('workplan rejects unsupported formats through the shared matrix', async () => {
   const result = await runCli(['workplan', '--format', 'sarif', '--quiet']);
 

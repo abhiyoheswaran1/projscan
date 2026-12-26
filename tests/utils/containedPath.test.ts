@@ -169,5 +169,27 @@ describe('containedPath', () => {
 
       await expect(resolveContainedReadPath(root, target)).resolves.toBe(target);
     });
+
+    it('allows symlinked-alias absolute paths resolving inside realpath(root)', async () => {
+      const parent = await createTmpDir();
+      const realRoot = path.join(parent, 'real-repo');
+      const aliasRoot = path.join(parent, 'alias-repo');
+      await fs.mkdir(realRoot, { recursive: true });
+      await fs.symlink(realRoot, aliasRoot);
+
+      const resolvedRoot = await fs.realpath(realRoot);
+      const targetViaAlias = path.join(aliasRoot, 'docs', 'handoff.md');
+      await expect(resolveContainedReadPath(resolvedRoot, targetViaAlias)).resolves.toBe(
+        path.join(resolvedRoot, 'docs', 'handoff.md'),
+      );
+
+      // Escaping target through alias must still be rejected.
+      const outside = path.join(parent, 'outside');
+      await fs.mkdir(outside, { recursive: true });
+      await fs.symlink(outside, path.join(realRoot, 'escape-dir'));
+      await expect(
+        resolveContainedReadPath(resolvedRoot, path.join(aliasRoot, 'escape-dir', 'evil.md')),
+      ).rejects.toThrow(/inside the project root/);
+    });
   });
 });

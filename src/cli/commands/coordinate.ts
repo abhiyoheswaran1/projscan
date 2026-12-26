@@ -30,6 +30,54 @@ const WATCH_MAX_SECONDS = 600;
  * verdict. `--watch` re-evaluates on an interval and re-emits only when the
  * coordination state changes (polling, since the state spans all worktrees).
  */
+export interface CoordinateWatchLoopOptions {
+  intervalMs: number;
+  run: () => Promise<CoordinationSummary>;
+  onChange: (report: CoordinationSummary) => void;
+  onError: (err: unknown) => void;
+}
+
+export function createCoordinateWatchLoop(options: CoordinateWatchLoopOptions): {
+  tick: () => Promise<void>;
+  start: () => Promise<void>;
+  stop: () => void;
+} {
+  let lastSignature = '';
+  let inFlight = false;
+  let timer: ReturnType<typeof setInterval> | null = null;
+
+  const tick = async (): Promise<void> => {
+    if (inFlight) return;
+    inFlight = true;
+    try {
+      const report = await options.run();
+      const signature = coordinationSignature(report);
+      if (signature !== lastSignature) {
+        lastSignature = signature;
+        options.onChange(report);
+      }
+    } catch (err) {
+      options.onError(err);
+    } finally {
+      inFlight = false;
+    }
+  };
+
+  const start = async (): Promise<void> => {
+    await tick();
+    timer = setInterval(() => void tick(), options.intervalMs);
+  };
+
+  const stop = (): void => {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  };
+
+  return { tick, start, stop };
+}
+
 export function registerCoordinate(): void {
   program
     .command('coordinate')
@@ -55,26 +103,20 @@ export function registerCoordinate(): void {
           chalk.dim(`Watching swarm coordination (every ${intervalMs / 1000}s; Ctrl+C to stop)…`),
         );
       }
-      let lastSignature = '';
-      const tick = async (): Promise<void> => {
-        try {
-          const report = await computeCoordination(rootPath, detectOptions);
-          const signature = coordinationSignature(report);
-          if (signature !== lastSignature) {
-            lastSignature = signature;
-            render(report, format, true);
-          }
-        } catch (err) {
+      const loop = createCoordinateWatchLoop({
+        intervalMs,
+        run: () => computeCoordination(rootPath, detectOptions),
+        onChange: (report) => render(report, format, true),
+        onError: (err) => {
           // Keep watching across transient errors (e.g. mid-rebase git state).
           process.stderr.write(
             `[projscan] coordinate watch tick failed: ${err instanceof Error ? err.message : String(err)}\n`,
           );
-        }
-      };
-      await tick();
-      const timer = setInterval(() => void tick(), intervalMs);
+        },
+      });
+      await loop.start();
       const stop = (): void => {
-        clearInterval(timer);
+        loop.stop();
         process.exit(0);
       };
       process.on('SIGINT', stop);

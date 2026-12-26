@@ -125,6 +125,26 @@ describe('summarizeCoordination', () => {
     expect(out.readiness).toBe('conflicted');
   });
 
+  it('ignores expired TTL claims when computing contention and readiness', () => {
+    const expired: Claim = {
+      ...claim('src/auth.ts', 'a'),
+      expiresAt: '2020-01-01T00:00:00.000Z',
+    };
+    const active: Claim = {
+      ...claim('src/auth.ts', 'b'),
+      expiresAt: '2099-01-01T00:00:00.000Z',
+    };
+    const out = summarizeCoordination({
+      collisionReport: collisionReport({
+        worktrees: [{ path: '/a', branch: 'a', changedFileCount: 0, baseRef: 'main' }],
+      }),
+      claims: [expired, active],
+      mergeRisk: mergeRisk({}),
+    });
+    expect(out.claims).toEqual({ total: 1, contendedTargets: 0 });
+    expect(out.readiness).toBe('clear');
+  });
+
   it('is caution for medium-only collisions', () => {
     const out = summarizeCoordination({
       collisionReport: collisionReport({
