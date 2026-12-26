@@ -407,7 +407,8 @@ function buildAlternatives(input: {
 }): SimulateAlternative[] {
   const primary = input.candidateFiles[0]?.path;
   const firstTest = input.testsLikelyAffected[0];
-  const extractionDelta = input.candidateFiles.length > 0 ? Math.max(6, input.riskDelta) : 0;
+  const safeRiskDelta = Number.isFinite(input.riskDelta) ? input.riskDelta : 0;
+  const extractionDelta = input.candidateFiles.length > 0 ? Math.max(6, safeRiskDelta) : 0;
   const extractionBlastRadius =
     input.candidateFiles.length + input.contractsLikelyAffected.length * 2;
   const testFirstDelta = firstTest ? Math.max(4, Math.min(10, Math.round(extractionDelta / 2))) : 3;
@@ -505,6 +506,11 @@ function confidenceFor(
   return 'medium';
 }
 
+export function formatRiskDelta(delta: number): string {
+  if (!Number.isFinite(delta)) return '+0';
+  return delta >= 0 ? `+${delta}` : `${delta}`;
+}
+
 function summarize(
   verdict: SimulateVerdict,
   confidence: SimulateConfidence,
@@ -512,7 +518,7 @@ function summarize(
   delta: number,
 ): string {
   if (candidates.length === 0) return `${verdict}: low-confidence simulation needs a concrete target`;
-  return `${verdict}: ${confidence}-confidence plan touches ${candidates.length} likely file(s), projected risk delta +${delta}`;
+  return `${verdict}: ${confidence}-confidence plan touches ${candidates.length} likely file(s), projected risk delta ${formatRiskDelta(delta)}`;
 }
 
 function priorityForCandidate(candidate: SimulateCandidateFile): WorkplanPriority {

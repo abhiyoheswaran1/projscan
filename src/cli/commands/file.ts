@@ -28,11 +28,6 @@ export function registerFile(): void {
         const inspection = await inspectFile(rootPath, filePath);
         if (spinner) spinner.stop();
 
-        if (!inspection.exists) {
-          console.error(chalk.red(`\n  ${inspection.reason ?? 'File unavailable'}: ${filePath}\n`));
-          process.exit(1);
-        }
-
         switch (format) {
           case 'json':
             reportFileJson(inspection);
@@ -43,6 +38,8 @@ export function registerFile(): void {
           default:
             reportFileInspection(inspection);
         }
+
+        if (!inspection.exists) process.exitCode = 1;
       } catch (error) {
         if (spinner) spinner.fail('File inspection failed');
         console.error(chalk.red(error instanceof Error ? error.message : String(error)));

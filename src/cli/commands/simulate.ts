@@ -1,4 +1,5 @@
 import chalk from 'chalk';
+import { InvalidArgumentError } from 'commander';
 
 import {
   assertFormatSupported,
@@ -7,7 +8,7 @@ import {
   program,
   setupLogLevel,
 } from '../_shared.js';
-import { computeSimulation } from '../../core/simulate.js';
+import { computeSimulation, formatRiskDelta } from '../../core/simulate.js';
 import type { SimulateCandidateFile, SimulateReport } from '../../types/simulate.js';
 
 export function registerSimulate(): void {
@@ -20,6 +21,10 @@ export function registerSimulate(): void {
       setupLogLevel();
       maybeCompactBanner();
       const format = assertFormatSupported('simulate');
+      if (typeof cmdOpts.plan !== 'string' || !cmdOpts.plan.trim()) {
+        emitSimulateError(format, 'simulate requires a non-empty plan');
+        process.exit(1);
+      }
 
       try {
         const report = await computeSimulation(getRootPath(), {
@@ -37,7 +42,7 @@ export function registerSimulate(): void {
         }
         printSimulateConsole(report);
       } catch (err) {
-        console.error(chalk.red(err instanceof Error ? err.message : String(err)));
+        emitSimulateError(format, err instanceof Error ? err.message : String(err));
         process.exit(1);
       }
     });
@@ -60,7 +65,7 @@ function printSimulateConsole(report: SimulateReport): void {
   console.log(chalk.bold('Recommended Alternative'));
   console.log(
     `- ${report.recommendedAlternative.id}: ${report.recommendedAlternative.summary} ` +
-      `(risk delta +${report.recommendedAlternative.riskDelta}, blast radius ${report.recommendedAlternative.blastRadius})`,
+      `(risk delta ${formatRiskDelta(report.recommendedAlternative.riskDelta)}, blast radius ${report.recommendedAlternative.blastRadius})`,
   );
   console.log('');
   console.log(chalk.bold('Proof Commands'));
@@ -75,7 +80,7 @@ export function renderSimulateMarkdown(report: SimulateReport): string {
   lines.push(`- **Confidence:** ${report.confidence}`);
   lines.push(`- **Plan:** ${report.plan}`);
   lines.push(`- **Summary:** ${report.summary}`);
-  lines.push(`- **Risk delta:** +${report.riskDelta.delta}`);
+  lines.push(`- **Risk delta:** ${formatRiskDelta(report.riskDelta.delta)}`);
   lines.push(`- **Recommended:** ${report.recommendedAlternative.id}`);
   lines.push('');
   lines.push('## Alternatives');
@@ -86,7 +91,7 @@ export function renderSimulateMarkdown(report: SimulateReport): string {
     lines.push(`### ${option.title}`);
     lines.push('');
     lines.push(`- **ID:** ${option.id}`);
-    lines.push(`- **Risk delta:** +${option.riskDelta}`);
+    lines.push(`- **Risk delta:** ${formatRiskDelta(option.riskDelta)}`);
     lines.push(`- **Blast radius:** ${option.blastRadius}`);
     lines.push(`- **Confidence:** ${option.confidence}`);
     lines.push(`- **Reason:** ${option.reason}`);
@@ -142,10 +147,22 @@ function renderCandidateConsole(file: SimulateCandidateFile): string {
   return `- ${file.path} (${file.score}): ${file.reasons[0] ?? 'local evidence'}`;
 }
 
+function emitSimulateError(format: string, message: string): void {
+  if (format === 'json') {
+    console.log(JSON.stringify({ ok: false, error: message }, null, 2));
+  } else {
+    console.error(chalk.red(message));
+  }
+}
+
 function parsePositiveInt(value: string): number {
-  const parsed = Number.parseInt(value, 10);
-  if (!Number.isFinite(parsed) || parsed <= 0) {
-    throw new Error('value must be a positive integer');
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    throw new InvalidArgumentError('value must be a positive integer');
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+    throw new InvalidArgumentError('value must be a positive integer');
   }
   return parsed;
 }
