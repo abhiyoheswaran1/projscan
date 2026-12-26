@@ -27,7 +27,7 @@ function shouldLog(level: LogLevel): boolean {
 export const logger = {
   debug(message: string, ...args: unknown[]): void {
     if (shouldLog('debug')) {
-      console.log(chalk.gray(`[debug] ${message}`), ...args);
+      console.error(chalk.gray(`[debug] ${message}`), ...args);
     }
   },
 

@@ -124,6 +124,10 @@ export function showHelp(): void {
     { cmd: 'projscan ci', desc: 'CI gate - exit 1 if score below threshold' },
     { cmd: 'projscan ci --min-score 80', desc: 'Set custom minimum score' },
     { cmd: 'projscan ci --changed-only', desc: "Gate only on issues in this PR's diff" },
+    {
+      cmd: 'projscan ci --base-ref <ref>',
+      desc: 'Git base ref for --changed-only (default: origin/main; also analyze/doctor/coverage)',
+    },
     { cmd: 'projscan ci --format sarif', desc: 'Emit SARIF 2.1.0 for GitHub Code Scanning' },
     { cmd: 'projscan diff', desc: 'Compare current health against saved baseline' },
     { cmd: 'projscan diff --save-baseline', desc: 'Save current state as baseline' },
@@ -156,19 +160,21 @@ export function showHelp(): void {
   console.log(`  ${cyan('Global Options')}`);
   console.log(dim('  ─'.repeat(20)));
   console.log('');
-  console.log(
-    `  ${w('--format <type>')}    ${g(`Output format: ${formatList()} (command-dependent)`)}`,
-  );
-  console.log(`  ${w('--config <path>')}    ${g('Path to a .projscanrc config file')}`);
-  console.log(
-    `  ${w('--changed-only')}     ${g('Scope to files changed vs base ref (ci/analyze/doctor)')}`,
-  );
-  console.log(
-    `  ${w('--base-ref <ref>')}   ${g('Git base ref for --changed-only (default: origin/main)')}`,
-  );
-  console.log(`  ${w('--verbose')}          ${g('Enable verbose/debug output')}`);
-  console.log(`  ${w('--quiet')}            ${g('Suppress non-essential output')}`);
-  console.log(`  ${w('--version')}          ${g('Show version number')}`);
+  const globalOptions = [
+    { opt: '--format <type>', desc: `Output format: ${formatList()} (command-dependent)` },
+    { opt: '--config <path>', desc: 'Path to a .projscanrc config file' },
+    { opt: '--include-ignored', desc: 'Explicitly include files ignored by .gitignore' },
+    { opt: '--scan-env-values', desc: 'Explicitly read .env* file contents during secret checks' },
+    { opt: '--offline', desc: 'Block all projscan network-capable features for this run' },
+    { opt: '--verbose', desc: 'Enable verbose/debug output' },
+    { opt: '--quiet', desc: 'Suppress non-essential output' },
+    { opt: '--no-work-hint', desc: 'Hide the Baseframe Team footer line' },
+    { opt: '--version', desc: 'Show version number' },
+  ];
+  const maxOpt = Math.max(...globalOptions.map((o) => o.opt.length));
+  for (const { opt, desc } of globalOptions) {
+    console.log(`  ${w(opt.padEnd(maxOpt + 2))} ${g(desc)}`);
+  }
   console.log('');
 
   const rows = formatSupportRows();
