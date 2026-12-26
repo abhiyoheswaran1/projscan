@@ -142,4 +142,22 @@ describe('computeReview', () => {
     expect(r.changedFiles).toEqual([]);
     expect(r.prDiff.totalFilesChanged).toBe(0);
   });
+
+  it('rejects leading-dash refs cleanly without executing git flags', async () => {
+    await setupRepo(tmp);
+    await write(tmp, 'package.json', JSON.stringify({ name: 'x' }));
+    await write(tmp, 'src/a.ts', `export const a = 1;\n`);
+    await git(tmp, ['add', '.']);
+    await git(tmp, ['commit', '-q', '-m', 'init']);
+
+    for (const badRef of ['--all', '--output=/tmp/x']) {
+      const badBase = await computeReview(tmp, { base: badRef, head: 'HEAD' });
+      expect(badBase.available).toBe(false);
+      expect(badBase.reason).toContain(badRef);
+
+      const badHead = await computeReview(tmp, { base: 'HEAD', head: badRef });
+      expect(badHead.available).toBe(false);
+      expect(badHead.reason).toContain(badRef);
+    }
+  });
 });

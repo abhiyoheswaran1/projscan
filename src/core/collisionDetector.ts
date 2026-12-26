@@ -154,12 +154,34 @@ export async function detectCollisions(
       const result = await getChangedFiles(w.path, options.baseRef);
       return {
         ref: w,
+        available: result.available,
+        reason: result.reason,
         files: result.available ? result.files : [],
         uncommittedFiles: result.available ? result.uncommittedFiles : [],
         baseRef: result.baseRef,
       };
     }),
   );
+
+  if (options.baseRef && changes.every((c) => !c.available)) {
+    const reason =
+      changes.find((c) => c.reason)?.reason ?? `could not resolve base ref: ${options.baseRef}`;
+    const summaries = changes.map((c) => ({
+      path: c.ref.path,
+      branch: c.ref.branch,
+      changedFileCount: 0,
+      uncommittedChangedFileCount: 0,
+      baseRef: null,
+    }));
+    return {
+      schemaVersion: 1,
+      available: false,
+      reason,
+      worktrees: summaries,
+      collisions: [],
+      evidence: buildCollisionCommandEvidence(rootPath, summaries),
+    };
+  }
 
   // Import graph of the current repo for dependency (blast-radius) edges.
   const scan = await scanRepository(rootPath);

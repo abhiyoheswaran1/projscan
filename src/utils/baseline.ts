@@ -36,19 +36,25 @@ export function baselineFromIssues(issues: Issue[], hotspotReport?: HotspotRepor
   };
 }
 
+function resolveBaselinePath(rootPath: string, filePath?: string): string {
+  if (!filePath) return path.join(rootPath, DEFAULT_FILENAME);
+  return path.resolve(rootPath, filePath);
+}
+
 export async function saveBaseline(
   rootPath: string,
   issues: Issue[],
   hotspotReport?: HotspotReport,
+  baselinePath?: string,
 ): Promise<string> {
   const baseline = baselineFromIssues(issues, hotspotReport);
-  const filePath = path.join(rootPath, DEFAULT_FILENAME);
+  const filePath = resolveBaselinePath(rootPath, baselinePath);
   await fs.writeFile(filePath, JSON.stringify(baseline, null, 2) + '\n', 'utf-8');
   return filePath;
 }
 
 export async function loadBaseline(filePath?: string, rootPath?: string): Promise<Baseline> {
-  const resolvedPath = filePath ?? path.join(rootPath ?? process.cwd(), DEFAULT_FILENAME);
+  const resolvedPath = resolveBaselinePath(rootPath ?? process.cwd(), filePath);
   const content = await fs.readFile(resolvedPath, 'utf-8');
   return JSON.parse(content) as Baseline;
 }

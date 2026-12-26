@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { scanRepository } from './repositoryScanner.js';
 import { buildCodeGraph, type CodeGraph } from './codeGraph.js';
+import { isValidGitRef } from '../utils/changedFiles.js';
 import type { ExportRename, FileAstDiff, PrDiffReport } from '../types/prDiff.js';
 
 export interface PrDiffOptions {
@@ -368,9 +369,11 @@ async function isGitRepository(rootPath: string): Promise<boolean> {
 }
 
 async function resolveSha(rootPath: string, ref: string): Promise<string | null> {
+  if (!isValidGitRef(ref)) return null;
   const { code, stdout } = await runGit(rootPath, [
     'rev-parse',
     '--verify',
+    '--end-of-options',
     `${ref}^{commit}`,
   ]).catch(() => ({ code: 1, stdout: '', stderr: '' }));
   if (code !== 0) return null;

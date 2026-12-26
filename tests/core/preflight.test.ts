@@ -262,6 +262,47 @@ test('preflight keeps separate review blocks visible during release-scale signof
   );
 });
 
+test('preflight before_merge scopes changedFiles to baseRef..headRef and marks missing headRef unavailable', async () => {
+  const root = await makeGitProject();
+  await fs.writeFile(path.join(root, 'src', 'c1.ts'), 'export const c1 = 1;\n');
+  await git(root, ['add', 'src/c1.ts']);
+  await git(root, ['commit', '-q', '-m', 'c1']);
+
+  await fs.writeFile(path.join(root, 'src', 'c2.ts'), 'export const c2 = 2;\n');
+  await git(root, ['add', 'src/c2.ts']);
+  await git(root, ['commit', '-q', '-m', 'c2']);
+
+  await fs.writeFile(path.join(root, 'src', 'c3.ts'), 'export const c3 = 3;\n');
+  await git(root, ['add', 'src/c3.ts']);
+  await git(root, ['commit', '-q', '-m', 'c3']);
+
+  await fs.writeFile(path.join(root, 'src', 'wip.ts'), 'export const wip = true;\n');
+
+  const scoped = await computePreflight(root, {
+    mode: 'before_merge',
+    baseRef: 'HEAD~2',
+    headRef: 'HEAD~1',
+  });
+  expect(scoped.evidence.changedFiles?.available).toBe(true);
+  expect(scoped.evidence.changedFiles?.files).toEqual(['src/c2.ts']);
+  expect(scoped.evidence.riskSources?.currentWorktree).toEqual(
+    expect.objectContaining({
+      uncommittedChangedFileCount: 0,
+      uncommittedFiles: [],
+    }),
+  );
+
+  const missing = await computePreflight(root, {
+    mode: 'before_merge',
+    baseRef: 'HEAD~2',
+    headRef: 'nonexistent-head',
+  });
+  expect(missing.evidence.changedFiles?.available).toBe(false);
+  expect(missing.evidence.changedFiles?.reason).toContain('ref not found: nonexistent-head');
+  const check = missing.requiredChecks.find((c) => c.name === 'changed-files');
+  expect(check?.status).toBe('unavailable');
+});
+
 async function makeTempProject(): Promise<string> {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-preflight-'));
   tempRoots.push(root);

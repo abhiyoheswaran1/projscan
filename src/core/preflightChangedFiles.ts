@@ -16,6 +16,7 @@ export async function safeChangedFiles(
   rootPath: string,
   mode: PreflightMode,
   baseRef?: string,
+  headRef?: string,
 ): Promise<PreflightChangedFiles> {
   if (mode === 'before_edit') {
     return {
@@ -30,7 +31,7 @@ export async function safeChangedFiles(
     };
   }
   try {
-    return changedFilesFromResult(await getChangedFiles(rootPath, baseRef));
+    return changedFilesFromResult(await getChangedFiles(rootPath, baseRef, headRef));
   } catch (err) {
     return {
       available: false,

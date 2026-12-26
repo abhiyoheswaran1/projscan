@@ -24,10 +24,16 @@ export function registerMergeRisk(): void {
       maybeCompactBanner();
       const format = assertFormatSupported('merge-risk');
       const rootPath = getRootPath();
-      const report = await computeMergeRisk(
-        rootPath,
-        cmdOpts.baseRef ? { baseRef: cmdOpts.baseRef } : {},
-      );
+      let report;
+      try {
+        report = await computeMergeRisk(
+          rootPath,
+          cmdOpts.baseRef ? { baseRef: cmdOpts.baseRef } : {},
+        );
+      } catch (err) {
+        console.error(chalk.red(err instanceof Error ? err.message : String(err)));
+        process.exit(1);
+      }
 
       if (format === 'json') {
         console.log(JSON.stringify(report, null, 2));
