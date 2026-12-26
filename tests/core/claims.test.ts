@@ -172,6 +172,18 @@ describe('claim leases (TTL / staleness)', () => {
     expect(findContendedClaims([expired, active], D('2026-06-05T00:02:00.000Z'))).toEqual([]);
     expect(findContendedClaims([expired, active], D('2026-06-05T00:00:30.000Z')).length).toBe(2);
   });
+
+  it('rejects non-finite and out-of-range ttlSeconds cleanly', async () => {
+    await expect(
+      addClaim(root, { target: 'src/a.ts', agent: 'a', ttlSeconds: Number.POSITIVE_INFINITY }),
+    ).rejects.toThrow(/finite number/i);
+    await expect(
+      addClaim(root, { target: 'src/a.ts', agent: 'a', ttlSeconds: Number.NaN }),
+    ).rejects.toThrow(/finite number/i);
+    await expect(
+      addClaim(root, { target: 'src/a.ts', agent: 'a', ttlSeconds: 1e15 }),
+    ).rejects.toThrow(/valid date range/i);
+  });
 });
 
 describe('claim concurrency and lock recovery', () => {

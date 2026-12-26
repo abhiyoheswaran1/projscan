@@ -9,6 +9,10 @@ import type {
   DependencySizeSummary,
 } from '../types.js';
 import { detectWorkspaces } from './monorepo.js';
+import {
+  resolveContainedPackageDir,
+  resolveContainedPackageFile,
+} from '../utils/containedPath.js';
 
 const DEPRECATED_PACKAGES: Record<string, string> = {
   moment: 'Consider using date-fns or dayjs instead',
@@ -320,7 +324,10 @@ async function readInstalledPackageMetadata(
   manifestDir: string,
   name: string,
 ): Promise<{ license?: unknown } | null> {
-  const packageJson = path.join(installedPackagePath(manifestDir, name), 'package.json');
+  const pkgDir = await resolveContainedPackageDir(path.join(manifestDir, 'node_modules'), name);
+  if (!pkgDir) return null;
+  const packageJson = await resolveContainedPackageFile(pkgDir, 'package.json');
+  if (!packageJson) return null;
   try {
     const raw = await fs.readFile(packageJson, 'utf-8');
     const parsed: unknown = JSON.parse(raw);
@@ -331,12 +338,9 @@ async function readInstalledPackageMetadata(
 }
 
 async function installedPackageSize(manifestDir: string, name: string): Promise<number | null> {
-  const packageDir = installedPackagePath(manifestDir, name);
-  return directorySize(packageDir);
-}
-
-function installedPackagePath(manifestDir: string, name: string): string {
-  return path.join(manifestDir, 'node_modules', ...name.split('/'));
+  const pkgDir = await resolveContainedPackageDir(path.join(manifestDir, 'node_modules'), name);
+  if (!pkgDir) return null;
+  return directorySize(pkgDir);
 }
 
 async function directorySize(dir: string): Promise<number | null> {

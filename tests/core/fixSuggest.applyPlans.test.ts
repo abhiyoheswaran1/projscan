@@ -207,6 +207,18 @@ describe('buildApplyPlanForIssue (1.6+)', () => {
       const plan = await buildApplyPlanForIssue(issue('missing-python-test-framework'), tmp);
       expect(plan).toBeNull();
     });
+
+    it('returns null when package.json is a symlink escaping rootPath', async () => {
+      const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-apply-plans-out-'));
+      try {
+        const extPkg = path.join(outside, 'package.json');
+        await fs.writeFile(extPkg, JSON.stringify({ name: 'ext' }));
+        await fs.symlink(extPkg, path.join(tmp, 'package.json'));
+        expect(await buildApplyPlanForIssue(issue('missing-test-framework'), tmp)).toBeNull();
+      } finally {
+        await fs.rm(outside, { recursive: true, force: true });
+      }
+    });
   });
 
   describe('missing-eslint', () => {
@@ -274,6 +286,21 @@ describe('buildApplyPlanForIssue (1.6+)', () => {
       const plan = await buildApplyPlanForIssue(issue('missing-readme'), tmp);
       expect(plan).not.toBeNull();
       expect(plan!.changes[0].content!.split('\n')[0]).toMatch(/^# projscan-apply-plans-/);
+    });
+
+    it('does not read a symlinked package.json escaping rootPath', async () => {
+      const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-apply-plans-out-'));
+      try {
+        const extPkg = path.join(outside, 'package.json');
+        await fs.writeFile(extPkg, JSON.stringify({ name: 'LEAKED_EXTERNAL_NAME' }));
+        await fs.symlink(extPkg, path.join(tmp, 'package.json'));
+        const plan = await buildApplyPlanForIssue(issue('missing-readme'), tmp);
+        expect(plan).not.toBeNull();
+        expect(plan!.changes[0].content).not.toContain('LEAKED_EXTERNAL_NAME');
+        expect(plan!.changes[0].content!.split('\n')[0]).toMatch(/^# projscan-apply-plans-/);
+      } finally {
+        await fs.rm(outside, { recursive: true, force: true });
+      }
     });
   });
 

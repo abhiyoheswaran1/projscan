@@ -216,4 +216,48 @@ describe('analyzeDependencies (workspace-aware)', () => {
     const r = await analyzeDependencies(tmp, { packageFilter: 'nonexistent' });
     expect(r).toBeNull();
   });
+
+  it('rejects path-traversal dependency keys and symlinked node_modules escapes', async () => {
+    const outsideParent = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-deps-out-'));
+    try {
+      const extDir = path.join(outsideParent, 'outside');
+      await fs.mkdir(extDir, { recursive: true });
+      await fs.writeFile(
+        path.join(extDir, 'package.json'),
+        JSON.stringify({ name: 'outside', version: '9.9.9', license: 'AGPL-3.0-only' }),
+      );
+      await fs.writeFile(path.join(extDir, 'payload.bin'), 'x'.repeat(50_000));
+
+      const relEscape = path.relative(path.join(tmp, 'node_modules'), extDir).split(path.sep).join('/');
+      await write(
+        'package.json',
+        JSON.stringify({
+          name: 'x',
+          dependencies: {
+            [relEscape]: '1.0.0',
+            'symlink-escape': '1.0.0',
+            'inner-symlink': '1.0.0',
+          },
+        }),
+      );
+      await fs.mkdir(path.join(tmp, 'node_modules'), { recursive: true });
+      await fs.symlink(extDir, path.join(tmp, 'node_modules', 'symlink-escape'));
+      await fs.mkdir(path.join(tmp, 'node_modules', 'inner-symlink'), { recursive: true });
+      await fs.symlink(
+        path.join(extDir, 'package.json'),
+        path.join(tmp, 'node_modules', 'inner-symlink', 'package.json'),
+      );
+
+      const r = await analyzeDependencies(tmp);
+      expect(r).not.toBeNull();
+      expect(r!.licenses!.copyleft).toEqual([]);
+      expect(r!.licenses!.unknown.sort()).toEqual(
+        [relEscape, 'inner-symlink', 'symlink-escape'].sort(),
+      );
+      expect(r!.sizes!.packages.find((p) => p.name === relEscape)?.bytes).toBeNull();
+      expect(r!.sizes!.packages.find((p) => p.name === 'symlink-escape')?.bytes).toBeNull();
+    } finally {
+      await fs.rm(outsideParent, { recursive: true, force: true });
+    }
+  });
 });

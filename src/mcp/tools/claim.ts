@@ -46,10 +46,15 @@ export const claimTool: McpTool = {
           throw new Error('projscan_claim add requires both `target` and `agent`.');
         }
         const note = typeof args.note === 'string' && args.note.length > 0 ? args.note : undefined;
-        const ttlSeconds =
-          typeof args.ttl_seconds === 'number' && args.ttl_seconds > 0
-            ? args.ttl_seconds
-            : undefined;
+        let ttlSeconds: number | undefined;
+        if (args.ttl_seconds !== undefined) {
+          if (typeof args.ttl_seconds !== 'number' || !Number.isFinite(args.ttl_seconds)) {
+            throw new Error('projscan_claim `ttl_seconds` must be a finite number.');
+          }
+          if (args.ttl_seconds > 0) {
+            ttlSeconds = args.ttl_seconds;
+          }
+        }
         return addClaim(rootPath, {
           target,
           agent,

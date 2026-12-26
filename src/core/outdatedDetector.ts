@@ -2,6 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { OutdatedPackage, OutdatedReport, WorkspaceInfo } from '../types.js';
 import { drift as semverDrift } from '../utils/semver.js';
+import {
+  resolveContainedPackageDir,
+  resolveContainedPackageFile,
+} from '../utils/containedPath.js';
 
 export interface OutdatedOptions {
   /** When provided, scan each workspace package's package.json individually. */
@@ -193,7 +197,10 @@ async function pathExists(p: string): Promise<boolean> {
 }
 
 async function readInstalledVersion(nodeModules: string, name: string): Promise<string | null> {
-  const installedPath = path.join(nodeModules, name, 'package.json');
+  const pkgDir = await resolveContainedPackageDir(nodeModules, name);
+  if (!pkgDir) return null;
+  const installedPath = await resolveContainedPackageFile(pkgDir, 'package.json');
+  if (!installedPath) return null;
   try {
     const raw = await fs.readFile(installedPath, 'utf-8');
     const parsed: unknown = JSON.parse(raw);

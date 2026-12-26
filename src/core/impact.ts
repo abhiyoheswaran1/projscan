@@ -41,7 +41,10 @@ export function computeImpact(
   target: { kind: 'file' | 'symbol'; value: string },
   options: ImpactOptions = {},
 ): ImpactReport {
-  const maxDistance = Math.max(1, options.maxDistance ?? DEFAULT_MAX_DISTANCE);
+  const maxDistance =
+    typeof options.maxDistance === 'number' && Number.isFinite(options.maxDistance)
+      ? Math.max(1, Math.floor(options.maxDistance))
+      : DEFAULT_MAX_DISTANCE;
 
   const base =
     target.kind === 'file'

@@ -137,6 +137,77 @@ export async function resolveContainedReadPath(
   return candidate;
 }
 
+const SAFE_PKG_SEGMENT_RE = /^[A-Za-z0-9][A-Za-z0-9._~-]*$/;
+
+/**
+ * Return true if `name` is a safe npm package name without path traversal
+ * segments, separators beyond a single `@scope/name`, backslashes, NUL bytes,
+ * or leading dots/slashes.
+ */
+export function isSafePackageName(name: string): boolean {
+  if (typeof name !== 'string' || name.length === 0 || name.length > 214) return false;
+  if (name.includes('\0') || name.includes('\\')) return false;
+  if (name.startsWith('@')) {
+    const parts = name.split('/');
+    if (parts.length !== 2) return false;
+    const scope = parts[0].slice(1);
+    const pkg = parts[1];
+    return SAFE_PKG_SEGMENT_RE.test(scope) && SAFE_PKG_SEGMENT_RE.test(pkg);
+  }
+  if (name.includes('/')) return false;
+  return SAFE_PKG_SEGMENT_RE.test(name);
+}
+
+/**
+ * Resolve an installed package directory strictly inside `realpath(nodeModulesDir)`,
+ * rejecting unsafe package names and symlinks that escape `node_modules`.
+ * Returns `null` if the package name is unsafe, missing, or escapes `node_modules`.
+ */
+export async function resolveContainedPackageDir(
+  nodeModulesDir: string,
+  packageName: string,
+): Promise<string | null> {
+  if (!isSafePackageName(packageName)) return null;
+  try {
+    const nodeModulesReal = await fs.realpath(nodeModulesDir);
+    const candidate = path.resolve(nodeModulesReal, ...packageName.split('/'));
+    if (!isContainedRelative(nodeModulesReal, candidate) || candidate === nodeModulesReal) {
+      return null;
+    }
+    const pkgReal = await fs.realpath(candidate);
+    if (!isContainedRelative(nodeModulesReal, pkgReal) || pkgReal === nodeModulesReal) {
+      return null;
+    }
+    return pkgReal;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolve a file strictly inside a previously-contained package directory,
+ * rejecting symlinks that escape that package directory.
+ */
+export async function resolveContainedPackageFile(
+  pkgRealDir: string,
+  fileName: string,
+): Promise<string | null> {
+  if (!isSafeRelativeRepoPath(fileName)) return null;
+  try {
+    const candidate = path.resolve(pkgRealDir, fileName);
+    if (!isContainedRelative(pkgRealDir, candidate) || candidate === pkgRealDir) {
+      return null;
+    }
+    const fileReal = await fs.realpath(candidate);
+    if (!isContainedRelative(pkgRealDir, fileReal) || fileReal === pkgRealDir) {
+      return null;
+    }
+    return fileReal;
+  } catch {
+    return null;
+  }
+}
+
 export function isAbsoluteLike(value: string): boolean {
   return path.isAbsolute(value) || /^[A-Za-z]:/.test(value);
 }

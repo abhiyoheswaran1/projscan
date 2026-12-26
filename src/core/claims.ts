@@ -320,15 +320,26 @@ export async function addClaim(
     const contention = store.claims.filter(
       (c) => c.agent !== agent && isClaimActive(c, at) && claimTargetsOverlap(c.target, target),
     );
+    let expiresAt: string | undefined;
+    if (input.ttlSeconds !== undefined) {
+      if (!Number.isFinite(input.ttlSeconds)) {
+        throw new Error('Claim ttlSeconds must be a finite number.');
+      }
+      if (input.ttlSeconds > 0) {
+        const expiry = new Date(at.getTime() + input.ttlSeconds * 1000);
+        if (!Number.isFinite(expiry.getTime())) {
+          throw new Error('Claim ttlSeconds exceeds valid date range.');
+        }
+        expiresAt = expiry.toISOString();
+      }
+    }
     const claim: Claim = {
       id: randomUUID(),
       target,
       agent,
       ...(input.note ? { note: input.note } : {}),
       claimedAt: at.toISOString(),
-      ...(input.ttlSeconds && input.ttlSeconds > 0
-        ? { expiresAt: new Date(at.getTime() + input.ttlSeconds * 1000).toISOString() }
-        : {}),
+      ...(expiresAt !== undefined ? { expiresAt } : {}),
     };
     store.claims.push(claim);
     await writeStoreToFile(filePath, store);

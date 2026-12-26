@@ -60,4 +60,26 @@ describe('applyBudget', () => {
     expect(r.value.entries).toHaveLength(1);
     expect(r.estimatedTokens).toBeGreaterThan(20);
   });
+
+  it('trims nested arrays and large flat primitive maps when over budget', () => {
+    const deps: Record<string, string> = {};
+    const pkgs: Array<{ name: string; version: string; license: string }> = [];
+    for (let i = 0; i < 60; i++) {
+      deps[`pkg-${i}`] = '^1.0.0';
+      pkgs.push({ name: `pkg-${i}`, version: '^1.0.0', license: 'MIT' });
+    }
+    const value = {
+      available: true,
+      dependencies: deps,
+      licenses: {
+        packages: pkgs,
+        byLicense: { MIT: 60 },
+      },
+    };
+    const r = applyBudget(value, { maxTokens: 120 });
+    expect(r.truncated).toBe(true);
+    expect(r.value.licenses.packages.length).toBeLessThan(60);
+    expect(Object.keys(r.value.dependencies).length).toBeLessThan(60);
+    expect(r.estimatedTokens).toBeLessThanOrEqual(120);
+  });
 });

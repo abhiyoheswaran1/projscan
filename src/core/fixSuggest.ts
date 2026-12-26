@@ -262,9 +262,13 @@ const TEMPLATES: Template[] = [
       // pyproject.toml edits which are project-specific (poetry vs.
       // setuptools etc.).
       if (i.id !== 'missing-test-framework') return null;
-      // Verify package.json exists; bail otherwise.
+      // Verify package.json exists inside rootPath; bail otherwise.
       try {
-        await fs.access(path.join(ctx.rootPath, 'package.json'));
+        const abs = await resolveContainedReadPath(ctx.rootPath, 'package.json', {
+          rejectAbsolute: true,
+          label: 'Manifest path',
+        });
+        await fs.access(abs);
       } catch {
         return null;
       }
@@ -370,7 +374,11 @@ const TEMPLATES: Template[] = [
     buildApplyPlan: async (_i, ctx) => {
       let projectName = path.basename(path.resolve(ctx.rootPath));
       try {
-        const raw = await fs.readFile(path.join(ctx.rootPath, 'package.json'), 'utf-8');
+        const abs = await resolveContainedReadPath(ctx.rootPath, 'package.json', {
+          rejectAbsolute: true,
+          label: 'Manifest path',
+        });
+        const raw = await fs.readFile(abs, 'utf-8');
         const pkg = JSON.parse(raw) as { name?: string };
         if (typeof pkg.name === 'string' && pkg.name.length > 0) projectName = pkg.name;
       } catch {
