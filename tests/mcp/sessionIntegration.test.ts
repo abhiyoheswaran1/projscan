@@ -46,7 +46,19 @@ describe('extractTouchedPaths', () => {
   });
 
   it('rejects absolute paths and traversal', () => {
-    const result = { paths: ['/etc/passwd', '../escape.ts', 'src/legit.ts'] };
+    const result = {
+      paths: [
+        '/etc/passwd',
+        '../escape.ts',
+        '..\\escape.ts',
+        'foo\\..\\bar.ts',
+        'C:\\secret.ts',
+        'C:/secret.ts',
+        'bad\0file.ts',
+        'not a valid path!.ts',
+        'src/legit.ts',
+      ],
+    };
     expect(extractTouchedPaths(result)).toEqual(['src/legit.ts']);
   });
 

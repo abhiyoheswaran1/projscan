@@ -49,14 +49,20 @@ export function applyBudget<T>(value: T, options: BudgetOptions = {}): BudgetRes
 
   // Try trimming truncatable arrays progressively: halve each step.
   const paths = options.truncatablePaths ?? findArrayPaths(current);
-  if (paths.length === 0) {
+  const canTrimTopLevelArray = Array.isArray(current) && options.truncatablePaths === undefined;
+  if (paths.length === 0 && !canTrimTopLevelArray) {
     return { value: current, truncated: true, estimatedTokens: tokens };
   }
 
   let attempt = 0;
   while (tokens > maxTokens && attempt < 20) {
-    current = trimArrays(current, paths, 0.5);
-    serialized = safeStringify(current);
+    const next = trimArrays(current, paths, 0.5);
+    const nextSerialized = safeStringify(next);
+    if (next === current || nextSerialized.length >= serialized.length) {
+      break;
+    }
+    current = next;
+    serialized = nextSerialized;
     tokens = estimateTokens(serialized);
     attempt++;
   }
@@ -136,7 +142,12 @@ function findArrayPaths(value: unknown): string[] {
  * Returns a new object, does not mutate.
  */
 function trimArrays<T>(value: T, paths: string[], factor: number): T {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  if (Array.isArray(value)) {
+    if (value.length <= 1) return value;
+    const keep = Math.max(1, Math.floor(value.length * factor));
+    return value.slice(0, keep) as T;
+  }
+  if (!value || typeof value !== 'object') return value;
   const clone = { ...(value as Record<string, unknown>) };
   for (const key of paths) {
     const arr = clone[key];

@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { paginate, encodeCursor, decodeCursor, listChecksum } from '../../src/mcp/pagination.js';
+import {
+  paginate,
+  encodeCursor,
+  decodeCursor,
+  listChecksum,
+  readPageParams,
+} from '../../src/mcp/pagination.js';
 
 describe('pagination', () => {
   it('returns first page without a cursor', () => {
@@ -53,5 +59,49 @@ describe('pagination', () => {
       offset: 5,
       checksum: 'x',
     });
+  });
+
+  it('rejects negative and fractional cursor offsets and resets paginate to offset=0', () => {
+    const items = Array.from({ length: 20 }, (_, i) => i);
+    const checksum = listChecksum(items);
+    const negativeCursor = encodeCursor({ offset: -5, checksum });
+    const fractionalCursor = encodeCursor({ offset: 1.5, checksum });
+
+    expect(decodeCursor(negativeCursor)).toBeNull();
+    expect(decodeCursor(fractionalCursor)).toBeNull();
+
+    const pNeg = paginate(items, { cursor: negativeCursor, pageSize: 10 }, checksum);
+    expect(pNeg.items).toEqual(items.slice(0, 10));
+    expect(decodeCursor(pNeg.nextCursor)).toEqual({ offset: 10, checksum });
+
+    const pFrac = paginate(items, { cursor: fractionalCursor, pageSize: 10 }, checksum);
+    expect(pFrac.items).toEqual(items.slice(0, 10));
+    expect(decodeCursor(pFrac.nextCursor)).toEqual({ offset: 10, checksum });
+  });
+
+  it('falls back to DEFAULT_PAGE_SIZE on non-finite pageSize and floors fractional values', () => {
+    const items = Array.from({ length: 60 }, (_, i) => i);
+    const checksum = listChecksum(items);
+
+    expect(readPageParams({ page_size: Number.NaN })).toEqual({
+      cursor: undefined,
+      pageSize: undefined,
+    });
+    expect(readPageParams({ page_size: Number.POSITIVE_INFINITY })).toEqual({
+      cursor: undefined,
+      pageSize: undefined,
+    });
+    expect(readPageParams({ page_size: 12.9 })).toEqual({
+      cursor: undefined,
+      pageSize: 12,
+    });
+
+    const page = paginate(items, { pageSize: Number.NaN }, checksum);
+    expect(page.items).toHaveLength(50);
+    expect(decodeCursor(page.nextCursor)).toEqual({ offset: 50, checksum });
+
+    const fracPage = paginate(items, { pageSize: 5.8 }, checksum);
+    expect(fracPage.items).toHaveLength(5);
+    expect(decodeCursor(fracPage.nextCursor)).toEqual({ offset: 5, checksum });
   });
 });

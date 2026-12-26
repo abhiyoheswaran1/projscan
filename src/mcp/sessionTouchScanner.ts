@@ -91,24 +91,38 @@ function walk(value: unknown, keyHint: string | null, depth: number, out: Set<st
   }
 }
 
+function hasControlChar(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
 function looksLikePath(s: string): boolean {
   if (s.length === 0 || s.length > 1024) return false;
+  // Disallow NUL and ASCII control chars (including \n, \r, \t).
+  if (hasControlChar(s)) return false;
+  // Reject Windows drive prefixes (e.g. C:\repo\a.ts or C:/repo/a.ts).
+  if (/^[A-Za-z]:[/\\]/.test(s)) return false;
+  if (s.startsWith('http://') || s.startsWith('https://')) return false;
+  if (s.startsWith('file://')) return false;
+  // Normalize backslashes before segment-based traversal check.
+  const normalized = s.split('\\').join('/');
   // Reject any `..` SEGMENT, not just the substring `..`. The substring
   // check rejected legitimate filenames like `before..after.txt` or
   // `..hidden`. Segment-based matches the (correct) check used in
   // session.normalizeFile and applyFix.isSafeRelativePath.
-  for (const segment of s.split('/')) {
+  for (const segment of normalized.split('/')) {
     if (segment === '..') return false;
   }
-  if (s.startsWith('/')) return false;
-  if (s.startsWith('http://') || s.startsWith('https://')) return false;
-  if (s.startsWith('file://')) return false;
-  // Disallow shell control chars and newlines.
-  if (/[\n\r\t]/.test(s)) return false;
+  if (normalized.startsWith('/')) return false;
+  // Require path-safe characters for all accepted paths (including known extensions).
+  if (!/^[A-Za-z0-9._/@-]+$/.test(normalized)) return false;
   // Accept either: contains `/` (suggests a path) OR has a known extension.
-  const dot = s.lastIndexOf('.');
-  const hasKnownExt = dot >= 0 && KNOWN_EXTENSIONS.has(s.slice(dot).toLowerCase());
+  const dot = normalized.lastIndexOf('.');
+  const hasKnownExt = dot >= 0 && KNOWN_EXTENSIONS.has(normalized.slice(dot).toLowerCase());
   if (hasKnownExt) return true;
-  if (s.includes('/') && /^[A-Za-z0-9._/@-]+$/.test(s)) return true;
+  if (normalized.includes('/')) return true;
   return false;
 }
