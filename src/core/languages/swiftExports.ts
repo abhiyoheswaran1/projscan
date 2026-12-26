@@ -1,4 +1,5 @@
 import type { AstExport, SymbolKind } from '../ast.js';
+import { walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -40,26 +41,28 @@ export function extractSwiftExports(root: TsNode): AstExport[] {
   return exports;
 }
 
-function visitTopLevel(node: TsNode, out: AstExport[]): void {
-  if (node.type === 'class_declaration') {
-    if (isHidden(node)) return;
+function visitTopLevel(root: TsNode, out: AstExport[]): void {
+  walkNamed(root, (node) => {
+    if (node.type === 'class_declaration') {
+      if (isHidden(node)) return false;
+      const name = nameOf(node);
+      if (!name) return false;
+      const head = headerText(node);
+      let kind: SymbolKind = 'class';
+      if (/\benum\b/.test(head)) kind = 'enum';
+      out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
+      return false;
+    }
+    const kind = EXPORT_NODE_TO_KIND[node.type];
+    if (!kind) {
+      return;
+    }
+    if (isHidden(node)) return false;
     const name = nameOf(node);
-    if (!name) return;
-    const head = headerText(node);
-    let kind: SymbolKind = 'class';
-    if (/\benum\b/.test(head)) kind = 'enum';
+    if (!name) return false;
     out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
-    return;
-  }
-  const kind = EXPORT_NODE_TO_KIND[node.type];
-  if (!kind) {
-    for (const c of node.namedChildren) visitTopLevel(c, out);
-    return;
-  }
-  if (isHidden(node)) return;
-  const name = nameOf(node);
-  if (!name) return;
-  out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
+    return false;
+  });
 }
 
 function headerText(node: TsNode): string {

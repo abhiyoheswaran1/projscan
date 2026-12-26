@@ -1,4 +1,5 @@
 import type { AstImport } from '../ast.js';
+import { walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -33,15 +34,18 @@ export function extractRubyImports(root: TsNode): AstImport[] {
   return out;
 }
 
-function visit(node: TsNode, out: AstImport[]): void {
-  for (const child of node.namedChildren) {
-    if (child.type === 'call') {
-      handleCall(child, out);
-    } else if (child.type === 'body_statement' || child.type === 'program') {
-      visit(child, out);
+function visit(root: TsNode, out: AstImport[]): void {
+  walkNamed(root, (node) => {
+    if (node === root) return;
+    if (node.type === 'call') {
+      handleCall(node, out);
+      return false;
     }
-    // Don't descend into method/class/module bodies - only top-level requires.
-  }
+    if (node.type !== 'body_statement' && node.type !== 'program') {
+      // Don't descend into method/class/module bodies - only top-level requires.
+      return false;
+    }
+  });
 }
 
 function handleCall(node: TsNode, out: AstImport[]): void {

@@ -1,3 +1,5 @@
+import { walkNamed } from './treeWalk.js';
+
 /**
  * Extract call-site identifiers from a tree-sitter-python AST.
  *
@@ -23,13 +25,14 @@ export function extractPythonCallSites(root: TsNode): string[] {
   return [...seen];
 }
 
-function walk(node: TsNode, out: Set<string>): void {
-  if (node.type === 'call') {
-    const fn = node.childForFieldName?.('function') ?? null;
-    const name = nameFromCallee(fn);
-    if (name) out.add(name);
-  }
-  for (const child of node.namedChildren) walk(child, out);
+function walk(root: TsNode, out: Set<string>): void {
+  walkNamed(root, (node) => {
+    if (node.type === 'call') {
+      const fn = node.childForFieldName?.('function') ?? null;
+      const name = nameFromCallee(fn);
+      if (name) out.add(name);
+    }
+  });
 }
 
 function nameFromCallee(node: TsNode | null): string | null {

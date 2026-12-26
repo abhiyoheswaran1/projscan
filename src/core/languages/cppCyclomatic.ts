@@ -1,3 +1,5 @@
+import { walkNamed } from './treeWalk.js';
+
 interface TsNode {
   type: string;
   text: string;
@@ -82,6 +84,5 @@ const STATEMENT_NODES = new Set([
 ]);
 
 function walk(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) walk(child, visit);
+  walkNamed(node, visit);
 }

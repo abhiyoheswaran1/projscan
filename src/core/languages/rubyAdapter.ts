@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { FileEntry } from '../../types.js';
 import type { AstResult } from '../ast.js';
-import { createParserFor } from './treeSitterLoader.js';
+import { parseWithTreeSitter } from './treeSitterLoader.js';
 import { extractRubyImports } from './rubyImports.js';
 import { extractRubyExports } from './rubyExports.js';
 import { extractRubyCyclomatic } from './rubyCyclomatic.js';
@@ -13,12 +13,6 @@ import type { GraphFileLike, LanguageAdapter, LanguageResolveContext } from './L
 const RUBY_EXTENSIONS = new Set(['.rb']);
 const MAX_RUBY_FILE = 1024 * 1024;
 
-let parserPromise: Promise<import('web-tree-sitter').Parser> | null = null;
-async function getParser(): Promise<import('web-tree-sitter').Parser> {
-  if (!parserPromise) parserPromise = createParserFor('tree-sitter-ruby.wasm');
-  return parserPromise;
-}
-
 export const rubyAdapter: LanguageAdapter = {
   id: 'ruby',
   extensions: RUBY_EXTENSIONS,
@@ -27,52 +21,24 @@ export const rubyAdapter: LanguageAdapter = {
   barrelBasenames: new Set(),
   maxFileSize: MAX_RUBY_FILE,
 
-  async parse(_filePath: string, content: string): Promise<AstResult> {
-    try {
-      const parser = await getParser();
-      const tree = parser.parse(content);
-      if (!tree || !tree.rootNode) {
-        return {
-          ok: false,
-          reason: 'tree-sitter returned null tree',
-          imports: [],
-          exports: [],
-          callSites: [],
-          lineCount: content ? content.split('\n').length : 0,
-          cyclomaticComplexity: 0,
-          functions: [],
-        };
-      }
-      const root = tree.rootNode as unknown as Parameters<typeof extractRubyImports>[0];
-      const imports = extractRubyImports(root);
-      const exports = extractRubyExports(root as Parameters<typeof extractRubyExports>[0]);
-      const cyclomaticComplexity = extractRubyCyclomatic(
-        root as Parameters<typeof extractRubyCyclomatic>[0],
-      );
-      const callSites = extractRubyCallSites(root as Parameters<typeof extractRubyCallSites>[0]);
-      const functions = extractRubyFunctions(root as Parameters<typeof extractRubyFunctions>[0]);
-      return {
-        ok: true,
-        imports,
-        exports,
-        callSites,
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity,
-        functions,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        ok: false,
-        reason: `ruby parse failure: ${msg.slice(0, 120)}`,
-        imports: [],
-        exports: [],
-        callSites: [],
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity: 0,
-        functions: [],
-      };
-    }
+  parse(_filePath: string, content: string): Promise<AstResult> {
+    return parseWithTreeSitter({
+      label: 'ruby',
+      wasmFilename: 'tree-sitter-ruby.wasm',
+      maxFileSize: MAX_RUBY_FILE,
+      content,
+      extract(rootNode) {
+        const root = rootNode as unknown as Parameters<typeof extractRubyImports>[0];
+        const imports = extractRubyImports(root);
+        const exports = extractRubyExports(root as Parameters<typeof extractRubyExports>[0]);
+        const cyclomaticComplexity = extractRubyCyclomatic(
+          root as Parameters<typeof extractRubyCyclomatic>[0],
+        );
+        const callSites = extractRubyCallSites(root as Parameters<typeof extractRubyCallSites>[0]);
+        const functions = extractRubyFunctions(root as Parameters<typeof extractRubyFunctions>[0]);
+        return { imports, exports, callSites, cyclomaticComplexity, functions };
+      },
+    });
   },
 
   resolveImport(

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { FileEntry } from '../../types.js';
 import type { AstResult } from '../ast.js';
-import { createParserFor } from './treeSitterLoader.js';
+import { parseWithTreeSitter } from './treeSitterLoader.js';
 import { extractJavaImports } from './javaImports.js';
 import { extractJavaExports } from './javaExports.js';
 import { extractJavaCyclomatic } from './javaCyclomatic.js';
@@ -13,12 +13,6 @@ import type { GraphFileLike, LanguageAdapter, LanguageResolveContext } from './L
 const JAVA_EXTENSIONS = new Set(['.java']);
 const MAX_JAVA_FILE = 1024 * 1024;
 
-let parserPromise: Promise<import('web-tree-sitter').Parser> | null = null;
-async function getParser(): Promise<import('web-tree-sitter').Parser> {
-  if (!parserPromise) parserPromise = createParserFor('tree-sitter-java.wasm');
-  return parserPromise;
-}
-
 export const javaAdapter: LanguageAdapter = {
   id: 'java',
   extensions: JAVA_EXTENSIONS,
@@ -28,52 +22,24 @@ export const javaAdapter: LanguageAdapter = {
   barrelBasenames: new Set(),
   maxFileSize: MAX_JAVA_FILE,
 
-  async parse(_filePath: string, content: string): Promise<AstResult> {
-    try {
-      const parser = await getParser();
-      const tree = parser.parse(content);
-      if (!tree || !tree.rootNode) {
-        return {
-          ok: false,
-          reason: 'tree-sitter returned null tree',
-          imports: [],
-          exports: [],
-          callSites: [],
-          lineCount: content ? content.split('\n').length : 0,
-          cyclomaticComplexity: 0,
-          functions: [],
-        };
-      }
-      const root = tree.rootNode as unknown as Parameters<typeof extractJavaImports>[0];
-      const imports = extractJavaImports(root);
-      const exports = extractJavaExports(root as Parameters<typeof extractJavaExports>[0]);
-      const cyclomaticComplexity = extractJavaCyclomatic(
-        root as Parameters<typeof extractJavaCyclomatic>[0],
-      );
-      const callSites = extractJavaCallSites(root as Parameters<typeof extractJavaCallSites>[0]);
-      const functions = extractJavaFunctions(root as Parameters<typeof extractJavaFunctions>[0]);
-      return {
-        ok: true,
-        imports,
-        exports,
-        callSites,
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity,
-        functions,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        ok: false,
-        reason: `java parse failure: ${msg.slice(0, 120)}`,
-        imports: [],
-        exports: [],
-        callSites: [],
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity: 0,
-        functions: [],
-      };
-    }
+  parse(_filePath: string, content: string): Promise<AstResult> {
+    return parseWithTreeSitter({
+      label: 'java',
+      wasmFilename: 'tree-sitter-java.wasm',
+      maxFileSize: MAX_JAVA_FILE,
+      content,
+      extract(rootNode) {
+        const root = rootNode as unknown as Parameters<typeof extractJavaImports>[0];
+        const imports = extractJavaImports(root);
+        const exports = extractJavaExports(root as Parameters<typeof extractJavaExports>[0]);
+        const cyclomaticComplexity = extractJavaCyclomatic(
+          root as Parameters<typeof extractJavaCyclomatic>[0],
+        );
+        const callSites = extractJavaCallSites(root as Parameters<typeof extractJavaCallSites>[0]);
+        const functions = extractJavaFunctions(root as Parameters<typeof extractJavaFunctions>[0]);
+        return { imports, exports, callSites, cyclomaticComplexity, functions };
+      },
+    });
   },
 
   resolveImport(

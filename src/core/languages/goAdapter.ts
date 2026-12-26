@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { FileEntry } from '../../types.js';
 import type { AstResult } from '../ast.js';
-import { createParserFor } from './treeSitterLoader.js';
+import { parseWithTreeSitter } from './treeSitterLoader.js';
 import { extractGoImports } from './goImports.js';
 import { extractGoExports } from './goExports.js';
 import { extractGoCyclomatic } from './goCyclomatic.js';
@@ -13,12 +13,6 @@ import type { GraphFileLike, LanguageAdapter, LanguageResolveContext } from './L
 const GO_EXTENSIONS = new Set(['.go']);
 const MAX_GO_FILE = 1024 * 1024;
 
-let parserPromise: Promise<import('web-tree-sitter').Parser> | null = null;
-async function getParser(): Promise<import('web-tree-sitter').Parser> {
-  if (!parserPromise) parserPromise = createParserFor('tree-sitter-go.wasm');
-  return parserPromise;
-}
-
 export const goAdapter: LanguageAdapter = {
   id: 'go',
   extensions: GO_EXTENSIONS,
@@ -28,52 +22,24 @@ export const goAdapter: LanguageAdapter = {
   barrelBasenames: new Set(),
   maxFileSize: MAX_GO_FILE,
 
-  async parse(_filePath: string, content: string): Promise<AstResult> {
-    try {
-      const parser = await getParser();
-      const tree = parser.parse(content);
-      if (!tree || !tree.rootNode) {
-        return {
-          ok: false,
-          reason: 'tree-sitter returned null tree',
-          imports: [],
-          exports: [],
-          callSites: [],
-          lineCount: content ? content.split('\n').length : 0,
-          cyclomaticComplexity: 0,
-          functions: [],
-        };
-      }
-      const root = tree.rootNode as unknown as Parameters<typeof extractGoImports>[0];
-      const imports = extractGoImports(root);
-      const exports = extractGoExports(root as Parameters<typeof extractGoExports>[0]);
-      const cyclomaticComplexity = extractGoCyclomatic(
-        root as Parameters<typeof extractGoCyclomatic>[0],
-      );
-      const callSites = extractGoCallSites(root as Parameters<typeof extractGoCallSites>[0]);
-      const functions = extractGoFunctions(root as Parameters<typeof extractGoFunctions>[0]);
-      return {
-        ok: true,
-        imports,
-        exports,
-        callSites,
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity,
-        functions,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        ok: false,
-        reason: `go parse failure: ${msg.slice(0, 120)}`,
-        imports: [],
-        exports: [],
-        callSites: [],
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity: 0,
-        functions: [],
-      };
-    }
+  parse(_filePath: string, content: string): Promise<AstResult> {
+    return parseWithTreeSitter({
+      label: 'go',
+      wasmFilename: 'tree-sitter-go.wasm',
+      maxFileSize: MAX_GO_FILE,
+      content,
+      extract(rootNode) {
+        const root = rootNode as unknown as Parameters<typeof extractGoImports>[0];
+        const imports = extractGoImports(root);
+        const exports = extractGoExports(root as Parameters<typeof extractGoExports>[0]);
+        const cyclomaticComplexity = extractGoCyclomatic(
+          root as Parameters<typeof extractGoCyclomatic>[0],
+        );
+        const callSites = extractGoCallSites(root as Parameters<typeof extractGoCallSites>[0]);
+        const functions = extractGoFunctions(root as Parameters<typeof extractGoFunctions>[0]);
+        return { imports, exports, callSites, cyclomaticComplexity, functions };
+      },
+    });
   },
 
   resolveImport(

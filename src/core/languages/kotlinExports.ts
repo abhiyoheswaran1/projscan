@@ -1,4 +1,5 @@
 import type { AstExport, SymbolKind } from '../ast.js';
+import { walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -42,36 +43,38 @@ export function extractKotlinExports(root: TsNode): AstExport[] {
   return exports;
 }
 
-function visitTopLevel(node: TsNode, out: AstExport[]): void {
-  // Some grammars wrap top-level decls in `package_header` / `import_list` /
-  // an explicit `top_level_object` node. We descend through wrappers.
-  if (
-    node.type === 'package_header' ||
-    node.type === 'import_list' ||
-    node.type === 'file_annotation'
-  ) {
-    return;
-  }
-  if (node.type === 'class_declaration') {
-    const isInterface = /\binterface\b/.test(headerText(node));
-    const isEnum = /\benum\s+class\b/.test(headerText(node));
-    const kind: SymbolKind = isEnum ? 'enum' : isInterface ? 'interface' : 'class';
-    if (!isPrivate(node)) {
-      const name = nameOf(node);
-      if (name) out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
+function visitTopLevel(root: TsNode, out: AstExport[]): void {
+  walkNamed(root, (node) => {
+    // Some grammars wrap top-level decls in `package_header` / `import_list` /
+    // an explicit `top_level_object` node. We descend through wrappers.
+    if (
+      node.type === 'package_header' ||
+      node.type === 'import_list' ||
+      node.type === 'file_annotation'
+    ) {
+      return false;
     }
-    return;
-  }
-  const kind = EXPORT_NODE_TO_KIND[node.type];
-  if (!kind) {
-    // Walk container nodes (e.g., source_file already iterated, but defensively descend).
-    for (const c of node.namedChildren) visitTopLevel(c, out);
-    return;
-  }
-  if (isPrivate(node)) return;
-  const name = nameOf(node);
-  if (!name) return;
-  out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
+    if (node.type === 'class_declaration') {
+      const isInterface = /\binterface\b/.test(headerText(node));
+      const isEnum = /\benum\s+class\b/.test(headerText(node));
+      const kind: SymbolKind = isEnum ? 'enum' : isInterface ? 'interface' : 'class';
+      if (!isPrivate(node)) {
+        const name = nameOf(node);
+        if (name) out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
+      }
+      return false;
+    }
+    const kind = EXPORT_NODE_TO_KIND[node.type];
+    if (!kind) {
+      // Walk container nodes defensively without recursion.
+      return;
+    }
+    if (isPrivate(node)) return false;
+    const name = nameOf(node);
+    if (!name) return false;
+    out.push({ name, kind, typeOnly: false, line: node.startPosition.row + 1 });
+    return false;
+  });
 }
 
 function headerText(node: TsNode): string {

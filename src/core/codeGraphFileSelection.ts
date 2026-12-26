@@ -2,7 +2,7 @@ import type { FileEntry } from '../types.js';
 import type { LanguageAdapter } from './languages/LanguageAdapter.js';
 import { getAdapterFor } from './languages/registry.js';
 
-const DEFAULT_MAX_FILE_SIZE = 1024 * 1024;
+export const DEFAULT_MAX_FILE_SIZE = 1024 * 1024;
 
 export interface ParseableGraphInput {
   file: FileEntry;

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { FileEntry } from '../../types.js';
 import type { AstResult } from '../ast.js';
-import { createParserFor } from './treeSitterLoader.js';
+import { parseWithTreeSitter } from './treeSitterLoader.js';
 import { extractPythonImports } from './pythonImports.js';
 import { extractPythonExports } from './pythonExports.js';
 import { extractPythonCyclomatic } from './pythonCyclomatic.js';
@@ -15,12 +15,6 @@ import type { GraphFileLike, LanguageAdapter, LanguageResolveContext } from './L
 const PY_EXTENSIONS = new Set(['.py', '.pyw', '.pyi']);
 const MAX_PY_FILE = 1024 * 1024;
 
-let parserPromise: Promise<import('web-tree-sitter').Parser> | null = null;
-async function getParser(): Promise<import('web-tree-sitter').Parser> {
-  if (!parserPromise) parserPromise = createParserFor('tree-sitter-python.wasm');
-  return parserPromise;
-}
-
 /**
  * Python adapter skeleton. This bring-up stage only proves the parser loads
  * and produces a tree. Imports/exports extraction follows in subsequent tasks.
@@ -32,59 +26,31 @@ export const pythonAdapter: LanguageAdapter = {
   barrelBasenames: new Set(['__init__']),
   maxFileSize: MAX_PY_FILE,
 
-  async parse(_filePath: string, content: string): Promise<AstResult> {
-    try {
-      const parser = await getParser();
-      const tree = parser.parse(content);
-      if (!tree || !tree.rootNode) {
-        return {
-          ok: false,
-          reason: 'tree-sitter returned null tree',
-          imports: [],
-          exports: [],
-          callSites: [],
-          lineCount: content ? content.split('\n').length : 0,
-          cyclomaticComplexity: 0,
-          functions: [],
-        };
-      }
-      const imports = extractPythonImports(
-        tree.rootNode as unknown as Parameters<typeof extractPythonImports>[0],
-      );
-      const exports = extractPythonExports(
-        tree.rootNode as unknown as Parameters<typeof extractPythonExports>[0],
-      );
-      const cyclomaticComplexity = extractPythonCyclomatic(
-        tree.rootNode as unknown as Parameters<typeof extractPythonCyclomatic>[0],
-      );
-      const callSites = extractPythonCallSites(
-        tree.rootNode as unknown as Parameters<typeof extractPythonCallSites>[0],
-      );
-      const functions = extractPythonFunctions(
-        tree.rootNode as unknown as Parameters<typeof extractPythonFunctions>[0],
-      );
-      return {
-        ok: true,
-        imports,
-        exports,
-        callSites,
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity,
-        functions,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        ok: false,
-        reason: `python parse failure: ${msg.slice(0, 120)}`,
-        imports: [],
-        exports: [],
-        callSites: [],
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity: 0,
-        functions: [],
-      };
-    }
+  parse(_filePath: string, content: string): Promise<AstResult> {
+    return parseWithTreeSitter({
+      label: 'python',
+      wasmFilename: 'tree-sitter-python.wasm',
+      maxFileSize: MAX_PY_FILE,
+      content,
+      extract(rootNode) {
+        const imports = extractPythonImports(
+          rootNode as unknown as Parameters<typeof extractPythonImports>[0],
+        );
+        const exports = extractPythonExports(
+          rootNode as unknown as Parameters<typeof extractPythonExports>[0],
+        );
+        const cyclomaticComplexity = extractPythonCyclomatic(
+          rootNode as unknown as Parameters<typeof extractPythonCyclomatic>[0],
+        );
+        const callSites = extractPythonCallSites(
+          rootNode as unknown as Parameters<typeof extractPythonCallSites>[0],
+        );
+        const functions = extractPythonFunctions(
+          rootNode as unknown as Parameters<typeof extractPythonFunctions>[0],
+        );
+        return { imports, exports, callSites, cyclomaticComplexity, functions };
+      },
+    });
   },
 
   resolveImport(

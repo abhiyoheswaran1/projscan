@@ -5,6 +5,7 @@ import type { AstResult } from './ast.js';
 import type { LanguageAdapter } from './languages/LanguageAdapter.js';
 import { getAdapterFor } from './languages/registry.js';
 import type { CodeGraph, GraphFile } from './codeGraphTypes.js';
+import { DEFAULT_MAX_FILE_SIZE } from './codeGraphFileSelection.js';
 
 /**
  * Parse one file into a graph entry, honoring the previous graph's
@@ -67,6 +68,11 @@ export async function processChangedPath(
   let mtimeMs: number;
   try {
     const stat = await fs.stat(abs);
+    const limit = adapter.maxFileSize ?? DEFAULT_MAX_FILE_SIZE;
+    if (stat.size > limit) {
+      graph.files.delete(rel);
+      return;
+    }
     mtimeMs = stat.mtimeMs;
   } catch {
     graph.files.delete(rel);

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { FileEntry } from '../../types.js';
 import type { AstResult } from '../ast.js';
-import { createParserFor } from './treeSitterLoader.js';
+import { parseWithTreeSitter } from './treeSitterLoader.js';
 import { extractCsharpImports } from './csharpImports.js';
 import { extractCsharpExports } from './csharpExports.js';
 import { extractCsharpCyclomatic } from './csharpCyclomatic.js';
@@ -12,12 +12,6 @@ import type { GraphFileLike, LanguageAdapter, LanguageResolveContext } from './L
 const CSHARP_EXTENSIONS = new Set(['.cs']);
 const MAX_CSHARP_FILE = 1024 * 1024;
 
-let parserPromise: Promise<import('web-tree-sitter').Parser> | null = null;
-async function getParser(): Promise<import('web-tree-sitter').Parser> {
-  if (!parserPromise) parserPromise = createParserFor('tree-sitter-c_sharp.wasm');
-  return parserPromise;
-}
-
 export const csharpAdapter: LanguageAdapter = {
   id: 'csharp',
   extensions: CSHARP_EXTENSIONS,
@@ -26,56 +20,28 @@ export const csharpAdapter: LanguageAdapter = {
   barrelBasenames: new Set(),
   maxFileSize: MAX_CSHARP_FILE,
 
-  async parse(_filePath: string, content: string): Promise<AstResult> {
-    try {
-      const parser = await getParser();
-      const tree = parser.parse(content);
-      if (!tree || !tree.rootNode) {
-        return {
-          ok: false,
-          reason: 'tree-sitter returned null tree',
-          imports: [],
-          exports: [],
-          callSites: [],
-          lineCount: content ? content.split('\n').length : 0,
-          cyclomaticComplexity: 0,
-          functions: [],
-        };
-      }
-      const root = tree.rootNode as unknown as Parameters<typeof extractCsharpImports>[0];
-      const imports = extractCsharpImports(root);
-      const exports = extractCsharpExports(root as Parameters<typeof extractCsharpExports>[0]);
-      const cyclomaticComplexity = extractCsharpCyclomatic(
-        root as Parameters<typeof extractCsharpCyclomatic>[0],
-      );
-      const callSites = extractCsharpCallSites(
-        root as Parameters<typeof extractCsharpCallSites>[0],
-      );
-      const functions = extractCsharpFunctions(
-        root as Parameters<typeof extractCsharpFunctions>[0],
-      );
-      return {
-        ok: true,
-        imports,
-        exports,
-        callSites,
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity,
-        functions,
-      };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return {
-        ok: false,
-        reason: `c# parse failure: ${msg.slice(0, 120)}`,
-        imports: [],
-        exports: [],
-        callSites: [],
-        lineCount: content ? content.split('\n').length : 0,
-        cyclomaticComplexity: 0,
-        functions: [],
-      };
-    }
+  parse(_filePath: string, content: string): Promise<AstResult> {
+    return parseWithTreeSitter({
+      label: 'c#',
+      wasmFilename: 'tree-sitter-c_sharp.wasm',
+      maxFileSize: MAX_CSHARP_FILE,
+      content,
+      extract(rootNode) {
+        const root = rootNode as unknown as Parameters<typeof extractCsharpImports>[0];
+        const imports = extractCsharpImports(root);
+        const exports = extractCsharpExports(root as Parameters<typeof extractCsharpExports>[0]);
+        const cyclomaticComplexity = extractCsharpCyclomatic(
+          root as Parameters<typeof extractCsharpCyclomatic>[0],
+        );
+        const callSites = extractCsharpCallSites(
+          root as Parameters<typeof extractCsharpCallSites>[0],
+        );
+        const functions = extractCsharpFunctions(
+          root as Parameters<typeof extractCsharpFunctions>[0],
+        );
+        return { imports, exports, callSites, cyclomaticComplexity, functions };
+      },
+    });
   },
 
   resolveImport(

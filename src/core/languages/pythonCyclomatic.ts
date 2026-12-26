@@ -1,3 +1,5 @@
+import { walkNamed } from './treeWalk.js';
+
 /** Minimal tree-sitter node surface we depend on. Mirrors pythonImports.ts. */
 interface TsNode {
   type: string;
@@ -45,8 +47,5 @@ function isDecisionPoint(n: TsNode): boolean {
 }
 
 function walk(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) {
-    walk(child, visit);
-  }
+  walkNamed(node, visit);
 }

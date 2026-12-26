@@ -1,4 +1,5 @@
 import type { FunctionInfo } from '../ast.js';
+import { pushNamedChildren, walkNamed } from './treeWalk.js';
 
 interface TsNode {
   type: string;
@@ -32,48 +33,52 @@ export function extractCsharpFunctions(root: TsNode): FunctionInfo[] {
   return out;
 }
 
-function walk(node: TsNode, ownerName: string | null, out: FunctionInfo[]): void {
-  if (
-    node.type === 'class_declaration' ||
-    node.type === 'struct_declaration' ||
-    node.type === 'interface_declaration' ||
-    node.type === 'record_declaration' ||
-    node.type === 'enum_declaration'
-  ) {
-    const cls = nameOfType(node) ?? ownerName;
-    const body = node.namedChildren.find((c) => c.type === 'declaration_list');
-    if (body) {
-      for (const child of body.namedChildren) walk(child, cls, out);
+function walk(root: TsNode, initialOwnerName: string | null, out: FunctionInfo[]): void {
+  const stack: Array<{ node: TsNode; state: string | null }> = [
+    { node: root, state: initialOwnerName },
+  ];
+  while (stack.length > 0) {
+    const { node, state: ownerName } = stack.pop()!;
+    if (
+      node.type === 'class_declaration' ||
+      node.type === 'struct_declaration' ||
+      node.type === 'interface_declaration' ||
+      node.type === 'record_declaration' ||
+      node.type === 'enum_declaration'
+    ) {
+      const cls = nameOfType(node) ?? ownerName;
+      const body = node.namedChildren.find((c) => c.type === 'declaration_list');
+      if (body) pushNamedChildren(stack, body, cls);
+      continue;
     }
-    return;
-  }
 
-  if (
-    node.type === 'namespace_declaration' ||
-    node.type === 'file_scoped_namespace_declaration' ||
-    node.type === 'compilation_unit' ||
-    node.type === 'declaration_list'
-  ) {
-    for (const child of node.namedChildren) walk(child, ownerName, out);
-    return;
-  }
+    if (
+      node.type === 'namespace_declaration' ||
+      node.type === 'file_scoped_namespace_declaration' ||
+      node.type === 'compilation_unit' ||
+      node.type === 'declaration_list'
+    ) {
+      pushNamedChildren(stack, node, ownerName);
+      continue;
+    }
 
-  if (
-    node.type === 'method_declaration' ||
-    node.type === 'constructor_declaration' ||
-    node.type === 'destructor_declaration' ||
-    node.type === 'local_function_statement'
-  ) {
-    const baseName = nameOfFn(node) ?? '<anonymous>';
-    const fnName = ownerName ? `${ownerName}.${baseName}` : baseName;
-    const line = node.startPosition.row + 1;
-    const endLine = node.endPosition.row + 1;
-    const { cc, callSites } = analyzeBody(node);
-    out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
-    return;
-  }
+    if (
+      node.type === 'method_declaration' ||
+      node.type === 'constructor_declaration' ||
+      node.type === 'destructor_declaration' ||
+      node.type === 'local_function_statement'
+    ) {
+      const baseName = nameOfFn(node) ?? '<anonymous>';
+      const fnName = ownerName ? `${ownerName}.${baseName}` : baseName;
+      const line = node.startPosition.row + 1;
+      const endLine = node.endPosition.row + 1;
+      const { cc, callSites } = analyzeBody(node);
+      out.push({ name: fnName, line, endLine, cyclomaticComplexity: cc, callSites });
+      continue;
+    }
 
-  for (const child of node.namedChildren) walk(child, ownerName, out);
+    pushNamedChildren(stack, node, ownerName);
+  }
 }
 
 function analyzeBody(fnNode: TsNode): { cc: number; callSites: string[] } {
@@ -147,22 +152,22 @@ function calleeBareName(node: TsNode): string | null {
   }
 }
 
-function walkSkipNested(node: TsNode, visit: (n: TsNode) => void): void {
-  visit(node);
-  for (const child of node.namedChildren) {
+function walkSkipNested(root: TsNode, visit: (n: TsNode) => void): void {
+  walkNamed(root, (node) => {
     if (
-      child.type === 'method_declaration' ||
-      child.type === 'constructor_declaration' ||
-      child.type === 'local_function_statement' ||
-      child.type === 'lambda_expression' ||
-      child.type === 'parenthesized_lambda_expression' ||
-      child.type === 'anonymous_method_expression'
+      node !== root &&
+      (node.type === 'method_declaration' ||
+        node.type === 'constructor_declaration' ||
+        node.type === 'local_function_statement' ||
+        node.type === 'lambda_expression' ||
+        node.type === 'parenthesized_lambda_expression' ||
+        node.type === 'anonymous_method_expression')
     ) {
       // Nested fn / lambda: skip so its decisions don't double-count.
-      continue;
+      return false;
     }
-    walkSkipNested(child, visit);
-  }
+    visit(node);
+  });
 }
 
 function nameOfType(node: TsNode): string | null {
