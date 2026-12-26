@@ -172,6 +172,20 @@ test('inherits contract intent for Baseframe assessment when using --contract wi
   expect(assessment.taskId).toBe('billing-retry-20260627-02');
 }, PASSPORT_INTEGRATION_TEST_TIMEOUT_MS);
 
+test('preserves custom saveContractPath in receipt scope and replayCommand', async () => {
+  const customContractPath = '.projscan/proof-contracts/custom.json';
+  const passport = await computePassport(tmp, {
+    intent: 'split bugHunt.ts into ranking, evidence, and output modules',
+    saveContractPath: customContractPath,
+  });
+
+  expect(passport.artifacts.contractPath).toBe(customContractPath);
+  expect(passport.prove.receipt?.scope.contractPath).toBe(customContractPath);
+  expect(passport.prove.receipt?.proofReplay?.replayCommand).toContain(
+    `--contract ${customContractPath}`,
+  );
+}, PASSPORT_INTEGRATION_TEST_TIMEOUT_MS);
+
 async function git(args: string[]): Promise<void> {
   await execFileAsync('git', args, { cwd: tmp });
 }

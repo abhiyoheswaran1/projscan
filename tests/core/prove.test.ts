@@ -3,8 +3,17 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { computeProve } from '../../src/core/prove.js';
+import { getChangedFiles } from '../../src/utils/changedFiles.js';
+
+vi.mock('../../src/utils/changedFiles.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/utils/changedFiles.js')>();
+  return {
+    ...actual,
+    getChangedFiles: vi.fn(actual.getChangedFiles),
+  };
+});
 
 const execFileAsync = promisify(execFile);
 const PROOF_REPLAY_TEST_TIMEOUT_MS = 120_000;
@@ -1346,6 +1355,158 @@ test('runner-prefixed recorded proof satisfies plain contract proof commands', a
     (entry) => entry.command === 'projscan assess --mode fix-first --format json',
   );
   expect(evidence?.status).toBe('passed');
+});
+
+test('preserves and normalizes contractPath when an in-memory contract is supplied', async () => {
+  const contractReport = await computeProve(tmp, {
+    intent: 'split bugHunt.ts into ranking, evidence, and output modules',
+  });
+  const customContractPath = '.projscan/proof-contracts/custom.json';
+
+  const report = await computeProve(tmp, {
+    changed: true,
+    contract: contractReport.contract,
+    contractPath: `./${customContractPath}`,
+    changedFiles: {
+      available: true,
+      baseRef: 'main',
+      files: ['src/core/bugHunt.ts', customContractPath],
+      uncommittedFiles: [],
+    },
+  });
+
+  expect(report.receipt?.scope.contractPath).toBe(customContractPath);
+  expect(report.receipt?.proofReplay?.replayCommand).toContain(
+    `--contract ${customContractPath}`,
+  );
+  expect(report.receipt?.scope.allowedTouched).toContain(customContractPath);
+  expect(report.receipt?.scope.classifications).toEqual(
+    expect.arrayContaining([
+      {
+        file: customContractPath,
+        kind: 'generated',
+        reason: 'Proof Contract artifact used for validation.',
+      },
+    ]),
+  );
+});
+
+test('rejects corrupt null, partial, and malformed-recipe Proof Contract files with invalid shape error', async () => {
+  const contractPath = path.join(tmp, '.projscan', 'proof-contract.json');
+  await fs.mkdir(path.dirname(contractPath), { recursive: true });
+
+  await fs.writeFile(contractPath, 'null\n');
+  await expect(computeProve(tmp, { changed: true })).rejects.toThrow(
+    /Could not read Proof Contract \.projscan\/proof-contract\.json: invalid Proof Contract shape/,
+  );
+
+  await fs.writeFile(
+    contractPath,
+    `${JSON.stringify({ schemaVersion: 1, id: 'x', allowedFiles: [] })}\n`,
+  );
+  await expect(computeProve(tmp, { changed: true })).rejects.toThrow(
+    /Could not read Proof Contract \.projscan\/proof-contract\.json: invalid Proof Contract shape/,
+  );
+
+  await fs.writeFile(
+    contractPath,
+    `${JSON.stringify({
+      schemaVersion: 1,
+      id: 'x',
+      allowedFiles: [],
+      forbiddenFiles: [],
+      likelyTests: [],
+      proofCommands: [],
+      riskyContracts: [],
+      evidenceStrength: { gaps: [] },
+      teamProofRecipes: [{ id: 'bad-recipe', matches: 'not-an-array', requiredCommands: [] }],
+    })}\n`,
+  );
+  await expect(computeProve(tmp, { changed: true })).rejects.toThrow(
+    /Could not read Proof Contract \.projscan\/proof-contract\.json: invalid Proof Contract shape/,
+  );
+});
+
+test('handles legacy ledger rows missing changedFiles without crashing when marked stale', async () => {
+  const contractReport = await computeProve(tmp, {
+    intent: 'split bugHunt.ts into ranking, evidence, and output modules',
+  });
+  const command = contractReport.contract?.proofCommands[0];
+  expect(command).toBeTruthy();
+
+  await fs.mkdir(path.join(tmp, '.projscan'), { recursive: true });
+  await fs.writeFile(
+    path.join(tmp, '.projscan', 'proof-ledger.jsonl'),
+    `${JSON.stringify({
+      schemaVersion: 1,
+      command,
+      normalizedCommand: command,
+      exitCode: 0,
+      durationMs: 25,
+      completedAt: '2026-01-01T00:00:00.000Z',
+      changedFileFingerprint: 'stale-fingerprint',
+      outputSummary: 'passed',
+      source: 'prove-record',
+    })}\n`,
+  );
+
+  const report = await computeProve(tmp, {
+    changed: true,
+    contract: contractReport.contract,
+    changedFiles: {
+      available: true,
+      baseRef: 'main',
+      files: ['src/core/bugHunt.ts'],
+      uncommittedFiles: [],
+    },
+  });
+
+  const evidence = report.receipt?.proofStatus.commandEvidence.find(
+    (entry) => entry.command === command,
+  );
+  expect(evidence?.status).toBe('stale');
+  expect(evidence?.recordedChangedFiles).toEqual([]);
+  expect(evidence?.staleReason).toContain('changed files differ');
+});
+
+test('normalizes changed-file paths before filtering generated files in record and run modes', async () => {
+  const mockedGetChangedFiles = vi.mocked(getChangedFiles);
+  const sampleResult = {
+    available: true,
+    baseRef: 'main',
+    files: ['./dist/index.js', '.\\coverage\\lcov.info', './src/core/bugHunt.ts', 'src/core/bugHunt.ts'],
+    uncommittedFiles: [],
+  };
+
+  mockedGetChangedFiles.mockResolvedValueOnce(sampleResult);
+  const recordReport = await computeProve(tmp, {
+    recordCommand: 'npm test -- tests/core/bugHunt.test.ts',
+    exitCode: 0,
+    durationMs: 12,
+  });
+  expect(recordReport.ledgerRecord?.changedFiles).toEqual(['src/core/bugHunt.ts']);
+
+  mockedGetChangedFiles.mockResolvedValueOnce(sampleResult);
+  const runReport = await computeProve(tmp, {
+    runCommand: [process.execPath, '-e', 'process.exit(0);'],
+  });
+  expect(runReport.ledgerRecord?.changedFiles).toEqual(['src/core/bugHunt.ts']);
+});
+
+test('rejects runTimeoutMs values that would round to 0ms or overflow 32-bit setTimeout', async () => {
+  await expect(
+    computeProve(tmp, {
+      runCommand: [process.execPath, '-e', 'process.exit(0);'],
+      runTimeoutMs: 0.4,
+    }),
+  ).rejects.toThrow('prove --run-timeout-ms requires a positive integer between 1 and 2147483647');
+
+  await expect(
+    computeProve(tmp, {
+      runCommand: [process.execPath, '-e', 'process.exit(0);'],
+      runTimeoutMs: 3_000_000_000,
+    }),
+  ).rejects.toThrow('prove --run-timeout-ms requires a positive integer between 1 and 2147483647');
 });
 
 async function git(args: string[]): Promise<void> {

@@ -78,6 +78,7 @@ type ProofLedgerRecords = Awaited<ReturnType<typeof readProofLedger>>;
 
 const DEFAULT_CONTRACT_PATH = '.projscan/proof-contract.json';
 const DEFAULT_RUN_TIMEOUT_MS = 10 * 60 * 1000;
+const MAX_RUN_TIMEOUT_MS = 2_147_483_647;
 const PROOF_RUN_TIMEOUT_EXIT_CODE = 124;
 const COMMAND_NOT_FOUND_EXIT_CODE = 127;
 const MAX_PROOF_RUN_OUTPUT_CHARS = 256 * 1024;
@@ -233,11 +234,12 @@ async function computeRunProof(
 ): Promise<ProveReport> {
   const run = await executeProofCommand(rootPath, options.runCommand ?? [], options.runTimeoutMs);
   const changedFiles = await getChangedFiles(rootPath, options.baseRef);
+  const normalizedChangedFiles = unique(changedFiles.files.map(normalizeRepoPath));
   const record = await appendProofLedgerRecord(rootPath, options.ledgerPath, {
     command: run.command,
     exitCode: run.exitCode,
     durationMs: run.durationMs,
-    changedFiles: proofRelevantChangedFiles(changedFiles.files),
+    changedFiles: proofRelevantChangedFiles(normalizedChangedFiles),
     outputSummary: run.outputSummary,
     logPath: run.logPath,
     source: 'prove-run',
@@ -262,11 +264,12 @@ async function computeRecordProof(
 ): Promise<ProveReport> {
   const proof = recordProofInput(options);
   const changedFiles = await getChangedFiles(rootPath, options.baseRef);
+  const normalizedChangedFiles = unique(changedFiles.files.map(normalizeRepoPath));
   const record = await appendProofLedgerRecord(rootPath, options.ledgerPath, {
     command: proof.command,
     exitCode: proof.exitCode,
     durationMs: proof.durationMs,
-    changedFiles: proofRelevantChangedFiles(changedFiles.files),
+    changedFiles: proofRelevantChangedFiles(normalizedChangedFiles),
     outputSummary: proof.summary,
     logPath: proof.logPath,
     source: options.recordSource ?? 'prove-record',
@@ -345,9 +348,13 @@ function normalizeRunCommand(command: string[]): string[] {
 function resolveRunTimeoutMs(value: number | undefined): number {
   if (value === undefined) return DEFAULT_RUN_TIMEOUT_MS;
   if (!Number.isFinite(value) || value <= 0) {
-    throw new Error('prove --run-timeout-ms requires a positive number');
+    throw new Error('prove --run-timeout-ms requires a positive integer between 1 and 2147483647');
   }
-  return Math.round(value);
+  const rounded = Math.round(value);
+  if (rounded < 1 || rounded > MAX_RUN_TIMEOUT_MS) {
+    throw new Error('prove --run-timeout-ms requires a positive integer between 1 and 2147483647');
+  }
+  return rounded;
 }
 
 function spawnProofCommand(
@@ -1036,6 +1043,7 @@ function proofStatusFor(
         fresh: false,
       };
     }
+    const recordedChangedFiles = Array.isArray(record.changedFiles) ? record.changedFiles : [];
     const fresh = record.changedFileFingerprint === currentFingerprint;
     if (!fresh) {
       return {
@@ -1046,11 +1054,11 @@ function proofStatusFor(
         durationMs: record.durationMs,
         completedAt: record.completedAt,
         source: record.source,
-        recordedChangedFiles: record.changedFiles,
+        recordedChangedFiles,
         recordedChangedFileFingerprint: record.changedFileFingerprint,
         outputSummary: record.outputSummary,
         ...(record.logPath ? { logPath: record.logPath } : {}),
-        staleReason: staleProofReason(record.changedFiles, relevantChangedFiles),
+        staleReason: staleProofReason(recordedChangedFiles, relevantChangedFiles),
       };
     }
     return {
@@ -1061,7 +1069,7 @@ function proofStatusFor(
       exitCode: record.exitCode,
       durationMs: record.durationMs,
       completedAt: record.completedAt,
-      recordedChangedFiles: record.changedFiles,
+      recordedChangedFiles,
       recordedChangedFileFingerprint: record.changedFileFingerprint,
       outputSummary: record.outputSummary,
       ...(record.logPath ? { logPath: record.logPath } : {}),
@@ -1158,6 +1166,7 @@ function scopeFor(
   contractPath: string | undefined,
   changedFiles: string[],
 ): ProveReceipt['scope'] {
+  const normalizedContractPath = contractPath ? normalizeRepoPath(contractPath) : undefined;
   if (!contract) {
     const classifications = changedFiles.map((file) =>
       classifyChangedFile({ file, forbidden: false }),
@@ -1170,13 +1179,13 @@ function scopeFor(
       outsideAllowed: changedFiles,
       classifications,
       ...classificationBuckets(classifications),
-      ...(contractPath ? { contractPath } : {}),
+      ...(normalizedContractPath ? { contractPath: normalizedContractPath } : {}),
     };
   }
   const allowed = new Set([
     ...contract.allowedFiles,
     ...contract.likelyTests,
-    ...(contractPath ? [contractPath] : []),
+    ...(normalizedContractPath ? [normalizedContractPath] : []),
   ]);
   const forbiddenTouched = changedFiles.filter(
     (file) =>
@@ -1196,7 +1205,7 @@ function scopeFor(
       forbidden: forbiddenTouchedSet.has(file),
       allowedProduction: allowedProductionSet.has(file),
       expectedTest: likelyTestSet.has(file),
-      contractPath: contractPath === file,
+      contractPath: normalizedContractPath === file,
     }),
   );
   const status: ProveScopeStatus =
@@ -1209,7 +1218,7 @@ function scopeFor(
     outsideAllowed,
     classifications,
     ...classificationBuckets(classifications),
-    ...(contractPath ? { contractPath } : {}),
+    ...(normalizedContractPath ? { contractPath: normalizedContractPath } : {}),
   };
 }
 
@@ -1217,11 +1226,16 @@ async function resolveContract(
   rootPath: string,
   options: ComputeProveOptions,
 ): Promise<{ contract?: ProveContract; path?: string }> {
-  if (options.contract) return { contract: options.contract };
+  if (options.contract) {
+    return {
+      contract: options.contract,
+      ...(options.contractPath ? { path: normalizeRepoPath(options.contractPath) } : {}),
+    };
+  }
   if (options.contractPath) {
     return {
       contract: await readContract(rootPath, options.contractPath, true),
-      path: options.contractPath,
+      path: normalizeRepoPath(options.contractPath),
     };
   }
   const contract = await readContract(rootPath, DEFAULT_CONTRACT_PATH, false);
@@ -1236,11 +1250,11 @@ async function readContract(
   const fullPath = resolveProofContractPath(rootPath, filePath);
   try {
     await prepareProofArtifactReadPath(rootPath, fullPath);
-    const parsed = JSON.parse(await fs.readFile(fullPath, 'utf-8')) as Partial<ProveContract>;
-    if (parsed.schemaVersion !== 1 || !Array.isArray(parsed.allowedFiles) || !parsed.id) {
+    const parsed: unknown = JSON.parse(await fs.readFile(fullPath, 'utf-8'));
+    if (!isValidProveContract(parsed)) {
       throw new Error('invalid Proof Contract shape');
     }
-    return parsed as ProveContract;
+    return parsed;
   } catch (error) {
     if (!required && isNodeErrorCode(error, 'ENOENT')) return undefined;
     throw new Error(
@@ -1250,6 +1264,47 @@ async function readContract(
       { cause: error },
     );
   }
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((entry) => typeof entry === 'string');
+}
+
+function isValidTeamProofRecipe(value: unknown): boolean {
+  if (!isPlainObject(value)) return false;
+  return (
+    typeof value.id === 'string' &&
+    value.id.trim().length > 0 &&
+    isStringArray(value.matches) &&
+    isStringArray(value.requiredCommands) &&
+    (value.requiredReviewers === undefined || isStringArray(value.requiredReviewers)) &&
+    (value.forbiddenFiles === undefined || isStringArray(value.forbiddenFiles))
+  );
+}
+
+function isValidProveContract(value: unknown): value is ProveContract {
+  if (!isPlainObject(value)) return false;
+  if (value.schemaVersion !== 1) return false;
+  if (typeof value.id !== 'string' || value.id.trim().length === 0) return false;
+  if (!isStringArray(value.allowedFiles)) return false;
+  if (!isStringArray(value.forbiddenFiles)) return false;
+  if (!isStringArray(value.likelyTests)) return false;
+  if (!isStringArray(value.proofCommands)) return false;
+  if (!isStringArray(value.riskyContracts)) return false;
+  if (!isPlainObject(value.evidenceStrength) || !isStringArray(value.evidenceStrength.gaps)) {
+    return false;
+  }
+  if (
+    value.teamProofRecipes !== undefined &&
+    (!Array.isArray(value.teamProofRecipes) || !value.teamProofRecipes.every(isValidTeamProofRecipe))
+  ) {
+    return false;
+  }
+  return true;
 }
 
 async function writeContract(
@@ -1734,7 +1789,7 @@ function pathMatches(file: string, pattern: string): boolean {
 }
 
 function normalizeRepoPath(value: string): string {
-  return value.split(path.sep).join('/').replace(/^\.\//, '');
+  return value.replace(/\\/g, '/').replace(/^(?:\.\/)+/, '');
 }
 
 function unique<T>(values: T[]): T[] {
