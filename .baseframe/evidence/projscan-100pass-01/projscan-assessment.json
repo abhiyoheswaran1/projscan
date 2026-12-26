@@ -1,0 +1,390 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "projscan-assessment",
+  "producer": {
+    "name": "projscan",
+    "version": "5.2.2"
+  },
+  "taskId": "projscan-100pass-01",
+  "intent": "28 feature-by-feature hardening passes across projscan (v5.2.2)",
+  "generatedAt": "2026-12-26T20:02:35.777Z",
+  "repository": {
+    "root": "/private/tmp/bf-assess-ps522",
+    "commit": "848639a59b51d1b20a9b6ecf641aaa1a39a0c55f"
+  },
+  "verdict": "caution",
+  "summary": "caution: watch: 5 proof-backed action(s), projected risk delta +12",
+  "repositoryType": "TypeScript repository (Vite, Vitest; npm)",
+  "impactedAreas": [
+    {
+      "name": ".agentflight",
+      "paths": [
+        ".agentflight/current/session.json",
+        ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-review-passport.json",
+        ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-review-passport.md"
+      ],
+      "reason": "Resolve preflight coordination signal"
+    },
+    {
+      "name": ".baseframe",
+      "paths": [
+        ".baseframe/agent-workflow.json",
+        ".baseframe/evidence/projscan-pilot-fixes-01/agentflight-result.json",
+        ".baseframe/evidence/projscan-pilot-fixes-01/agentloopkit-task.json",
+        ".baseframe/evidence/projscan-pilot-fixes-01/projscan-assessment.json"
+      ],
+      "reason": "Resolve preflight coordination signal"
+    },
+    {
+      "name": ".github",
+      "paths": [
+        ".github/mcp-registry/server.json"
+      ],
+      "reason": "Resolve preflight coordination signal"
+    },
+    {
+      "name": "CHANGELOG.md",
+      "paths": [
+        "CHANGELOG.md"
+      ],
+      "reason": "Resolve preflight coordination signal"
+    },
+    {
+      "name": "docs",
+      "paths": [
+        "docs/WEBSITE-UPDATE-PROMPT.md"
+      ],
+      "reason": "Resolve preflight coordination signal"
+    },
+    {
+      "name": "package-lock.json",
+      "paths": [
+        "package-lock.json"
+      ],
+      "reason": "Resolve preflight coordination signal"
+    },
+    {
+      "name": "package.json",
+      "paths": [
+        "package.json"
+      ],
+      "reason": "Resolve preflight coordination signal"
+    },
+    {
+      "name": "src",
+      "paths": [
+        "src/cli/_shared.ts",
+        "src/cli/commands/assess.ts",
+        "src/core/baseframeAssessment.ts",
+        "src/core/feedback.ts",
+        "src/core/prove.ts"
+      ],
+      "reason": "Hotspot src/cli/_shared.ts; Hotspot src/core/feedback.ts; Hotspot src/core/prove.ts; Resolve preflight coordination signal"
+    },
+    {
+      "name": "tests",
+      "paths": [
+        "tests/cli/start.test.ts",
+        "tests/core/baseframeAssessment.test.ts",
+        "tests/docs/proveDocs.test.ts"
+      ],
+      "reason": "Hotspot tests/cli/start.test.ts; Resolve preflight coordination signal"
+    }
+  ],
+  "reviewFocus": [
+    {
+      "path": ".agentflight/current/session.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-review-passport.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-review-passport.md",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": ".baseframe/agent-workflow.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": ".baseframe/evidence/projscan-pilot-fixes-01/agentflight-result.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": ".baseframe/evidence/projscan-pilot-fixes-01/agentloopkit-task.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": ".baseframe/evidence/projscan-pilot-fixes-01/projscan-assessment.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": ".github/mcp-registry/server.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": "CHANGELOG.md",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": "docs/WEBSITE-UPDATE-PROMPT.md",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": "package-lock.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": "package.json",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": "src/cli/_shared.ts",
+      "priority": "medium",
+      "reasons": [
+        "Hotspot src/cli/_shared.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ]
+    },
+    {
+      "path": "src/cli/commands/assess.ts",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": "src/core/baseframeAssessment.ts",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": "src/core/feedback.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/core/feedback.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ]
+    },
+    {
+      "path": "src/core/prove.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/core/prove.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ]
+    },
+    {
+      "path": "tests/cli/start.test.ts",
+      "priority": "medium",
+      "reasons": [
+        "Hotspot tests/cli/start.test.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ]
+    },
+    {
+      "path": "tests/core/baseframeAssessment.test.ts",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    },
+    {
+      "path": "tests/docs/proveDocs.test.ts",
+      "priority": "high",
+      "reasons": [
+        "Resolve preflight coordination signal",
+        "Swarm collision risk across 2 in-flight worktrees: 10 high / 0 medium. Run `projscan coordinate` before merging."
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "id": "proof-bh-preflight-1",
+      "severity": "warning",
+      "category": "preflight",
+      "message": "Resolve preflight coordination signal",
+      "files": [
+        ".agentflight/current/session.json",
+        ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-review-passport.json",
+        ".agentflight/reports/af-20261225-192201-add-replace-workflow-to-projscan-assess-v5-2-1-review-passport.md",
+        ".baseframe/agent-workflow.json",
+        ".baseframe/evidence/projscan-pilot-fixes-01/agentflight-result.json",
+        ".baseframe/evidence/projscan-pilot-fixes-01/agentloopkit-task.json",
+        ".baseframe/evidence/projscan-pilot-fixes-01/projscan-assessment.json",
+        ".github/mcp-registry/server.json",
+        "CHANGELOG.md",
+        "docs/WEBSITE-UPDATE-PROMPT.md",
+        "package-lock.json",
+        "package.json",
+        "src/cli/commands/assess.ts",
+        "src/core/baseframeAssessment.ts",
+        "tests/core/baseframeAssessment.test.ts",
+        "tests/docs/proveDocs.test.ts"
+      ],
+      "suggestedAction": "Close the preflight blocker or document the required manual sign-off."
+    },
+    {
+      "id": "proof-qs-hotspot-src-core-prove-ts",
+      "severity": "warning",
+      "category": "hotspot",
+      "message": "Hotspot src/core/prove.ts",
+      "files": [
+        "src/core/prove.ts"
+      ],
+      "suggestedAction": "Reduce the risk behind \"Hotspot src/core/prove.ts\" with one focused extraction or test first."
+    },
+    {
+      "id": "proof-qs-hotspot-src-core-feedback-ts",
+      "severity": "warning",
+      "category": "hotspot",
+      "message": "Hotspot src/core/feedback.ts",
+      "files": [
+        "src/core/feedback.ts"
+      ],
+      "suggestedAction": "Reduce the risk behind \"Hotspot src/core/feedback.ts\" with one focused extraction or test first."
+    },
+    {
+      "id": "proof-qs-hotspot-src-cli-shared-ts",
+      "severity": "warning",
+      "category": "hotspot",
+      "message": "Hotspot src/cli/_shared.ts",
+      "files": [
+        "src/cli/_shared.ts"
+      ],
+      "suggestedAction": "Reduce the risk behind \"Hotspot src/cli/_shared.ts\" with one focused extraction or test first."
+    },
+    {
+      "id": "proof-qs-hotspot-tests-cli-start-test-ts",
+      "severity": "warning",
+      "category": "hotspot",
+      "message": "Hotspot tests/cli/start.test.ts",
+      "files": [
+        "tests/cli/start.test.ts"
+      ],
+      "suggestedAction": "Reduce the risk behind \"Hotspot tests/cli/start.test.ts\" with one focused extraction or test first."
+    }
+  ],
+  "suggestedChecks": [
+    {
+      "command": "projscan preflight --mode before_commit --format json",
+      "reason": "Proof-card verification for Resolve preflight coordination signal.",
+      "required": true
+    },
+    {
+      "command": "projscan doctor --format json",
+      "reason": "Proof-card verification for Resolve preflight coordination signal.",
+      "required": true
+    },
+    {
+      "command": "projscan bug-hunt --format json",
+      "reason": "Proof-card verification for Resolve preflight coordination signal.",
+      "required": true
+    },
+    {
+      "command": "projscan file src/core/prove.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/core/prove.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/prove.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/core/prove.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan quality-scorecard --format json",
+      "reason": "Proof-card verification for Hotspot tests/cli/start.test.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan file src/core/feedback.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/core/feedback.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/feedback.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/core/feedback.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan file src/cli/_shared.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan file tests/cli/start.test.ts --format json",
+      "reason": "Proof-card verification for Hotspot tests/cli/start.test.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot tests/cli/start.test.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot tests/cli/start.test.ts.",
+      "required": false
+    },
+    {
+      "command": "projscan assess --mode fix-first --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false
+    }
+  ]
+}

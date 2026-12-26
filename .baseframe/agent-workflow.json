@@ -1,24 +1,24 @@
 {
   "schemaVersion": "1.0",
-  "taskId": "projscan-pilot-fixes-01",
-  "intent": "Add --replace-workflow to projscan assess for multi-PR rollover (v5.2.1)",
-  "createdAt": "2026-12-25T19:22:00.267Z",
-  "updatedAt": "2026-12-25T19:22:24.631Z",
+  "taskId": "projscan-100pass-01",
+  "intent": "28 feature-by-feature hardening passes across projscan (v5.2.2)",
+  "createdAt": "2026-12-26T20:02:55.729Z",
+  "updatedAt": "2026-12-26T20:07:17.546Z",
   "tools": {
     "projscan": {
       "status": "completed",
-      "assessmentPath": ".baseframe/evidence/projscan-pilot-fixes-01/projscan-assessment.json",
-      "version": "5.2.1"
+      "assessmentPath": ".baseframe/evidence/projscan-100pass-01/projscan-assessment.json",
+      "version": "5.2.2"
     },
     "agentloopkit": {
       "status": "completed",
-      "taskPath": ".baseframe/evidence/projscan-pilot-fixes-01/agentloopkit-task.json",
-      "version": "1.2.3"
+      "taskPath": ".baseframe/evidence/projscan-100pass-01/agentloopkit-task.json",
+      "version": "1.2.4"
     },
     "agentflight": {
       "status": "completed",
-      "resultPath": ".baseframe/evidence/projscan-pilot-fixes-01/agentflight-result.json",
-      "version": "0.16.5"
+      "resultPath": ".baseframe/evidence/projscan-100pass-01/agentflight-result.json",
+      "version": "0.16.6"
     }
   }
 }
