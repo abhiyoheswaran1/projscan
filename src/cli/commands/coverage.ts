@@ -45,36 +45,49 @@ export function registerCoverage(): void {
         const scan = await scanRepository(rootPath, { ignore: config.ignore });
         const issues = await collectIssues(rootPath, scan.files);
         const limitRaw = cmdOpts.limit ?? 30;
-        const limit = Math.max(
-          1,
-          Math.min(200, typeof limitRaw === 'string' ? parseInt(limitRaw, 10) || 30 : limitRaw),
-        );
-        const hotspots = await analyzeHotspots(rootPath, scan.files, issues, {
+        const parsedLimit =
+          typeof limitRaw === 'string' ? Number.parseInt(limitRaw, 10) : Number(limitRaw);
+        const limit = Number.isFinite(parsedLimit)
+          ? Math.max(1, Math.min(200, Math.trunc(parsedLimit)))
+          : 30;
+
+        let targetFiles = scan.files;
+        if (cmdOpts.package) {
+          const ws = await detectWorkspaces(rootPath);
+          if (!ws.packages.some((p) => p.name === cmdOpts.package)) {
+            const known = ws.packages.map((p) => p.name).join(', ');
+            const detail = known
+              ? `Known packages: ${known}`
+              : 'No workspace packages detected.';
+            const msg = `Unknown package "${cmdOpts.package}". ${detail}`;
+            if (spinner) spinner.warn(msg);
+            else console.error(chalk.yellow(msg));
+          }
+          const allowed = new Set(
+            filterFilesByPackage(
+              ws,
+              cmdOpts.package,
+              targetFiles.map((f) => f.relativePath),
+            ),
+          );
+          targetFiles = targetFiles.filter((f) => allowed.has(f.relativePath));
+        }
+        if (cmdOpts.changedOnly) {
+          const changed = await getChangedFiles(rootPath, cmdOpts.baseRef);
+          if (changed.available) {
+            const allowed = new Set(changed.files);
+            targetFiles = targetFiles.filter((f) => allowed.has(f.relativePath));
+          } else if (spinner) {
+            spinner.warn(`--changed-only ignored: ${changed.reason}`);
+          }
+        }
+
+        const hotspots = await analyzeHotspots(rootPath, targetFiles, issues, {
           limit,
           coverage: coverage.available ? coverageMap(coverage) : undefined,
         });
 
         const joined = joinCoverageWithHotspots(hotspots, coverage);
-        if (cmdOpts.package && joined.available) {
-          const ws = await detectWorkspaces(rootPath);
-          const allowed = new Set(
-            filterFilesByPackage(
-              ws,
-              cmdOpts.package,
-              joined.entries.map((e) => e.relativePath),
-            ),
-          );
-          joined.entries = joined.entries.filter((e) => allowed.has(e.relativePath));
-        }
-        if (cmdOpts.changedOnly && joined.available) {
-          const changed = await getChangedFiles(rootPath, cmdOpts.baseRef);
-          if (changed.available) {
-            const allowed = new Set(changed.files);
-            joined.entries = joined.entries.filter((e) => allowed.has(e.relativePath));
-          } else if (spinner) {
-            spinner.warn(`--changed-only ignored: ${changed.reason}`);
-          }
-        }
 
         if (spinner) spinner.stop();
 

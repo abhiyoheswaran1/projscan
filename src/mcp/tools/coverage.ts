@@ -31,17 +31,17 @@ export const coverageTool: McpTool = {
     const issues = await collectIssues(rootPath, scan.files);
     const rawLimit = typeof args.limit === 'number' ? args.limit : 200;
     const limit = Math.max(1, Math.min(500, rawLimit));
-    const hotspots = await analyzeHotspots(rootPath, scan.files, issues, {
+    const passes = await resolvePackageFilter(rootPath, args);
+    const targetFiles = passes
+      ? scan.files.filter((f) => passes(f.relativePath))
+      : scan.files;
+    const hotspots = await analyzeHotspots(rootPath, targetFiles, issues, {
       limit,
       coverage: coverage.available ? coverageMap(coverage) : undefined,
     });
     const joined = joinCoverageWithHotspots(hotspots, coverage);
     if (!joined.available) return joined;
-    const passes = await resolvePackageFilter(rootPath, args);
-    const filteredEntries = passes
-      ? joined.entries.filter((e) => passes(e.relativePath))
-      : joined.entries;
-    const page = paginate(filteredEntries, readPageParams(args), listChecksum(filteredEntries));
+    const page = paginate(joined.entries, readPageParams(args), listChecksum(joined.entries));
     return {
       available: true,
       coverageSource: joined.coverageSource,

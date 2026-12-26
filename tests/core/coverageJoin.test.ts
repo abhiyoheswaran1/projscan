@@ -97,4 +97,15 @@ describe('joinCoverageWithHotspots', () => {
     );
     expect(joined.entries[0].coverage).toBeNull();
   });
+
+  it('treats non-finite coverage values as null without propagating NaN to priority', () => {
+    const joined = joinCoverageWithHotspots(
+      hotspotReport([hotspot('src/nan.ts', 50)]),
+      coverageReport([{ path: 'src/nan.ts', pct: Number.NaN }]),
+    );
+    expect(joined.available).toBe(true);
+    expect(joined.entries[0].coverage).toBeNull();
+    expect(joined.entries[0].priority).toBe(50);
+    expect(Number.isFinite(joined.entries[0].priority)).toBe(true);
+  });
 });

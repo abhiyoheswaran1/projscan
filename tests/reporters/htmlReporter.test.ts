@@ -1,4 +1,9 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
+import { parseCoverage } from '../../src/core/coverageParser.js';
+import { joinCoverageWithHotspots } from '../../src/core/coverageJoin.js';
 import {
   reportHealthHtml,
   reportHotspotsHtml,
@@ -279,7 +284,7 @@ describe('reportCoverageHtml', () => {
           churn: 30,
           lineCount: 500,
           issueCount: 5,
-          coverage: 0.12,
+          coverage: 12,
           priority: 88.5,
           reasons: ['high churn', 'low coverage'],
         },
@@ -289,7 +294,7 @@ describe('reportCoverageHtml', () => {
           churn: 1,
           lineCount: 50,
           issueCount: 0,
-          coverage: 0.95,
+          coverage: 95,
           priority: 5.0,
           reasons: ['well covered'],
         },
@@ -314,6 +319,89 @@ describe('reportCoverageHtml', () => {
     expect(rowsByPath['scary']).toMatch(/<tr class="severity-error">/);
     expect(rowsByPath['safe']).toMatch(/<tr>/);
     expect(rowsByPath['safe']).not.toMatch(/<tr class="severity-error">/);
+  });
+
+  it('renders 0..100 percentages from parseCoverage -> joinCoverageWithHotspots', async () => {
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-cov-html-'));
+    try {
+      await fs.mkdir(path.join(tmp, 'coverage'), { recursive: true });
+      await fs.writeFile(
+        path.join(tmp, 'coverage', 'lcov.info'),
+        [
+          `SF:${tmp}/src/half.ts`,
+          'LF:100',
+          'LH:50',
+          'end_of_record',
+          `SF:${tmp}/src/low.ts`,
+          'LF:100',
+          'LH:25',
+          'end_of_record',
+          '',
+        ].join('\n'),
+      );
+      const coverage = await parseCoverage(tmp);
+      const joined = joinCoverageWithHotspots(
+        {
+          available: true,
+          window: { since: '12 months ago', commitsScanned: 10 },
+          totalFilesRanked: 2,
+          hotspots: [
+            {
+              relativePath: 'src/half.ts',
+              riskScore: 80,
+              churn: 10,
+              distinctAuthors: 2,
+              daysSinceLastChange: 1,
+              lineCount: 100,
+              cyclomaticComplexity: null,
+              sizeBytes: 1000,
+              issueCount: 0,
+              issueIds: [],
+              reasons: [],
+              primaryAuthor: 'alice',
+              primaryAuthorShare: 1,
+              busFactorOne: true,
+              topAuthors: [],
+            },
+            {
+              relativePath: 'src/low.ts',
+              riskScore: 80,
+              churn: 10,
+              distinctAuthors: 2,
+              daysSinceLastChange: 1,
+              lineCount: 100,
+              cyclomaticComplexity: null,
+              sizeBytes: 1000,
+              issueCount: 0,
+              issueIds: [],
+              reasons: [],
+              primaryAuthor: 'alice',
+              primaryAuthorShare: 1,
+              busFactorOne: true,
+              topAuthors: [],
+            },
+          ],
+        },
+        coverage,
+      );
+
+      const out = captured(() => reportCoverageHtml(joined));
+      expect(out).toContain('50%');
+      expect(out).toContain('25%');
+      expect(out).not.toContain('5000%');
+      expect(out).not.toContain('2500%');
+
+      const rowsByPath: Record<string, string> = {};
+      for (const row of out.split('</tr>')) {
+        if (row.includes('src/half.ts')) rowsByPath['half'] = row;
+        if (row.includes('src/low.ts')) rowsByPath['low'] = row;
+      }
+      expect(rowsByPath['low']).toMatch(/<tr class="severity-error">/);
+      expect(rowsByPath['half']).toMatch(/<tr>/);
+      expect(rowsByPath['half']).not.toMatch(/<tr class="severity-error">/);
+    } finally {
+      await fs.rm(tmp, { recursive: true, force: true });
+    }
   });
 
   it('handles entries with null coverage gracefully', () => {

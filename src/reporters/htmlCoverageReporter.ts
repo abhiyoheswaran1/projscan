@@ -54,9 +54,9 @@ function coverageRowsHtml(report: CoverageJoinedReport): string {
 }
 
 function coverageLabel(coverage: number | null): string {
-  return coverage === null ? '-' : `${Math.round(coverage * 100)}%`;
+  return coverage === null ? '-' : `${Math.round(coverage)}%`;
 }
 
 function riskyCoverageRowClass(coverage: number | null, riskScore: number): string {
-  return coverage !== null && coverage < 0.5 && riskScore > 50 ? ' class="severity-error"' : '';
+  return coverage !== null && coverage < 50 && riskScore > 50 ? ' class="severity-error"' : '';
 }

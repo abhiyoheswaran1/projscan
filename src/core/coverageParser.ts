@@ -79,29 +79,53 @@ function parseLcov(raw: string, rootPath: string): FileCoverage[] {
   let currentFile: string | null = null;
   let linesFound = 0;
   let linesHit = 0;
+  let sawLcovRecord = false;
+
+  const flushCurrent = (): void => {
+    if (!currentFile) return;
+    const relativePath = toRelativePosix(currentFile, rootPath);
+    files.push({
+      relativePath,
+      linesFound,
+      linesHit,
+      lineCoverage: linesFound > 0 ? (linesHit / linesFound) * 100 : 0,
+    });
+    currentFile = null;
+  };
 
   for (const line of raw.split('\n')) {
     const trimmed = line.trim();
     if (trimmed.startsWith('SF:')) {
+      flushCurrent();
+      sawLcovRecord = true;
       currentFile = trimmed.slice(3);
       linesFound = 0;
       linesHit = 0;
     } else if (trimmed.startsWith('LF:')) {
-      linesFound = parseInt(trimmed.slice(3), 10) || 0;
+      sawLcovRecord = true;
+      linesFound = parseNonNegativeInt(trimmed.slice(3));
     } else if (trimmed.startsWith('LH:')) {
-      linesHit = parseInt(trimmed.slice(3), 10) || 0;
+      sawLcovRecord = true;
+      linesHit = parseNonNegativeInt(trimmed.slice(3));
+    } else if (
+      trimmed.startsWith('TN:') ||
+      trimmed.startsWith('DA:') ||
+      trimmed.startsWith('BRF:') ||
+      trimmed.startsWith('BRH:') ||
+      trimmed.startsWith('FNF:') ||
+      trimmed.startsWith('FNH:')
+    ) {
+      sawLcovRecord = true;
     } else if (trimmed === 'end_of_record') {
-      if (currentFile) {
-        const relativePath = toRelativePosix(currentFile, rootPath);
-        files.push({
-          relativePath,
-          linesFound,
-          linesHit,
-          lineCoverage: linesFound > 0 ? (linesHit / linesFound) * 100 : 0,
-        });
-      }
-      currentFile = null;
+      sawLcovRecord = true;
+      flushCurrent();
     }
+  }
+
+  flushCurrent();
+
+  if (raw.trim().length > 0 && !sawLcovRecord) {
+    throw new Error('No LCOV records found');
   }
 
   return files;
@@ -114,18 +138,22 @@ function parseLcov(raw: string, rootPath: string): FileCoverage[] {
  * thing to "line" when line-level data isn't separately broken out).
  */
 function parseCoverageFinal(raw: string, rootPath: string): FileCoverage[] {
-  const payload = JSON.parse(raw) as Record<string, unknown>;
+  const payload = JSON.parse(raw) as unknown;
+  if (!isPlainObject(payload)) {
+    throw new Error('Expected a JSON object payload');
+  }
   const files: FileCoverage[] = [];
 
   for (const [absPath, entry] of Object.entries(payload)) {
-    if (!entry || typeof entry !== 'object') continue;
-    const e = entry as Record<string, unknown>;
-    const s = e.s as Record<string, number> | undefined;
-    if (!s) continue;
+    if (!isPlainObject(entry)) continue;
+    const s = entry.s;
+    if (!isPlainObject(s)) continue;
 
     const counts = Object.values(s);
     const statementsFound = counts.length;
-    const statementsHit = counts.filter((n) => n > 0).length;
+    const statementsHit = counts.filter(
+      (n) => typeof n === 'number' && Number.isFinite(n) && n > 0,
+    ).length;
 
     files.push({
       relativePath: toRelativePosix(absPath, rootPath),
@@ -143,19 +171,26 @@ function parseCoverageFinal(raw: string, rootPath: string): FileCoverage[] {
  *   { "total": {...}, "/abs/path/file.ts": { "lines": { "total": 100, "covered": 85, "pct": 85.0 }, ... } }
  */
 function parseCoverageSummary(raw: string, rootPath: string): FileCoverage[] {
-  const payload = JSON.parse(raw) as Record<string, unknown>;
+  const payload = JSON.parse(raw) as unknown;
+  if (!isPlainObject(payload)) {
+    throw new Error('Expected a JSON object payload');
+  }
   const files: FileCoverage[] = [];
 
   for (const [key, entry] of Object.entries(payload)) {
     if (key === 'total') continue;
-    if (!entry || typeof entry !== 'object') continue;
-    const e = entry as { lines?: { total?: number; covered?: number; pct?: number } };
-    if (!e.lines) continue;
+    if (!isPlainObject(entry)) continue;
+    const lines = entry.lines;
+    if (!isPlainObject(lines)) continue;
 
-    const total = e.lines.total ?? 0;
-    const covered = e.lines.covered ?? 0;
+    const total = nonNegativeFinite(lines.total);
+    const covered = nonNegativeFinite(lines.covered);
     const pct =
-      typeof e.lines.pct === 'number' ? e.lines.pct : total > 0 ? (covered / total) * 100 : 0;
+      typeof lines.pct === 'number' && Number.isFinite(lines.pct)
+        ? Math.max(0, lines.pct)
+        : total > 0
+          ? (covered / total) * 100
+          : 0;
 
     files.push({
       relativePath: toRelativePosix(key, rootPath),
@@ -168,20 +203,37 @@ function parseCoverageSummary(raw: string, rootPath: string): FileCoverage[] {
   return files;
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function parseNonNegativeInt(raw: string): number {
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+function nonNegativeFinite(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
 function toRelativePosix(fsPath: string, rootPath: string): string {
-  const absolute = path.resolve(fsPath);
+  const normalized = fsPath.replace(/\\/g, '/');
   const absRoot = path.resolve(rootPath);
-  if (absolute.startsWith(absRoot + path.sep) || absolute === absRoot) {
-    return path.relative(absRoot, absolute).split(path.sep).join('/');
+  const absolute = path.isAbsolute(normalized)
+    ? path.resolve(normalized)
+    : path.resolve(absRoot, normalized);
+  const rel = path.relative(absRoot, absolute);
+  if (rel !== '' && rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel)) {
+    return rel.split(path.sep).join('/');
   }
-  return fsPath.split(path.sep).join('/');
+  return normalized;
 }
 
 function computeTotal(files: FileCoverage[]): number {
   const totals = files.reduce(
     (acc, f) => {
-      acc.found += f.linesFound;
-      acc.hit += f.linesHit;
+      acc.found += nonNegativeFinite(f.linesFound);
+      acc.hit += nonNegativeFinite(f.linesHit);
       return acc;
     },
     { found: 0, hit: 0 },
