@@ -60,10 +60,9 @@ export function registerCoupling(): void {
         let files = filterCoupling(report, direction);
         if (cmdOpts.file) files = files.filter((f) => f.relativePath === cmdOpts.file);
         if (cmdOpts.package) {
-          const ws2 = await detectWorkspaces(rootPath);
           const allowed = new Set(
             filterFilesByPackage(
-              ws2,
+              ws,
               cmdOpts.package,
               files.map((f) => f.relativePath),
             ),

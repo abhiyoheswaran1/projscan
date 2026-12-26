@@ -11,11 +11,9 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
   const dirFileCounts = new Map<string, number>();
   for (const file of files) {
     const parts = file.directory.split(/[/\\]/);
-    for (const part of parts) {
-      if (SUSPECT_DIRS.includes(part)) {
-        const key = file.directory;
-        dirFileCounts.set(key, (dirFileCounts.get(key) ?? 0) + 1);
-      }
+    if (parts.some((part) => SUSPECT_DIRS.includes(part))) {
+      const key = file.directory;
+      dirFileCounts.set(key, (dirFileCounts.get(key) ?? 0) + 1);
     }
   }
 

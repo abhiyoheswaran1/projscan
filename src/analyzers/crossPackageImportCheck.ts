@@ -28,9 +28,16 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
   const realWorkspaces = ws.packages.filter((p) => !p.isRoot);
   if (ws.kind === 'none' || realWorkspaces.length < 2) return [];
 
-  // Index rules by `from` for O(1) lookup.
+  // Index exact rules by `from` for O(1) lookup, and preserve glob rules in order.
   const rulesByPackage = new Map<string, ImportPolicyRule>();
-  for (const r of rules) rulesByPackage.set(r.from, r);
+  const globRules: ImportPolicyRule[] = [];
+  for (const r of rules) {
+    if (r.from.includes('*')) {
+      globRules.push(r);
+    } else {
+      rulesByPackage.set(r.from, r);
+    }
+  }
 
   const cached = await loadCachedGraph(rootPath);
   let graph;
@@ -46,13 +53,20 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
 
   const issues: Issue[] = [];
   let counter = 0;
+  let hasOverflow = false;
   for (const edge of coupling.crossPackageEdges) {
-    if (issues.length >= MAX_VIOLATIONS_REPORTED) break;
-    const rule = rulesByPackage.get(edge.from.package);
+    const rule =
+      rulesByPackage.get(edge.from.package) ??
+      globRules.find((r) => matchesGlob(edge.from.package, r.from));
     if (!rule) continue;
 
     const verdict = evaluateEdge(rule, edge.to.package);
     if (verdict !== 'deny') continue;
+
+    if (issues.length >= MAX_VIOLATIONS_REPORTED) {
+      hasOverflow = true;
+      break;
+    }
 
     counter++;
     // Try to find the actual import line. The graph file's imports include
@@ -80,10 +94,7 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
     });
   }
 
-  if (
-    coupling.crossPackageEdges.length > MAX_VIOLATIONS_REPORTED &&
-    issues.length === MAX_VIOLATIONS_REPORTED
-  ) {
+  if (hasOverflow) {
     issues.push({
       id: 'cross-package-violation-overflow',
       title: 'Additional cross-package policy violations not reported',
@@ -118,10 +129,15 @@ function evaluateEdge(rule: ImportPolicyRule, targetPackage: string): 'allow' | 
 }
 
 function matchesAny(name: string, patterns: string[]): boolean {
+  let matched = false;
   for (const p of patterns) {
-    if (matchesGlob(name, p)) return true;
+    if (p.startsWith('!')) {
+      if (matchesGlob(name, p.slice(1))) matched = false;
+    } else if (matchesGlob(name, p)) {
+      matched = true;
+    }
   }
-  return false;
+  return matched;
 }
 
 function matchesGlob(name: string, pattern: string): boolean {

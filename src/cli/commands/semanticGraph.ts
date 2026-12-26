@@ -46,7 +46,7 @@ export function registerSemanticGraph(): void {
         limit?: number;
       }) => {
         setupLogLevel();
-        maybeCompactBanner();
+        maybeCompactBanner({ machineReadable: Boolean(cmdOpts.query) });
         const format = assertFormatSupported('semantic-graph');
 
         try {

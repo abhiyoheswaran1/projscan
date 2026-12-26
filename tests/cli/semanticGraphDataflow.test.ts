@@ -73,6 +73,19 @@ test('semantic-graph answers a targeted importer query from the CLI', async () =
   );
 });
 
+test('semantic-graph --query emits parseable JSON without --format json or --quiet', async () => {
+  const result = await runCli(['semantic-graph', '--query', 'importers', '--file', 'src/util.ts']);
+
+  expect(result.exitCode).toBe(0);
+  const payload = JSON.parse(result.stdout);
+  expect(payload).toEqual(
+    expect.objectContaining({
+      file: 'src/util.ts',
+      importers: expect.arrayContaining(['src/bridge.ts']),
+    }),
+  );
+});
+
 test('dataflow renders bridge risk JSON', async () => {
   const result = await runCli(['dataflow', '--format', 'json', '--quiet']);
 

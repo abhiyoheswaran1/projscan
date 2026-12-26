@@ -37,12 +37,22 @@ export function registerStructure(): void {
         if (cmdOpts.package) {
           const ws = await detectWorkspaces(rootPath);
           const pkg = ws.packages.find((p) => p.name === cmdOpts.package);
-          if (pkg && !pkg.isRoot && pkg.relativePath) {
-            const sliced = sliceCliTree(tree, pkg.relativePath);
-            if (sliced) {
-              tree = sliced;
-              title = pkg.name;
-            }
+          if (pkg?.isRoot) {
+            title = pkg.name;
+          } else {
+            const normalizedPath = (pkg?.relativePath ?? '')
+              .replace(/\\/g, '/')
+              .replace(/^(\.\/)+/, '')
+              .replace(/\/+$/, '');
+            const sliced = normalizedPath ? sliceCliTree(tree, normalizedPath) : null;
+            tree = sliced ?? {
+              name: pkg ? path.posix.basename(normalizedPath) || pkg.name : cmdOpts.package,
+              path: normalizedPath || cmdOpts.package,
+              children: [],
+              fileCount: 0,
+              totalFileCount: 0,
+            };
+            title = pkg?.name ?? cmdOpts.package;
           }
         }
 
