@@ -106,4 +106,73 @@ describe('issuesToSarif', () => {
       fixId: 'add-prettier',
     });
   });
+
+  it('omits invalid regions and normalizes region bounds to satisfy SARIF 2.1.0', () => {
+    const issues = [
+      issue({
+        id: 'zero-line',
+        locations: [{ file: 'src/a.ts', line: 0, column: 2 }],
+      }),
+      issue({
+        id: 'neg-nan-line',
+        locations: [
+          { file: 'src/b.ts', line: -3 },
+          { file: 'src/c.ts', line: Number.NaN },
+          { file: 'src/d.ts', line: 2.5 },
+        ],
+      }),
+      issue({
+        id: 'bad-cols-and-end',
+        locations: [
+          { file: 'src/e.ts', line: 10, column: 0, endLine: 5, endColumn: 4 },
+          { file: 'src/f.ts', line: 10, column: 8, endLine: 10, endColumn: 3 },
+          { file: 'src/g.ts', line: 10, column: 8, endLine: 12, endColumn: 2 },
+        ],
+      }),
+    ];
+
+    const sarif = issuesToSarif(issues, '0.3.0');
+    expect(sarif.runs[0].results[0].locations[0].physicalLocation.region).toBeUndefined();
+    expect(sarif.runs[0].results[1].locations.map((l) => l.physicalLocation.region)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(sarif.runs[0].results[2].locations.map((l) => l.physicalLocation.region)).toEqual([
+      { startLine: 10 },
+      { startLine: 10, startColumn: 8, endLine: 10 },
+      { startLine: 10, startColumn: 8, endLine: 12, endColumn: 2 },
+    ]);
+  });
+
+  it('normalizes empty and ./-prefixed artifact URIs and adds rule/level fallbacks', () => {
+    const issues = [
+      issue({
+        id: '---',
+        severity: 'unexpected' as unknown as Issue['severity'],
+        locations: [
+          { file: '' },
+          { file: '   ' },
+          { file: './src/index.ts' },
+          { file: '.\\./src/nested.ts' },
+          { file: './' },
+        ],
+      }),
+    ];
+
+    const sarif = issuesToSarif(issues, '0.3.0');
+    const rule = sarif.runs[0].tool.driver.rules[0];
+    const result = sarif.runs[0].results[0];
+
+    expect(rule.name).toBe('Rule');
+    expect(rule.defaultConfiguration?.level).toBe('warning');
+    expect(result.level).toBe('warning');
+    expect(result.locations.map((l) => l.physicalLocation.artifactLocation.uri)).toEqual([
+      '.',
+      '.',
+      'src/index.ts',
+      'src/nested.ts',
+      '.',
+    ]);
+  });
 });

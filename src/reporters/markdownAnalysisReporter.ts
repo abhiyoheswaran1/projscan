@@ -1,5 +1,8 @@
 import type { AnalysisReport } from '../types.js';
 import type { ReportControlsMetadata } from '../core/reportScope.js';
+import { escapeMarkdownText } from '../core/markdownSafety.js';
+
+const MAX_LANGUAGES = 10;
 
 export function reportAnalysisMarkdown(
   report: AnalysisReport,
@@ -14,9 +17,9 @@ export function reportAnalysisMarkdown(
   lines.push('');
   lines.push(`| Field | Value |`);
   lines.push(`| --- | --- |`);
-  lines.push(`| Language | ${report.languages.primary} |`);
+  lines.push(`| Language | ${escapeTableCell(report.languages.primary)} |`);
 
-  const frameworks = report.frameworks.frameworks.map((f) => f.name).join(', ');
+  const frameworks = report.frameworks.frameworks.map((f) => escapeTableCell(f.name)).join(', ');
   if (frameworks) lines.push(`| Frameworks | ${frameworks} |`);
 
   if (report.dependencies) {
@@ -34,8 +37,13 @@ export function reportAnalysisMarkdown(
     lines.push('');
     lines.push('| Language | Files | % |');
     lines.push('| --- | --- | --- |');
-    for (const lang of langs.slice(0, 10)) {
-      lines.push(`| ${lang.name} | ${lang.fileCount} | ${lang.percentage.toFixed(1)}% |`);
+    for (const lang of langs.slice(0, MAX_LANGUAGES)) {
+      lines.push(
+        `| ${escapeTableCell(lang.name)} | ${lang.fileCount} | ${lang.percentage.toFixed(1)}% |`,
+      );
+    }
+    if (langs.length > MAX_LANGUAGES) {
+      lines.push('', `_... and ${langs.length - MAX_LANGUAGES} more language(s)_`);
     }
   }
 
@@ -45,11 +53,23 @@ export function reportAnalysisMarkdown(
     lines.push('');
     for (const issue of report.issues) {
       const icon = issue.severity === 'error' ? '❌' : issue.severity === 'warning' ? '⚠️' : 'ℹ️';
-      lines.push(`- ${icon} **${issue.title}**: ${issue.description}`);
+      lines.push(
+        `- ${icon} **${sanitizeIssueText(issue.title)}**: ${sanitizeIssueText(issue.description)}`,
+      );
     }
   }
 
   console.log(lines.join('\n'));
+}
+
+function escapeTableCell(value: string): string {
+  return escapeMarkdownText(value)
+    .replace(/\r?\n|\r/g, ' ')
+    .replace(/\|/g, '\\|');
+}
+
+function sanitizeIssueText(value: string): string {
+  return value.replace(/\r?\n|\r/g, ' ').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function appendReportControlsMarkdown(

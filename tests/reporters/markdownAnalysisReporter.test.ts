@@ -100,6 +100,48 @@ describe('markdownAnalysisReporter', () => {
     }
     expect(out).not.toContain('| Lang11 | 2 | 8.0% |');
     expect(out).not.toContain('| Lang12 | 1 | 4.0% |');
+    expect(out).toContain('_... and 2 more language(s)_');
+  });
+
+  it('escapes table cells and sanitizes HTML/newlines in issues while preserving backticks', async () => {
+    const out = await captureStdout(() =>
+      reportAnalysisMarkdown(
+        makeAnalysisReport({
+          languages: {
+            primary: 'TS | `x`\n<script>&',
+            languages: {
+              weird: {
+                name: 'Lang | `y`\n<b>',
+                fileCount: 1,
+                percentage: 100,
+                extensions: ['.w'],
+              },
+            },
+          },
+          frameworks: {
+            frameworks: [{ name: 'Fw | `z`\n<i>&', category: 'frontend', confidence: 'high' }],
+            buildTools: [],
+            packageManager: 'npm',
+          },
+          issues: [
+            makeIssue({
+              id: 'xss',
+              severity: 'warning',
+              title: 'Bad\n<script>title</script>',
+              description: 'Use `safe()` instead of\n<script>alert(1)</script>.',
+            }),
+          ],
+        }),
+      ),
+    );
+
+    expect(out).not.toContain('<script>');
+    expect(out).toContain('| Language | TS \\| &#96;x&#96; &lt;script&gt;&amp; |');
+    expect(out).toContain('| Frameworks | Fw \\| &#96;z&#96; &lt;i&gt;&amp; |');
+    expect(out).toContain('| Lang \\| &#96;y&#96; &lt;b&gt; | 1 | 100.0% |');
+    expect(out).toContain(
+      '- ⚠️ **Bad &lt;script&gt;title&lt;/script&gt;**: Use `safe()` instead of &lt;script&gt;alert(1)&lt;/script&gt;.',
+    );
   });
 
   it('renders issue bullets with severity icons', async () => {
