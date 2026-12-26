@@ -94,7 +94,16 @@ async function scanSinglePackage(
   }
   let pkgJson: Record<string, unknown>;
   try {
-    pkgJson = JSON.parse(raw) as Record<string, unknown>;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isPlainObject(parsed)) {
+      return {
+        available: false,
+        reason: 'package.json must be a JSON object',
+        totalPackages: 0,
+        packages: [],
+      };
+    }
+    pkgJson = parsed;
   } catch {
     return {
       available: false,
@@ -133,9 +142,22 @@ async function scanSinglePackage(
 
 type ManifestEntry = [string, string, 'dependency' | 'devDependency'];
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function toStringRecord(value: unknown): Record<string, string> {
+  if (!isPlainObject(value)) return {};
+  const out: Record<string, string> = {};
+  for (const [key, val] of Object.entries(value)) {
+    if (typeof val === 'string') out[key] = val;
+  }
+  return out;
+}
+
 function manifestEntriesFromParsed(pkg: Record<string, unknown>): ManifestEntry[] {
-  const dependencies = (pkg.dependencies ?? {}) as Record<string, string>;
-  const devDependencies = (pkg.devDependencies ?? {}) as Record<string, string>;
+  const dependencies = toStringRecord(pkg.dependencies);
+  const devDependencies = toStringRecord(pkg.devDependencies);
   return [
     ...Object.entries(dependencies).map(([n, v]) => [n, v, 'dependency'] as ManifestEntry),
     ...Object.entries(devDependencies).map(([n, v]) => [n, v, 'devDependency'] as ManifestEntry),
@@ -152,7 +174,9 @@ async function readManifestEntries(pkgPath: string): Promise<ManifestEntry[]> {
   }
   let pkg: Record<string, unknown>;
   try {
-    pkg = JSON.parse(raw) as Record<string, unknown>;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isPlainObject(parsed)) return [];
+    pkg = parsed;
   } catch {
     return [];
   }
@@ -172,8 +196,9 @@ async function readInstalledVersion(nodeModules: string, name: string): Promise<
   const installedPath = path.join(nodeModules, name, 'package.json');
   try {
     const raw = await fs.readFile(installedPath, 'utf-8');
-    const pkg = JSON.parse(raw) as { version?: string };
-    return pkg.version ?? null;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isPlainObject(parsed)) return null;
+    return typeof parsed.version === 'string' ? parsed.version : null;
   } catch {
     return null;
   }

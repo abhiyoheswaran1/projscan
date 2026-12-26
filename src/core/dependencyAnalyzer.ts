@@ -158,15 +158,17 @@ async function analyzeOne(
     return null;
   }
 
-  let pkg: { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+  let pkg: Record<string, unknown>;
   try {
-    pkg = JSON.parse(raw) as typeof pkg;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isPlainObject(parsed)) return null;
+    pkg = parsed;
   } catch {
     return null;
   }
 
-  const dependencies: Record<string, string> = pkg.dependencies ?? {};
-  const devDependencies: Record<string, string> = pkg.devDependencies ?? {};
+  const dependencies = toStringRecord(pkg.dependencies);
+  const devDependencies = toStringRecord(pkg.devDependencies);
   const risks: DependencyRisk[] = [];
   const licenses = await collectLicenses(manifestDir, dependencies, devDependencies, workspaceName);
   const sizes = await collectSizes(manifestDir, dependencies, devDependencies, workspaceName);
@@ -301,6 +303,19 @@ async function sizeEntry(
   };
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function toStringRecord(value: unknown): Record<string, string> {
+  if (!isPlainObject(value)) return {};
+  const out: Record<string, string> = {};
+  for (const [key, val] of Object.entries(value)) {
+    if (typeof val === 'string') out[key] = val;
+  }
+  return out;
+}
+
 async function readInstalledPackageMetadata(
   manifestDir: string,
   name: string,
@@ -308,7 +323,8 @@ async function readInstalledPackageMetadata(
   const packageJson = path.join(installedPackagePath(manifestDir, name), 'package.json');
   try {
     const raw = await fs.readFile(packageJson, 'utf-8');
-    return JSON.parse(raw) as { license?: unknown };
+    const parsed: unknown = JSON.parse(raw);
+    return isPlainObject(parsed) ? parsed : null;
   } catch {
     return null;
   }

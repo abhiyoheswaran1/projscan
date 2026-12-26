@@ -37,6 +37,35 @@ describe('detectOutdated', () => {
     expect(report.reason).toMatch(/not valid JSON/);
   });
 
+  it.each([
+    ['null JSON', 'null'],
+    ['array JSON', '[]'],
+  ])('returns unavailable when package.json is %s', async (_label, content) => {
+    await fs.writeFile(path.join(tmp, 'package.json'), content);
+    const report = await detectOutdated(tmp);
+    expect(report.available).toBe(false);
+  });
+
+  it('ignores non-object dependencies and non-string versions in package.json and node_modules', async () => {
+    await writeJson(path.join(tmp, 'package.json'), {
+      dependencies: {
+        valid: '^1.0.0',
+        numeric: 123,
+        missing: null,
+        weirdInstalled: '^1.0.0',
+      },
+      devDependencies: 'not-an-object',
+    });
+    await writeJson(path.join(tmp, 'node_modules/valid/package.json'), { version: '1.1.0' });
+    await writeJson(path.join(tmp, 'node_modules/weirdInstalled/package.json'), { version: 42 });
+
+    const report = await detectOutdated(tmp);
+    expect(report.available).toBe(true);
+    expect(report.packages.map((p) => p.name)).toEqual(['valid', 'weirdInstalled']);
+    expect(report.packages.find((p) => p.name === 'valid')?.drift).toBe('minor');
+    expect(report.packages.find((p) => p.name === 'weirdInstalled')?.installed).toBeNull();
+  });
+
   it('reports drift when declared and installed differ', async () => {
     await writeJson(path.join(tmp, 'package.json'), {
       dependencies: { foo: '^1.0.0' },

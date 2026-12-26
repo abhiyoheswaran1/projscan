@@ -15,6 +15,66 @@ import { reportOutdated } from '../../reporters/consoleReporter.js';
 import { reportOutdatedJson } from '../../reporters/jsonReporter.js';
 import { reportOutdatedMarkdown } from '../../reporters/markdownReporter.js';
 import { issuesToSarif } from '../../reporters/sarifReporter.js';
+import type { Issue, IssueSeverity, OutdatedReport } from '../../types.js';
+
+export function outdatedReportToIssues(report: OutdatedReport): Issue[] {
+  if (!report.available) {
+    return [
+      {
+        id: 'outdated-unavailable',
+        title: 'Outdated dependency check unavailable',
+        description: report.reason ?? 'Unable to inspect package.json for outdated dependencies.',
+        severity: 'info',
+        category: 'dependencies',
+        fixAvailable: false,
+        locations: [{ file: 'package.json' }],
+      },
+    ];
+  }
+
+  const workspacePaths = new Map<string, string>();
+  for (const ws of report.byWorkspace ?? []) {
+    workspacePaths.set(ws.workspace, ws.relativePath);
+  }
+
+  const issues: Issue[] = [];
+  for (const entry of report.packages) {
+    const relDir = entry.workspace ? workspacePaths.get(entry.workspace) : undefined;
+    const normalizedDir = relDir ? relDir.replace(/\\/g, '/') : '';
+    const file = normalizedDir ? `${normalizedDir}/package.json` : 'package.json';
+    const scopeLabel = entry.scope === 'devDependency' ? ' [dev]' : '';
+    const workspaceLabel = entry.workspace ? ` (workspace: ${entry.workspace})` : '';
+
+    if (!entry.installed) {
+      issues.push({
+        id: 'outdated-dependency-missing',
+        title: 'Declared dependency is not installed',
+        description: `${entry.name} (${entry.declared})${scopeLabel}${workspaceLabel} is missing from node_modules.`,
+        severity: 'warning',
+        category: 'dependencies',
+        fixAvailable: false,
+        locations: [{ file }],
+      });
+      continue;
+    }
+
+    if (entry.drift === 'major' || entry.drift === 'minor' || entry.drift === 'patch') {
+      const severity: IssueSeverity =
+        entry.drift === 'major' ? 'error' : entry.drift === 'minor' ? 'warning' : 'info';
+      issues.push({
+        id: `outdated-dependency-${entry.drift}`,
+        title: `Outdated dependency (${entry.drift} drift)`,
+        description: `${entry.name}${scopeLabel}${workspaceLabel} declared as ${entry.declared} but installed is ${entry.installed} (${entry.drift} drift).`,
+        severity,
+        category: 'dependencies',
+        fixAvailable: false,
+        locations: [{ file }],
+      });
+    }
+  }
+
+  return issues;
+}
 
 export function registerOutdated(): void {
   program
@@ -46,7 +106,9 @@ export function registerOutdated(): void {
             reportOutdatedMarkdown(report);
             break;
           case 'sarif':
-            console.log(JSON.stringify(issuesToSarif([], pkg.version), null, 2));
+            console.log(
+              JSON.stringify(issuesToSarif(outdatedReportToIssues(report), pkg.version), null, 2),
+            );
             break;
           default:
             reportOutdated(report);

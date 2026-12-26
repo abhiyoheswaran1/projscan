@@ -132,4 +132,26 @@ describe('pythonDependencyRiskCheck', () => {
     const issues = await check(tmp, files);
     expect(issues).toEqual([]);
   });
+
+  it('normalizes PEP 503 package names across requirements.txt and pyproject.toml', async () => {
+    const files = [
+      await writeFile(tmp, 'pkg/mod.py', 'x = 1'),
+      await writeFile(
+        tmp,
+        'requirements.txt',
+        'python_dateutil==2.8.2\nmysql_python==1.2.5\nmysql-python==1.2.5\n',
+      ),
+      await writeFile(
+        tmp,
+        'pyproject.toml',
+        '[tool.poetry.dependencies]\npython = "^3.11"\nPandas = "^2.0"\n',
+      ),
+      await writeFile(tmp, 'poetry.lock', ''),
+    ];
+    const issues = await check(tmp, files);
+    expect(issues.find((i) => i.id === 'dep-risk-python-dateutil')?.severity).toBe('info');
+    expect(issues.filter((i) => i.id === 'dep-risk-mysql-python')).toHaveLength(1);
+    expect(issues.find((i) => i.id === 'dep-risk-mysql-python')?.severity).toBe('error');
+    expect(issues.find((i) => i.id === 'dep-risk-pandas')?.severity).toBe('info');
+  });
 });

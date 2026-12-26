@@ -146,13 +146,15 @@ async function checkOnePackage(
   }
   let pkg: Record<string, unknown>;
   try {
-    pkg = JSON.parse(raw) as Record<string, unknown>;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isPlainObject(parsed)) return [];
+    pkg = parsed;
   } catch {
     return [];
   }
 
-  const dependencies = (pkg.dependencies ?? {}) as Record<string, string>;
-  const devDependencies = (pkg.devDependencies ?? {}) as Record<string, string>;
+  const dependencies = toStringRecord(pkg.dependencies);
+  const devDependencies = toStringRecord(pkg.devDependencies);
   const allDeclared = new Set([...Object.keys(dependencies), ...Object.keys(devDependencies)]);
   if (allDeclared.size === 0) return [];
 
@@ -202,15 +204,34 @@ async function checkOnePackage(
   return unused;
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function toStringRecord(value: unknown): Record<string, string> {
+  if (!isPlainObject(value)) return {};
+  const out: Record<string, string> = {};
+  for (const [key, val] of Object.entries(value)) {
+    if (typeof val === 'string') out[key] = val;
+  }
+  return out;
+}
+
 function extractScriptBinaries(pkg: Record<string, unknown>): Set<string> {
-  const scripts = (pkg.scripts ?? {}) as Record<string, string>;
+  const scripts = toStringRecord(pkg.scripts);
   const bins = new Set<string>();
   for (const value of Object.values(scripts)) {
     for (const token of value.split(/[\s&|;]+/)) {
       if (!token) continue;
       if (token.startsWith('-')) continue;
-      if (token.includes('/') || token.includes('\\')) continue;
-      if (!/^[@\w][\w@\-/]*$/.test(token)) continue;
+      if (token.includes('\\')) continue;
+      if (token.startsWith('@')) {
+        const scopedMatch = /^(@[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+)(?:@|\/|$)/.exec(token);
+        if (scopedMatch) bins.add(scopedMatch[1]);
+        continue;
+      }
+      if (token.includes('/')) continue;
+      if (!/^[\w][\w@-]*$/.test(token)) continue;
       bins.add(token);
     }
   }

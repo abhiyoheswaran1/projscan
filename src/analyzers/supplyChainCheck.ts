@@ -226,21 +226,12 @@ async function scanPackageManifest(
 }
 
 async function scanPackageLock(file: FileEntry, issues: Issue[], seen: Set<string>): Promise<void> {
-  const lock = await readJson<{
-    packages?: Record<
-      string,
-      {
-        version?: unknown;
-        resolved?: unknown;
-        dependencies?: Record<string, unknown>;
-        optionalDependencies?: Record<string, unknown>;
-      }
-    >;
-    dependencies?: Record<string, { version?: unknown; resolved?: unknown }>;
-  }>(file.absolutePath, MAX_LOCKFILE_BYTES);
-  if (!lock) return;
+  const lock = await readJson<Record<string, unknown>>(file.absolutePath, MAX_LOCKFILE_BYTES);
+  if (!isPlainObject(lock)) return;
 
-  for (const [entryPath, entry] of Object.entries(lock.packages ?? {})) {
+  const lockPackages = isPlainObject(lock.packages) ? lock.packages : {};
+  for (const [entryPath, entry] of Object.entries(lockPackages)) {
+    if (!isPlainObject(entry)) continue;
     const name = packageNameFromLockPath(entryPath);
     const version = typeof entry.version === 'string' ? entry.version : null;
     if (name && version && isKnownMaliciousVersion(name, version)) {
@@ -261,12 +252,14 @@ async function scanPackageLock(file: FileEntry, issues: Issue[], seen: Set<strin
         }),
       );
     }
-    const manifestDeps = { ...(entry.dependencies ?? {}), ...(entry.optionalDependencies ?? {}) };
+    const manifestDeps = {
+      ...(isPlainObject(entry.dependencies) ? entry.dependencies : {}),
+      ...(isPlainObject(entry.optionalDependencies) ? entry.optionalDependencies : {}),
+    };
     for (const [depName, rawSpec] of Object.entries(manifestDeps)) {
       const spec = typeof rawSpec === 'string' ? rawSpec : '';
-      const ioc = KNOWN_CONTENT_IOCS.find(
-        ({ value }) => spec.includes(value) || resolved.includes(value),
-      );
+      if (!spec) continue;
+      const ioc = KNOWN_CONTENT_IOCS.find(({ value }) => spec.includes(value));
       if (!ioc) continue;
       pushIssue(
         issues,
@@ -282,7 +275,9 @@ async function scanPackageLock(file: FileEntry, issues: Issue[], seen: Set<strin
     }
   }
 
-  for (const [name, entry] of Object.entries(lock.dependencies ?? {})) {
+  const lockDependencies = isPlainObject(lock.dependencies) ? lock.dependencies : {};
+  for (const [name, entry] of Object.entries(lockDependencies)) {
+    if (!isPlainObject(entry)) continue;
     const version = typeof entry.version === 'string' ? entry.version : null;
     if (version && isKnownMaliciousVersion(name, version)) {
       pushIssue(issues, seen, maliciousPackageIssue(name, version, file.relativePath));
@@ -303,6 +298,10 @@ async function scanPackageLock(file: FileEntry, issues: Issue[], seen: Set<strin
       );
     }
   }
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 async function scanHiddenHook(file: FileEntry, issues: Issue[], seen: Set<string>): Promise<void> {

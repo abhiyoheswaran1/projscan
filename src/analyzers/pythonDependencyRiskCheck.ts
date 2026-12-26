@@ -26,6 +26,14 @@ const HEAVY_REASONS: Record<string, string> = {
     'tensorflow is a very heavy dependency. Consider tensorflow-cpu for inference-only use.',
 };
 
+/**
+ * Normalize a package name per PEP 503 (case-insensitive, runs of `-`, `_`, `.`
+ * treated as a single `-`).
+ */
+function normalizePackageName(name: string): string {
+  return name.toLowerCase().replace(/[-_.]+/g, '-');
+}
+
 export async function check(rootPath: string, files: FileEntry[]): Promise<Issue[]> {
   const info = await detectPythonProject(rootPath, files);
   if (!info) return [];
@@ -34,15 +42,16 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
   const seen = new Set<string>();
 
   for (const dep of info.declared) {
-    const id = `dep-risk-${dep.name}`;
+    const normalizedName = normalizePackageName(dep.name);
+    const id = `dep-risk-${normalizedName}`;
     if (seen.has(id)) continue;
 
-    if (DEPRECATED_WARNING.has(dep.name)) {
+    if (DEPRECATED_WARNING.has(normalizedName)) {
       seen.add(id);
       issues.push({
         id,
         title: `Deprecated Python package: ${dep.name}`,
-        description: DEPRECATION_REASONS[dep.name] ?? `${dep.name} is deprecated.`,
+        description: DEPRECATION_REASONS[normalizedName] ?? `${dep.name} is deprecated.`,
         severity: 'error',
         category: 'dependencies',
         fixAvailable: false,
@@ -51,12 +60,12 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
       continue;
     }
 
-    if (DEPRECATED_INFO.has(dep.name)) {
+    if (DEPRECATED_INFO.has(normalizedName)) {
       seen.add(id);
       issues.push({
         id,
         title: `Consider alternatives to ${dep.name}`,
-        description: DEPRECATION_REASONS[dep.name] ?? `${dep.name} may be avoidable.`,
+        description: DEPRECATION_REASONS[normalizedName] ?? `${dep.name} may be avoidable.`,
         severity: 'info',
         category: 'dependencies',
         fixAvailable: false,
@@ -65,12 +74,12 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
       continue;
     }
 
-    if (HEAVY_INFO.has(dep.name)) {
+    if (HEAVY_INFO.has(normalizedName)) {
       seen.add(id);
       issues.push({
         id,
         title: `Heavy Python dependency: ${dep.name}`,
-        description: HEAVY_REASONS[dep.name] ?? `${dep.name} is a heavy dependency.`,
+        description: HEAVY_REASONS[normalizedName] ?? `${dep.name} is a heavy dependency.`,
         severity: 'info',
         category: 'dependencies',
         fixAvailable: false,

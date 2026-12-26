@@ -224,6 +224,79 @@ describe('CLI format handling', () => {
     expect(result.stdout).toBe('');
   });
 
+  it('emits SARIF rules and results for outdated and missing dependencies', async () => {
+    await fs.writeFile(
+      path.join(tmp, 'package.json'),
+      JSON.stringify({
+        name: 'fixture',
+        version: '0.0.0',
+        dependencies: {
+          'major-pkg': '^1.0.0',
+          'minor-pkg': '^1.0.0',
+          'missing-pkg': '^2.0.0',
+        },
+        devDependencies: {
+          'patch-pkg': '^1.0.0',
+          'same-pkg': '^1.0.0',
+        },
+      }),
+    );
+    await fs.mkdir(path.join(tmp, 'node_modules', 'major-pkg'), { recursive: true });
+    await fs.writeFile(
+      path.join(tmp, 'node_modules', 'major-pkg', 'package.json'),
+      JSON.stringify({ version: '2.0.0' }),
+    );
+    await fs.mkdir(path.join(tmp, 'node_modules', 'minor-pkg'), { recursive: true });
+    await fs.writeFile(
+      path.join(tmp, 'node_modules', 'minor-pkg', 'package.json'),
+      JSON.stringify({ version: '1.2.0' }),
+    );
+    await fs.mkdir(path.join(tmp, 'node_modules', 'patch-pkg'), { recursive: true });
+    await fs.writeFile(
+      path.join(tmp, 'node_modules', 'patch-pkg', 'package.json'),
+      JSON.stringify({ version: '1.0.3' }),
+    );
+    await fs.mkdir(path.join(tmp, 'node_modules', 'same-pkg'), { recursive: true });
+    await fs.writeFile(
+      path.join(tmp, 'node_modules', 'same-pkg', 'package.json'),
+      JSON.stringify({ version: '1.0.0' }),
+    );
+
+    const result = await runCli(['outdated', '--format', 'sarif', '--quiet']);
+
+    expect(result.exitCode).toBe(0);
+    const sarif = JSON.parse(result.stdout);
+    expect(sarif.runs[0].tool.driver.rules.length).toBeGreaterThanOrEqual(4);
+    expect(sarif.runs[0].results).toHaveLength(4);
+    expect(sarif.runs[0].results).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          ruleId: 'outdated-dependency-major',
+          level: 'error',
+          message: { text: expect.stringContaining('major-pkg') },
+        }),
+        expect.objectContaining({
+          ruleId: 'outdated-dependency-minor',
+          level: 'warning',
+          message: { text: expect.stringContaining('minor-pkg') },
+        }),
+        expect.objectContaining({
+          ruleId: 'outdated-dependency-patch',
+          level: 'note',
+          message: { text: expect.stringContaining('patch-pkg') },
+        }),
+        expect.objectContaining({
+          ruleId: 'outdated-dependency-missing',
+          level: 'warning',
+          message: { text: expect.stringContaining('missing-pkg') },
+        }),
+      ]),
+    );
+    for (const r of sarif.runs[0].results) {
+      expect(r.locations[0].physicalLocation.artifactLocation.uri).toBe('package.json');
+    }
+  });
+
   it('exposes a fast trust smoke script for privacy and onboarding regressions', async () => {
     const raw = await fs.readFile(path.join(repoRoot, 'package.json'), 'utf-8');
     const pkg = JSON.parse(raw) as { scripts: Record<string, string> };
