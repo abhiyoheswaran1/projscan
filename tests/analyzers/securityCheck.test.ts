@@ -216,6 +216,78 @@ describe('securityCheck', () => {
       const secretIssue = issues.find((i) => i.id === 'hardcoded-secret');
       expect(secretIssue).toBeUndefined();
     });
+
+    it('reports multiple hardcoded secrets on different lines in the same file', async () => {
+      vi.mocked(fs.readFile).mockImplementation(async (p) => {
+        if (String(p).endsWith('.gitignore')) return '.env\n';
+        if (String(p).endsWith('multi.ts')) {
+          return [
+            `const first = "${FAKE_AWS_ACCESS_KEY}";`,
+            'const safe = "hello";',
+            `const second = "${FAKE_GITHUB_TOKEN}";`,
+          ].join('\n');
+        }
+        return '';
+      });
+      const files = [makeFile('src/multi.ts')];
+      const issues = await check('/proj', files);
+      const secretIssues = issues.filter((i) => i.id === 'hardcoded-secret');
+      expect(secretIssues).toHaveLength(2);
+      expect(secretIssues[0].locations?.[0]).toEqual({ file: 'src/multi.ts', line: 1 });
+      expect(secretIssues[0].title).toContain('AWS Access Key');
+      expect(secretIssues[1].locations?.[0]).toEqual({ file: 'src/multi.ts', line: 3 });
+      expect(secretIssues[1].title).toContain('GitHub Token');
+    });
+
+    it('reports a real secret even when preceded by a benign placeholder on the same line', async () => {
+      vi.mocked(fs.readFile).mockImplementation(async (p) => {
+        if (String(p).endsWith('.gitignore')) return '.env\n';
+        if (String(p).endsWith('same-line.ts')) {
+          return 'const token = "{{token}}"; const password = "real-secret-value";';
+        }
+        return '';
+      });
+      const files = [makeFile('src/same-line.ts')];
+      const issues = await check('/proj', files);
+      const secretIssues = issues.filter((i) => i.id === 'hardcoded-secret');
+      expect(secretIssues).toHaveLength(1);
+      expect(secretIssues[0].title).toContain('Generic Secret');
+      expect(secretIssues[0].locations?.[0]).toEqual({ file: 'src/same-line.ts', line: 1 });
+    });
+
+    it('detects OPENSSH and ENCRYPTED private key headers', async () => {
+      vi.mocked(fs.readFile).mockImplementation(async (p) => {
+        if (String(p).endsWith('.gitignore')) return '.env\n';
+        if (String(p).endsWith('keys.ts')) {
+          return [
+            'const k1 = "-----BEGIN OPENSSH PRIVATE KEY-----";',
+            'const k2 = "-----BEGIN ENCRYPTED PRIVATE KEY-----";',
+          ].join('\n');
+        }
+        return '';
+      });
+      const files = [makeFile('src/keys.ts')];
+      const issues = await check('/proj', files);
+      const secretIssues = issues.filter((i) => i.id === 'hardcoded-secret');
+      expect(secretIssues).toHaveLength(2);
+      expect(secretIssues[0].title).toContain('Private Key');
+      expect(secretIssues[0].locations?.[0]).toEqual({ file: 'src/keys.ts', line: 1 });
+      expect(secretIssues[1].title).toContain('Private Key');
+      expect(secretIssues[1].locations?.[0]).toEqual({ file: 'src/keys.ts', line: 2 });
+    });
+
+    it('scans files with uppercase extensions such as .TS', async () => {
+      vi.mocked(fs.readFile).mockImplementation(async (p) => {
+        if (String(p).endsWith('.gitignore')) return '.env\n';
+        if (String(p).endsWith('UPPER.TS')) return `const key = "${FAKE_AWS_ACCESS_KEY}";`;
+        return '';
+      });
+      const files = [makeFile('src/UPPER.TS')];
+      const issues = await check('/proj', files);
+      const secretIssues = issues.filter((i) => i.id === 'hardcoded-secret');
+      expect(secretIssues).toHaveLength(1);
+      expect(secretIssues[0].locations?.[0]).toEqual({ file: 'src/UPPER.TS', line: 1 });
+    });
   });
 
   describe('gitignore .env check', () => {
