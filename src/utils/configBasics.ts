@@ -3,7 +3,7 @@ import { normalizeCiFailOn } from './ciFailOn.js';
 
 export function applyMinScore(obj: Record<string, unknown>, out: ProjscanConfig): void {
   if (typeof obj.minScore === 'number' && Number.isFinite(obj.minScore)) {
-    out.minScore = Math.max(0, Math.min(100, Math.floor(obj.minScore)));
+    out.minScore = Math.max(0, Math.min(100, obj.minScore));
   }
 }
 

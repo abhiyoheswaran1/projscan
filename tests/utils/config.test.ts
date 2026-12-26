@@ -98,16 +98,25 @@ describe('loadConfig', () => {
     expect(sourcesSource).not.toContain("from './config.js'");
   });
 
-  it('clamps minScore to 0..100', async () => {
+  it('clamps minScore to 0..100 without flooring fractional thresholds', async () => {
     await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ minScore: 250 }));
     const result = await loadConfig(tmp);
     expect(result.config.minScore).toBe(100);
+
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ minScore: 89.9 }));
+    expect((await loadConfig(tmp)).config.minScore).toBe(89.9);
+
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ minScore: 90.5 }));
+    expect((await loadConfig(tmp)).config.minScore).toBe(90.5);
   });
 
   it('normalizes failOn severity floor', async () => {
     await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ failOn: 'warning' }));
     const result = await loadConfig(tmp);
     expect(result.config.failOn).toBe('warning');
+
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ failOn: ' ERROR ' }));
+    expect((await loadConfig(tmp)).config.failOn).toBe('error');
   });
 
   it('drops invalid failOn severity floors', async () => {

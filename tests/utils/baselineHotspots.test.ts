@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { baselineFromIssues, computeDiff } from '../../src/utils/baseline.js';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { baselineFromIssues, computeDiff, loadBaseline } from '../../src/utils/baseline.js';
 import type { HotspotReport, Issue } from '../../src/types.js';
 
 function makeIssue(severity: 'error' | 'warning' | 'info', title: string, id = title): Issue {
@@ -155,5 +158,46 @@ describe('computeDiff hotspot deltas', () => {
     const before = baselineFromIssues([makeIssue('warning', 'foo')]);
     const diff = computeDiff(before, [makeIssue('warning', 'foo')]);
     expect(diff.hotspotDiff).toBeUndefined();
+  });
+});
+
+describe('loadBaseline', () => {
+  it('loads a valid baseline and rejects ENOENT, corrupt JSON, and malformed shapes', async () => {
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-load-baseline-'));
+    try {
+      const validPath = path.join(tmp, 'valid.json');
+      const valid = baselineFromIssues(
+        [makeIssue('warning', 'foo', 'rule-foo')],
+        makeHotspotReport([{ relativePath: 'src/a.ts', riskScore: 25, churn: 2 }]),
+      );
+      await fs.writeFile(validPath, JSON.stringify(valid));
+      expect(await loadBaseline(validPath, tmp)).toEqual(valid);
+
+      await expect(loadBaseline(path.join(tmp, 'missing.json'), tmp)).rejects.toMatchObject({
+        code: 'ENOENT',
+      });
+
+      const corruptPath = path.join(tmp, 'corrupt.json');
+      await fs.writeFile(corruptPath, '{ bad json');
+      await expect(loadBaseline(corruptPath, tmp)).rejects.toThrow(
+        new RegExp(`Invalid JSON in .*corrupt\\.json`),
+      );
+
+      const badShapes: unknown[] = [
+        null,
+        {},
+        { score: 'x', grade: 'A', issues: [] },
+        { score: 90, grade: 123, issues: [] },
+        { score: 90, grade: 'A', issues: [{ id: 'a', title: 't', severity: 'critical' }] },
+        { score: 90, grade: 'A', issues: [], hotspots: [{ relativePath: 'a.ts', riskScore: 'bad', churn: 1 }] },
+      ];
+      for (const [index, shape] of badShapes.entries()) {
+        const badPath = path.join(tmp, `bad-${index}.json`);
+        await fs.writeFile(badPath, JSON.stringify(shape));
+        await expect(loadBaseline(badPath, tmp)).rejects.toThrow(/Invalid baseline/);
+      }
+    } finally {
+      await fs.rm(tmp, { recursive: true, force: true });
+    }
   });
 });

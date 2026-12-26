@@ -9,11 +9,13 @@ import type {
   HotspotReport,
   BaselineTrend,
   Issue,
+  IssueSeverity,
 } from '../types.js';
 import { calculateScore } from './scoreCalculator.js';
 
 const DEFAULT_FILENAME = '.projscan-baseline.json';
 const HOTSPOT_SNAPSHOT_LIMIT = 20;
+const VALID_SEVERITIES = new Set<IssueSeverity>(['info', 'warning', 'error']);
 
 export function baselineFromIssues(issues: Issue[], hotspotReport?: HotspotReport): Baseline {
   const { score, grade } = calculateScore(issues);
@@ -56,7 +58,74 @@ export async function saveBaseline(
 export async function loadBaseline(filePath?: string, rootPath?: string): Promise<Baseline> {
   const resolvedPath = resolveBaselinePath(rootPath ?? process.cwd(), filePath);
   const content = await fs.readFile(resolvedPath, 'utf-8');
-  return JSON.parse(content) as Baseline;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new Error(`Invalid JSON in ${resolvedPath}: ${msg}`, { cause: err });
+  }
+  return validateBaseline(parsed, resolvedPath);
+}
+
+function validateBaseline(value: unknown, filePath: string): Baseline {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(`Invalid baseline in ${filePath}: expected a JSON object`);
+  }
+  const obj = value as Record<string, unknown>;
+  if (typeof obj.score !== 'number' || !Number.isFinite(obj.score)) {
+    throw new Error(`Invalid baseline in ${filePath}: score must be a finite number`);
+  }
+  if (typeof obj.grade !== 'string') {
+    throw new Error(`Invalid baseline in ${filePath}: grade must be a string`);
+  }
+  if (!Array.isArray(obj.issues)) {
+    throw new Error(`Invalid baseline in ${filePath}: issues must be an array`);
+  }
+  for (let i = 0; i < obj.issues.length; i += 1) {
+    const entry = obj.issues[i];
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      throw new Error(`Invalid baseline in ${filePath}: issues[${i}] must be an object`);
+    }
+    const issue = entry as Record<string, unknown>;
+    if (typeof issue.id !== 'string' || typeof issue.title !== 'string') {
+      throw new Error(
+        `Invalid baseline in ${filePath}: issues[${i}] must have string id and title`,
+      );
+    }
+    if (
+      typeof issue.severity !== 'string' ||
+      !VALID_SEVERITIES.has(issue.severity as IssueSeverity)
+    ) {
+      throw new Error(
+        `Invalid baseline in ${filePath}: issues[${i}].severity must be one of info, warning, error`,
+      );
+    }
+  }
+  if (obj.hotspots !== undefined) {
+    if (!Array.isArray(obj.hotspots)) {
+      throw new Error(`Invalid baseline in ${filePath}: hotspots must be an array`);
+    }
+    for (let i = 0; i < obj.hotspots.length; i += 1) {
+      const entry = obj.hotspots[i];
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+        throw new Error(`Invalid baseline in ${filePath}: hotspots[${i}] must be an object`);
+      }
+      const hotspot = entry as Record<string, unknown>;
+      if (
+        typeof hotspot.relativePath !== 'string' ||
+        typeof hotspot.riskScore !== 'number' ||
+        !Number.isFinite(hotspot.riskScore) ||
+        typeof hotspot.churn !== 'number' ||
+        !Number.isFinite(hotspot.churn)
+      ) {
+        throw new Error(
+          `Invalid baseline in ${filePath}: hotspots[${i}] must have string relativePath and finite numeric riskScore and churn`,
+        );
+      }
+    }
+  }
+  return obj as unknown as Baseline;
 }
 
 export function computeDiff(

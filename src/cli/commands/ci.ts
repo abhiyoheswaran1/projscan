@@ -129,7 +129,7 @@ function parseMinScoreThreshold(cliValue: unknown, configValue: number | undefin
     }
     return parsed;
   }
-  const fallback = configValue ?? 70;
+  const fallback = configValue !== undefined && Number.isFinite(configValue) ? configValue : 70;
   return Math.max(0, Math.min(100, fallback));
 }
 

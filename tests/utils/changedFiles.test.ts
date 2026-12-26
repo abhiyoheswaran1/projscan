@@ -305,9 +305,12 @@ describe('getChangedFiles', () => {
     await fs.writeFile(path.join(repo, 'a.txt'), 'one');
     await git(repo, ['add', 'a.txt']);
     await git(repo, ['commit', '-q', '-m', 'first']);
+    // Uncommitted working-tree edit must not mask an invalid explicit base ref.
+    await fs.writeFile(path.join(repo, 'wip.txt'), 'uncommitted');
 
     const result = await getChangedFiles(repo, 'nonexistent-ref');
     expect(result.available).toBe(false);
+    expect(result.baseRef).toBeNull();
   });
 
   it('targets the linked worktree when collecting changed files', async () => {

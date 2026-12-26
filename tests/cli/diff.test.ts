@@ -64,3 +64,28 @@ test('diff --save-baseline honors --baseline and emits Markdown when --format ma
   const saved = JSON.parse(await fs.readFile(path.join(tmp, customBaseline), 'utf-8'));
   expect(typeof saved.score).toBe('number');
 });
+
+test('diff reports missing baseline when .projscan-baseline.json does not exist', async () => {
+  const result = await spawnCli(cliPath, ['diff', '--quiet'], { cwd: tmp });
+
+  expect(result.exitCode).toBe(1);
+  expect(result.stderr).toContain('No baseline found');
+});
+
+test('diff surfaces invalid-JSON error instead of missing-baseline hint for corrupt baseline', async () => {
+  await fs.writeFile(path.join(tmp, '.projscan-baseline.json'), '{ not valid json');
+  const result = await spawnCli(cliPath, ['diff', '--quiet'], { cwd: tmp });
+
+  expect(result.exitCode).toBe(1);
+  expect(result.stderr).toMatch(/Invalid JSON in .*\.projscan-baseline\.json/);
+  expect(result.stderr).not.toContain('No baseline found');
+});
+
+test('diff surfaces invalid-baseline error instead of missing-baseline hint for malformed shape', async () => {
+  await fs.writeFile(path.join(tmp, '.projscan-baseline.json'), JSON.stringify({ score: 'bad' }));
+  const result = await spawnCli(cliPath, ['diff', '--quiet'], { cwd: tmp });
+
+  expect(result.exitCode).toBe(1);
+  expect(result.stderr).toMatch(/Invalid baseline in .*\.projscan-baseline\.json/);
+  expect(result.stderr).not.toContain('No baseline found');
+});

@@ -87,11 +87,15 @@ export function registerDiff(): void {
         let baseline;
         try {
           baseline = await loadBaseline(cmdOpts.baseline, rootPath);
-        } catch {
-          console.error(chalk.yellow('\n  No baseline found.'));
-          console.error(
-            `  Run ${chalk.bold.cyan('projscan diff --save-baseline')} first to create one.\n`,
-          );
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') {
+            console.error(chalk.yellow('\n  No baseline found.'));
+            console.error(
+              `  Run ${chalk.bold.cyan('projscan diff --save-baseline')} first to create one.\n`,
+            );
+          } else {
+            console.error(chalk.red(error instanceof Error ? error.message : String(error)));
+          }
           process.exit(1);
         }
 
