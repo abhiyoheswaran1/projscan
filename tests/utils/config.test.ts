@@ -279,6 +279,39 @@ describe('loadConfig', () => {
     expect(monorepoSource).not.toContain('for (const entry of raw)');
   });
 
+  it('normalizes monorepo importPolicy rules, trims strings, and preserves explicit empty allow lists', async () => {
+    await fs.writeFile(
+      path.join(tmp, '.projscanrc.json'),
+      JSON.stringify({
+        monorepo: {
+          importPolicy: [
+            { from: '  @acme/app  ', allow: [' @acme/ui ', '', '   ', 42], deny: [' ', 99] },
+            { from: 'isolated', allow: [] },
+            { from: 'invalid-allow', allow: ['', '   ', 123] },
+            { from: '   ', allow: ['@acme/ui'] },
+            { from: 'empty-deny', deny: [] },
+            { from: 'filtered-deny', deny: [' @acme/internal ', '', null] },
+            ['not-an-object'],
+          ],
+        },
+      }),
+    );
+
+    const result = await loadConfig(tmp);
+    expect(result.config.monorepo).toEqual({
+      importPolicy: [
+        { from: '@acme/app', allow: ['@acme/ui'] },
+        { from: 'isolated', allow: [] },
+        { from: 'filtered-deny', deny: ['@acme/internal'] },
+      ],
+    });
+  });
+
+  it('ignores non-object or array monorepo config', async () => {
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify({ monorepo: [] }));
+    expect((await loadConfig(tmp)).config.monorepo).toBeUndefined();
+  });
+
   it('keeps scan privacy option normalization out of the main config loader', () => {
     const configSource = readFileSync(path.join(process.cwd(), 'src/utils/config.ts'), 'utf8');
     expect(configSource).not.toContain('function applyScan');

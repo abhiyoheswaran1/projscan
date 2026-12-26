@@ -21,8 +21,10 @@ export async function detectWorkspaces(rootPath: string): Promise<WorkspaceInfo>
   const pnpmManifest = path.join(rootPath, 'pnpm-workspace.yaml');
   if (await fileExists(pnpmManifest)) {
     const patterns = await readPnpmPackages(pnpmManifest);
-    const packages = await collectPackages(rootPath, patterns, rootPkg);
-    return { kind: 'pnpm', packages, source: 'pnpm-workspace.yaml' };
+    if (patterns.length > 0) {
+      const packages = await collectPackages(rootPath, patterns, rootPkg);
+      return { kind: 'pnpm', packages, source: 'pnpm-workspace.yaml' };
+    }
   }
 
   // 2) npm / yarn workspaces in package.json.
@@ -42,10 +44,14 @@ export async function detectWorkspaces(rootPath: string): Promise<WorkspaceInfo>
   // 3) Lerna - its config has an explicit `packages` field with globs.
   const lernaPath = path.join(rootPath, 'lerna.json');
   if (await fileExists(lernaPath)) {
-    const patterns = (await readJsonField<string[]>(lernaPath, 'packages')) ?? ['packages/*'];
-    const packages = await collectPackages(rootPath, patterns, rootPkg);
-    if (packages.length > 0) {
-      return { kind: 'lerna', packages, source: 'lerna.json#packages' };
+    const rawPatterns = await readJsonField<unknown>(lernaPath, 'packages');
+    const patterns =
+      rawPatterns === undefined ? ['packages/*'] : toStringPatterns(rawPatterns);
+    if (patterns.length > 0) {
+      const packages = await collectPackages(rootPath, patterns, rootPkg);
+      if (packages.length > 0) {
+        return { kind: 'lerna', packages, source: 'lerna.json#packages' };
+      }
     }
   }
 
@@ -56,7 +62,9 @@ export async function detectWorkspaces(rootPath: string): Promise<WorkspaceInfo>
   if (await fileExists(nxJsonPath)) {
     const nxPackages = await collectNxPackages(rootPath, nxJsonPath);
     if (nxPackages.length > 0 || rootPkg) {
-      const merged = rootPkg ? [rootPackageOnly(rootPkg), ...nxPackages] : nxPackages;
+      const merged = rootPkg
+        ? [rootPackageOnly(rootPkg), ...nxPackages.filter((p) => !p.isRoot)]
+        : nxPackages;
       merged.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
       return { kind: 'nx', packages: merged, source: 'nx.json + project.json scan' };
     }
@@ -89,17 +97,51 @@ interface PackageJson {
 async function readPackageJson(absPath: string): Promise<PackageJson | null> {
   try {
     const raw = await fs.readFile(absPath, 'utf-8');
-    return JSON.parse(raw) as PackageJson;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    return parsed as PackageJson;
   } catch {
     return null;
   }
 }
 
+function toStringPatterns(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((v): v is string => typeof v === 'string')
+    .map((v) => v.trim())
+    .filter((v) => v.length > 0);
+}
+
 function readNpmYarnPatterns(pkg: PackageJson): string[] | null {
   if (!pkg.workspaces) return null;
-  if (Array.isArray(pkg.workspaces)) return pkg.workspaces;
-  if (Array.isArray(pkg.workspaces.packages)) return pkg.workspaces.packages;
+  if (Array.isArray(pkg.workspaces)) return toStringPatterns(pkg.workspaces);
+  if (typeof pkg.workspaces === 'object' && Array.isArray(pkg.workspaces.packages)) {
+    return toStringPatterns(pkg.workspaces.packages);
+  }
   return null;
+}
+
+function stripYamlComment(line: string): string {
+  let inSingle = false;
+  let inDouble = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '\\' && inDouble) {
+      i++;
+      continue;
+    }
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+    } else if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+    } else if (ch === '#' && !inSingle && !inDouble) {
+      if (i === 0 || /\s/.test(line[i - 1])) {
+        return line.slice(0, i).trimEnd();
+      }
+    }
+  }
+  return line.trimEnd();
 }
 
 async function readPnpmPackages(manifestPath: string): Promise<string[]> {
@@ -112,20 +154,25 @@ async function readPnpmPackages(manifestPath: string): Promise<string[]> {
     return [];
   }
   const patterns: string[] = [];
-  const lines = content.split('\n');
+  const lines = content.split(/\r?\n/);
   let inPackages = false;
   for (const raw of lines) {
-    const line = raw.trimEnd();
-    if (line.startsWith('packages:')) {
-      inPackages = true;
+    const stripped = stripYamlComment(raw);
+    const trimmed = stripped.trim();
+    if (!trimmed) continue;
+    if (/^packages\s*:/.test(stripped)) {
+      const rest = stripped.slice(stripped.indexOf(':') + 1).trim();
+      if (rest === '[]') return [];
+      inPackages = rest.length === 0;
       continue;
     }
     if (inPackages) {
       // List item: `  - 'pattern'` or `  - "pattern"` or `  - pattern`.
-      const m = /^\s*-\s*['"]?([^'"\n]+?)['"]?\s*$/.exec(line);
+      const m = /^\s*-\s*(['"]?)(.+?)\1\s*$/.exec(stripped);
       if (m) {
-        patterns.push(m[1]);
-      } else if (line.length > 0 && !line.startsWith(' ') && !line.startsWith('\t')) {
+        const value = m[2].trim();
+        if (value) patterns.push(value);
+      } else if (!stripped.startsWith(' ') && !stripped.startsWith('\t')) {
         // New top-level key - packages section ended.
         inPackages = false;
       }
@@ -140,32 +187,48 @@ async function collectPackages(
   rootPkg: PackageJson | null,
 ): Promise<WorkspacePackage[]> {
   // Each pattern is typically `packages/*`. Resolve to package.json files.
-  const pkgManifests = patterns.map((p) => `${trimTrailingSlash(p)}/package.json`);
-  const matches = await fg(pkgManifests, {
-    cwd: rootPath,
-    onlyFiles: true,
-    ignore: ['**/node_modules/**'],
-  });
+  const pkgManifests = patterns
+    .map((p) => trimTrailingSlash(p))
+    .filter((p) => p.length > 0)
+    .map((p) => `${p}/package.json`);
+  const matches =
+    pkgManifests.length > 0
+      ? await fg(pkgManifests, {
+          cwd: rootPath,
+          onlyFiles: true,
+          followSymbolicLinks: false,
+          ignore: ['**/node_modules/**'],
+        })
+      : [];
 
-  const packages: WorkspacePackage[] = [];
+  const byPath = new Map<string, WorkspacePackage>();
+
+  if (rootPkg && rootPkg.name) {
+    byPath.set('', rootPackageOnly(rootPkg));
+  }
 
   for (const rel of matches) {
     const abs = path.join(rootPath, rel);
     const pkg = await readPackageJson(abs);
     if (!pkg) continue;
-    const dir = path.posix.dirname(rel.split(path.sep).join('/'));
-    packages.push({
-      name: pkg.name ?? path.posix.basename(dir),
-      relativePath: dir,
-      version: pkg.version,
-      isRoot: false,
-    });
+    const dir = normalizeRelativePath(path.posix.dirname(rel.split(path.sep).join('/')));
+    if (dir === '') {
+      if (!byPath.has('')) {
+        byPath.set('', rootPackageOnly(pkg));
+      }
+      continue;
+    }
+    if (!byPath.has(dir)) {
+      byPath.set(dir, {
+        name: pkg.name ?? path.posix.basename(dir),
+        relativePath: dir,
+        version: pkg.version,
+        isRoot: false,
+      });
+    }
   }
 
-  if (rootPkg && rootPkg.name) {
-    packages.unshift(rootPackageOnly(rootPkg));
-  }
-
+  const packages = [...byPath.values()];
   packages.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
   return packages;
 }
@@ -180,7 +243,14 @@ function rootPackageOnly(rootPkg: PackageJson): WorkspacePackage {
 }
 
 function trimTrailingSlash(p: string): string {
-  return p.endsWith('/') ? p.slice(0, -1) : p;
+  return p.replace(/\/+$/, '');
+}
+
+function normalizeRelativePath(relPath: string): string {
+  const posix = relPath.split(path.sep).join('/').replace(/\\/g, '/');
+  const normalized = path.posix.normalize(posix).replace(/\/+$/, '');
+  if (normalized === '.' || normalized === '') return '';
+  return normalized.startsWith('./') ? normalized.slice(2) : normalized;
 }
 
 async function fileExists(absPath: string): Promise<boolean> {
@@ -196,8 +266,9 @@ async function fileExists(absPath: string): Promise<boolean> {
 async function readJsonField<T>(absPath: string, field: string): Promise<T | undefined> {
   try {
     const raw = await fs.readFile(absPath, 'utf-8');
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    const v = parsed[field];
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return undefined;
+    const v = (parsed as Record<string, unknown>)[field];
     return v as T | undefined;
   } catch {
     return undefined;
@@ -240,17 +311,22 @@ async function collectNxPackages(
   const matches = await fg(patterns, {
     cwd: rootPath,
     onlyFiles: true,
+    followSymbolicLinks: false,
     ignore: ['**/node_modules/**'],
     deep: 4,
   });
   for (const rel of matches) {
     const projectJsonPath = path.join(rootPath, rel);
+    const dir = normalizeRelativePath(path.posix.dirname(rel.split(path.sep).join('/')));
+    const rawName = await readJsonField<unknown>(projectJsonPath, 'name');
     const name =
-      (await readJsonField<string>(projectJsonPath, 'name')) ??
-      path.posix.basename(path.posix.dirname(rel.split(path.sep).join('/')));
-    const dir = path.posix.dirname(rel.split(path.sep).join('/'));
+      typeof rawName === 'string' && rawName.trim().length > 0
+        ? rawName
+        : dir
+          ? path.posix.basename(dir)
+          : '<root>';
     if (!found.has(dir)) {
-      found.set(dir, { name, relativePath: dir, isRoot: false });
+      found.set(dir, { name, relativePath: dir, isRoot: dir === '' });
     }
   }
 
@@ -262,12 +338,14 @@ async function collectNxPackages(
         workspaceJsonPath,
         'projects',
       )) ?? {};
-    for (const [name, val] of Object.entries(projects)) {
-      const root = typeof val === 'string' ? val : val.root;
-      if (!root) continue;
-      const dir = root.replace(/\/+$/, '');
-      if (!found.has(dir)) {
-        found.set(dir, { name, relativePath: dir, isRoot: false });
+    if (projects && typeof projects === 'object' && !Array.isArray(projects)) {
+      for (const [name, val] of Object.entries(projects)) {
+        const root = typeof val === 'string' ? val : val && typeof val === 'object' ? val.root : undefined;
+        if (typeof root !== 'string') continue;
+        const dir = normalizeRelativePath(root);
+        if (!found.has(dir)) {
+          found.set(dir, { name, relativePath: dir, isRoot: dir === '' });
+        }
       }
     }
   }

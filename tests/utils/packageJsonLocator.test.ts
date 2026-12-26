@@ -55,4 +55,66 @@ describe('findDependencyLines', () => {
     expect(result).not.toBeNull();
     expect(result!.lineOfDependency.size).toBe(0);
   });
+
+  it('does not bleed into subsequent sections after an empty dependencies object', async () => {
+    const pkg = [
+      '{',
+      '  "name": "monorepo-root",',
+      '  "dependencies": {},',
+      '  "scripts": {',
+      '    "build": "tsc"',
+      '  },',
+      '  "devDependencies": {',
+      '    "vitest": "^2.0.0"',
+      '  }',
+      '}',
+      '',
+    ].join('\n');
+    await fs.writeFile(path.join(tmp, 'package.json'), pkg);
+
+    const result = await findDependencyLines(tmp);
+    expect(result).not.toBeNull();
+    expect(result!.lineOfDependency.has('build')).toBe(false);
+    expect(result!.lineOfDependency.get('vitest')).toBe(8);
+  });
+
+  it('finds dependencies on single-line sections without leaking to later keys', async () => {
+    const pkg = [
+      '{',
+      '  "name": "example",',
+      '  "dependencies": { "chalk": "^5.0.0", "zod": "^3.23.0" },',
+      '  "scripts": {',
+      '    "test": "vitest"',
+      '  }',
+      '}',
+      '',
+    ].join('\n');
+    await fs.writeFile(path.join(tmp, 'package.json'), pkg);
+
+    const result = await findDependencyLines(tmp);
+    expect(result).not.toBeNull();
+    expect(result!.lineOfDependency.get('chalk')).toBe(3);
+    expect(result!.lineOfDependency.get('zod')).toBe(3);
+    expect(result!.lineOfDependency.has('test')).toBe(false);
+  });
+
+  it('finds the last dependency when its closing brace shares the same line', async () => {
+    const pkg = [
+      '{',
+      '  "name": "example",',
+      '  "dependencies": {',
+      '    "chalk": "^5.0.0" },',
+      '  "scripts": {',
+      '    "lint": "eslint ."',
+      '  }',
+      '}',
+      '',
+    ].join('\n');
+    await fs.writeFile(path.join(tmp, 'package.json'), pkg);
+
+    const result = await findDependencyLines(tmp);
+    expect(result).not.toBeNull();
+    expect(result!.lineOfDependency.get('chalk')).toBe(4);
+    expect(result!.lineOfDependency.has('lint')).toBe(false);
+  });
 });

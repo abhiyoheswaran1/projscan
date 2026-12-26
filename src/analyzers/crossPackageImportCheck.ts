@@ -117,9 +117,9 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
  *   - Otherwise → 'allow' (no policy hit).
  */
 function evaluateEdge(rule: ImportPolicyRule, targetPackage: string): 'allow' | 'deny' {
-  if (rule.allow && rule.allow.length > 0) {
+  if (rule.allow !== undefined) {
     if (matchesAny(targetPackage, rule.allow)) return 'allow';
-    // allow-list miss is a deny.
+    // allow-list miss (including explicit empty allow: []) is a deny.
     return 'deny';
   }
   if (rule.deny && rule.deny.length > 0) {

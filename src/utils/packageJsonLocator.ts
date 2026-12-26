@@ -30,39 +30,73 @@ export async function findDependencyLines(rootPath: string): Promise<PackageJson
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const trimmed = line.trim();
 
     if (!currentSection) {
       for (const section of sections) {
-        if (new RegExp(`["']${section}["']\\s*:\\s*\\{`).test(line)) {
+        const match = new RegExp(`["']${section}["']\\s*:\\s*\\{`).exec(line);
+        if (match) {
           currentSection = section;
-          braceDepthInSection = 1;
+          const rest = line.slice(match.index + match[0].length);
+          braceDepthInSection = scanSectionLine(rest, 1, i + 1, lineOfDependency);
+          if (braceDepthInSection <= 0) {
+            currentSection = null;
+            braceDepthInSection = 0;
+          }
           break;
         }
       }
       continue;
     }
 
-    // Track brace depth to know when we exit the section
-    for (const ch of line) {
-      if (ch === '{') braceDepthInSection++;
-      else if (ch === '}') braceDepthInSection--;
-    }
-
+    braceDepthInSection = scanSectionLine(line, braceDepthInSection, i + 1, lineOfDependency);
     if (braceDepthInSection <= 0) {
       currentSection = null;
-      continue;
-    }
-
-    // Match "pkg-name": "version" on this line
-    const m = trimmed.match(/^["']([^"']+)["']\s*:/);
-    if (m) {
-      const name = m[1];
-      if (!lineOfDependency.has(name)) {
-        lineOfDependency.set(name, i + 1);
-      }
+      braceDepthInSection = 0;
     }
   }
 
   return { filePath, lineOfDependency };
+}
+
+function scanSectionLine(
+  segment: string,
+  startDepth: number,
+  lineNumber: number,
+  lineOfDependency: Map<string, number>,
+): number {
+  let depth = startDepth;
+  let i = 0;
+  while (i < segment.length && depth > 0) {
+    const ch = segment[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      const start = i + 1;
+      i++;
+      while (i < segment.length) {
+        if (segment[i] === '\\') {
+          i += 2;
+          continue;
+        }
+        if (segment[i] === quote) break;
+        i++;
+      }
+      const key = segment.slice(start, i);
+      i++;
+      if (depth === 1) {
+        let j = i;
+        while (j < segment.length && (segment[j] === ' ' || segment[j] === '\t')) j++;
+        if (segment[j] === ':') {
+          if (key && !lineOfDependency.has(key)) {
+            lineOfDependency.set(key, lineNumber);
+          }
+          i = j + 1;
+        }
+      }
+      continue;
+    }
+    if (ch === '{') depth++;
+    else if (ch === '}') depth--;
+    i++;
+  }
+  return depth;
 }

@@ -182,6 +182,37 @@ describe('crossPackageImportCheck', () => {
     expect(issues[0].title).toContain('from "@acme/app" to "@acme/private"');
   });
 
+  it('denies all cross-package imports when allow is explicitly empty ([])', async () => {
+    await setupMonorepo();
+    await write(
+      '.projscanrc.json',
+      JSON.stringify({
+        monorepo: {
+          importPolicy: [{ from: 'a', allow: [] }],
+        },
+      }),
+    );
+    const scan = await scanRepository(tmp);
+    const issues = await check(tmp, scan.files);
+    expect(issues).toHaveLength(1);
+    expect(issues[0].title).toMatch(/from "a" to "b"/);
+  });
+
+  it('ignores allow rules containing only whitespace or non-strings', async () => {
+    await setupMonorepo();
+    await write(
+      '.projscanrc.json',
+      JSON.stringify({
+        monorepo: {
+          importPolicy: [{ from: 'a', allow: ['   ', 42] }],
+        },
+      }),
+    );
+    const scan = await scanRepository(tmp);
+    const issues = await check(tmp, scan.files);
+    expect(issues).toEqual([]);
+  });
+
   it('emits overflow only when a 51st violating edge exists, not for trailing allowed edges', async () => {
     await write('package.json', JSON.stringify({ name: 'root', workspaces: ['packages/*'] }));
     await write('packages/a/package.json', JSON.stringify({ name: 'a' }));
