@@ -1,18 +1,15 @@
 {
-  "id": "af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2",
+  "id": "af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2",
   "task": {
     "title": "28-pass hardening and bug fixes (v5.2.2)"
   },
-  "startedAt": "2026-12-26T20:06:44.699Z",
+  "startedAt": "2026-12-26T20:16:55.065Z",
   "repoRoot": "/Users/abhi/Local dev folder/dev tools/projscan",
   "git": {
     "branch": "chore/100-pass-hardening",
-    "commit": "d193d79",
-    "dirty": true,
-    "changedFiles": [
-      ".baseframe/evidence/projscan-100pass-01/agentloopkit-task.json",
-      ".baseframe/evidence/projscan-100pass-01/projscan-assessment.json"
-    ]
+    "commit": "fb4240d",
+    "dirty": false,
+    "changedFiles": []
   },
   "packageManager": "npm",
   "verificationCommands": [
@@ -26,18 +23,18 @@
   "verificationRuns": [
     {
       "command": "npm run typecheck",
-      "startedAt": "2026-12-26T20:06:44.823Z",
-      "finishedAt": "2026-12-26T20:06:49.905Z",
-      "durationMs": 5082,
+      "startedAt": "2026-12-26T20:16:55.194Z",
+      "finishedAt": "2026-12-26T20:16:58.658Z",
+      "durationMs": 3464,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-1.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-1.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-1.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-1.stderr.txt",
       "outputExcerpt": "> projscan@5.2.2 typecheck\n> tsc --noEmit",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-26T20:06:49.905Z",
-        "gitCommit": "d193d79",
+        "capturedAt": "2026-12-26T20:16:58.658Z",
+        "gitCommit": "fb4240d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -309,6 +306,7 @@
           "tests/mcp/server.test.ts",
           "tests/mcp/serverContext.test.ts",
           "tests/mcp/serverPayload.test.ts",
+          "tests/mcp/serverProtocolHardening.test.ts",
           "tests/mcp/serverStdio.test.ts",
           "tests/mcp/serverToolCalls.test.ts",
           "tests/mcp/sessionIntegration.test.ts",
@@ -1060,8 +1058,8 @@
           {
             "path": "src/core/reviewRefs.ts",
             "state": "present",
-            "size": 1832,
-            "sha256": "f38c66ff2e64d1b32db2d3dc64ae1641014a711d83c13fbef5ee9ea22d433d4d"
+            "size": 1967,
+            "sha256": "aa03817177c402299cc07a93360fd3958d84a9afd5f393c65be321f06428a9d7"
           },
           {
             "path": "src/core/session.ts",
@@ -1942,8 +1940,8 @@
           {
             "path": "tests/mcp/server.test.ts",
             "state": "present",
-            "size": 8286,
-            "sha256": "7743132d6c364108c7ad4d352b1dca58d61c6819bba647f4cd1ab0790d42cb91"
+            "size": 4686,
+            "sha256": "d5332ea600b418f0e1b030434ce442880578858d09347a9ff5939b9a814038b4"
           },
           {
             "path": "tests/mcp/serverContext.test.ts",
@@ -1956,6 +1954,12 @@
             "state": "present",
             "size": 3016,
             "sha256": "f38051183934d081bd2d8cc9433f844fd58217f6c772c501fe9f81d6efa5c2e7"
+          },
+          {
+            "path": "tests/mcp/serverProtocolHardening.test.ts",
+            "state": "present",
+            "size": 4007,
+            "sha256": "401e62e35b91ef319eda4f32ae0afdb18d8ebe1399b7fb3d5507fac0967af3c9"
           },
           {
             "path": "tests/mcp/serverStdio.test.ts",
@@ -2144,23 +2148,23 @@
             "sha256": "9c7e2cde1486108287bc3be9dbbdb53f9bf77950cfa347d4b61f8eae93074c33"
           }
         ],
-        "fingerprintHash": "fa42b44bbcb5493b2aa7e35bfec328067e883f1f09d4144746851c5d7011df61"
+        "fingerprintHash": "e4973808fe6e997dc5d18865d959b02cc3b834a23b0e3233e14a0b69dfca8cb9"
       }
     },
     {
       "command": "npm run lint",
-      "startedAt": "2026-12-26T20:06:50.270Z",
-      "finishedAt": "2026-12-26T20:06:55.775Z",
-      "durationMs": 5505,
+      "startedAt": "2026-12-26T20:16:58.994Z",
+      "finishedAt": "2026-12-26T20:17:07.119Z",
+      "durationMs": 8125,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-2.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-2.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-2.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-2.stderr.txt",
       "outputExcerpt": "> projscan@5.2.2 lint\n> eslint src/",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-26T20:06:55.775Z",
-        "gitCommit": "d193d79",
+        "capturedAt": "2026-12-26T20:17:07.119Z",
+        "gitCommit": "fb4240d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -2432,6 +2436,7 @@
           "tests/mcp/server.test.ts",
           "tests/mcp/serverContext.test.ts",
           "tests/mcp/serverPayload.test.ts",
+          "tests/mcp/serverProtocolHardening.test.ts",
           "tests/mcp/serverStdio.test.ts",
           "tests/mcp/serverToolCalls.test.ts",
           "tests/mcp/sessionIntegration.test.ts",
@@ -3183,8 +3188,8 @@
           {
             "path": "src/core/reviewRefs.ts",
             "state": "present",
-            "size": 1832,
-            "sha256": "f38c66ff2e64d1b32db2d3dc64ae1641014a711d83c13fbef5ee9ea22d433d4d"
+            "size": 1967,
+            "sha256": "aa03817177c402299cc07a93360fd3958d84a9afd5f393c65be321f06428a9d7"
           },
           {
             "path": "src/core/session.ts",
@@ -4065,8 +4070,8 @@
           {
             "path": "tests/mcp/server.test.ts",
             "state": "present",
-            "size": 8286,
-            "sha256": "7743132d6c364108c7ad4d352b1dca58d61c6819bba647f4cd1ab0790d42cb91"
+            "size": 4686,
+            "sha256": "d5332ea600b418f0e1b030434ce442880578858d09347a9ff5939b9a814038b4"
           },
           {
             "path": "tests/mcp/serverContext.test.ts",
@@ -4079,6 +4084,12 @@
             "state": "present",
             "size": 3016,
             "sha256": "f38051183934d081bd2d8cc9433f844fd58217f6c772c501fe9f81d6efa5c2e7"
+          },
+          {
+            "path": "tests/mcp/serverProtocolHardening.test.ts",
+            "state": "present",
+            "size": 4007,
+            "sha256": "401e62e35b91ef319eda4f32ae0afdb18d8ebe1399b7fb3d5507fac0967af3c9"
           },
           {
             "path": "tests/mcp/serverStdio.test.ts",
@@ -4267,22 +4278,22 @@
             "sha256": "9c7e2cde1486108287bc3be9dbbdb53f9bf77950cfa347d4b61f8eae93074c33"
           }
         ],
-        "fingerprintHash": "fa42b44bbcb5493b2aa7e35bfec328067e883f1f09d4144746851c5d7011df61"
+        "fingerprintHash": "e4973808fe6e997dc5d18865d959b02cc3b834a23b0e3233e14a0b69dfca8cb9"
       }
     },
     {
       "command": "npx eslint .",
-      "startedAt": "2026-12-26T20:06:56.112Z",
-      "finishedAt": "2026-12-26T20:07:01.900Z",
-      "durationMs": 5788,
+      "startedAt": "2026-12-26T20:17:07.468Z",
+      "finishedAt": "2026-12-26T20:17:12.925Z",
+      "durationMs": 5457,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-3.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-3.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-3.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-3.stderr.txt",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-26T20:07:01.900Z",
-        "gitCommit": "d193d79",
+        "capturedAt": "2026-12-26T20:17:12.925Z",
+        "gitCommit": "fb4240d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -4554,6 +4565,7 @@
           "tests/mcp/server.test.ts",
           "tests/mcp/serverContext.test.ts",
           "tests/mcp/serverPayload.test.ts",
+          "tests/mcp/serverProtocolHardening.test.ts",
           "tests/mcp/serverStdio.test.ts",
           "tests/mcp/serverToolCalls.test.ts",
           "tests/mcp/sessionIntegration.test.ts",
@@ -5305,8 +5317,8 @@
           {
             "path": "src/core/reviewRefs.ts",
             "state": "present",
-            "size": 1832,
-            "sha256": "f38c66ff2e64d1b32db2d3dc64ae1641014a711d83c13fbef5ee9ea22d433d4d"
+            "size": 1967,
+            "sha256": "aa03817177c402299cc07a93360fd3958d84a9afd5f393c65be321f06428a9d7"
           },
           {
             "path": "src/core/session.ts",
@@ -6187,8 +6199,8 @@
           {
             "path": "tests/mcp/server.test.ts",
             "state": "present",
-            "size": 8286,
-            "sha256": "7743132d6c364108c7ad4d352b1dca58d61c6819bba647f4cd1ab0790d42cb91"
+            "size": 4686,
+            "sha256": "d5332ea600b418f0e1b030434ce442880578858d09347a9ff5939b9a814038b4"
           },
           {
             "path": "tests/mcp/serverContext.test.ts",
@@ -6201,6 +6213,12 @@
             "state": "present",
             "size": 3016,
             "sha256": "f38051183934d081bd2d8cc9433f844fd58217f6c772c501fe9f81d6efa5c2e7"
+          },
+          {
+            "path": "tests/mcp/serverProtocolHardening.test.ts",
+            "state": "present",
+            "size": 4007,
+            "sha256": "401e62e35b91ef319eda4f32ae0afdb18d8ebe1399b7fb3d5507fac0967af3c9"
           },
           {
             "path": "tests/mcp/serverStdio.test.ts",
@@ -6389,23 +6407,23 @@
             "sha256": "9c7e2cde1486108287bc3be9dbbdb53f9bf77950cfa347d4b61f8eae93074c33"
           }
         ],
-        "fingerprintHash": "fa42b44bbcb5493b2aa7e35bfec328067e883f1f09d4144746851c5d7011df61"
+        "fingerprintHash": "e4973808fe6e997dc5d18865d959b02cc3b834a23b0e3233e14a0b69dfca8cb9"
       }
     },
     {
       "command": "npm run build",
-      "startedAt": "2026-12-26T20:07:02.224Z",
-      "finishedAt": "2026-12-26T20:07:07.657Z",
-      "durationMs": 5433,
+      "startedAt": "2026-12-26T20:17:13.364Z",
+      "finishedAt": "2026-12-26T20:17:20.518Z",
+      "durationMs": 7154,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-4.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-4.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-4.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-4.stderr.txt",
       "outputExcerpt": "copied web-tree-sitter.wasm (192.2 KB)\ncopied tree-sitter-python.wasm (447.2 KB)\ncopied tree-sitter-go.wasm (212.1 KB)\ncopied tree-sitter-java.wasm (404.9 KB)\ncopied tree-sitter-ruby.wasm (2057.0 KB)\ncopied tree-sitter-rust.wasm (1076.7 KB)\ncopied tree-sitter-php.wasm (785.2 KB)\ncopied tree-sitter-c_sharp.wasm (5225.2 KB)\ncopied tree-sitter-kotlin.wasm (3958.3 KB)\ncopied tree-sitter-swift.wasm (3660.8 KB)\ncopied tree-sitter-cpp.wasm (3354.4 KB)\ngenerated tool-manifest.json (51 tools, 65.9 KB)",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-26T20:07:07.657Z",
-        "gitCommit": "d193d79",
+        "capturedAt": "2026-12-26T20:17:20.518Z",
+        "gitCommit": "fb4240d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -6677,6 +6695,7 @@
           "tests/mcp/server.test.ts",
           "tests/mcp/serverContext.test.ts",
           "tests/mcp/serverPayload.test.ts",
+          "tests/mcp/serverProtocolHardening.test.ts",
           "tests/mcp/serverStdio.test.ts",
           "tests/mcp/serverToolCalls.test.ts",
           "tests/mcp/sessionIntegration.test.ts",
@@ -7428,8 +7447,8 @@
           {
             "path": "src/core/reviewRefs.ts",
             "state": "present",
-            "size": 1832,
-            "sha256": "f38c66ff2e64d1b32db2d3dc64ae1641014a711d83c13fbef5ee9ea22d433d4d"
+            "size": 1967,
+            "sha256": "aa03817177c402299cc07a93360fd3958d84a9afd5f393c65be321f06428a9d7"
           },
           {
             "path": "src/core/session.ts",
@@ -8310,8 +8329,8 @@
           {
             "path": "tests/mcp/server.test.ts",
             "state": "present",
-            "size": 8286,
-            "sha256": "7743132d6c364108c7ad4d352b1dca58d61c6819bba647f4cd1ab0790d42cb91"
+            "size": 4686,
+            "sha256": "d5332ea600b418f0e1b030434ce442880578858d09347a9ff5939b9a814038b4"
           },
           {
             "path": "tests/mcp/serverContext.test.ts",
@@ -8324,6 +8343,12 @@
             "state": "present",
             "size": 3016,
             "sha256": "f38051183934d081bd2d8cc9433f844fd58217f6c772c501fe9f81d6efa5c2e7"
+          },
+          {
+            "path": "tests/mcp/serverProtocolHardening.test.ts",
+            "state": "present",
+            "size": 4007,
+            "sha256": "401e62e35b91ef319eda4f32ae0afdb18d8ebe1399b7fb3d5507fac0967af3c9"
           },
           {
             "path": "tests/mcp/serverStdio.test.ts",
@@ -8512,23 +8537,23 @@
             "sha256": "9c7e2cde1486108287bc3be9dbbdb53f9bf77950cfa347d4b61f8eae93074c33"
           }
         ],
-        "fingerprintHash": "fa42b44bbcb5493b2aa7e35bfec328067e883f1f09d4144746851c5d7011df61"
+        "fingerprintHash": "e4973808fe6e997dc5d18865d959b02cc3b834a23b0e3233e14a0b69dfca8cb9"
       }
     },
     {
       "command": "node dist/cli/index.js ci --min-score 90",
-      "startedAt": "2026-12-26T20:07:08.391Z",
-      "finishedAt": "2026-12-26T20:07:14.294Z",
-      "durationMs": 5903,
+      "startedAt": "2026-12-26T20:17:20.947Z",
+      "finishedAt": "2026-12-26T20:17:27.541Z",
+      "durationMs": 6594,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-5.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-5.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-5.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-5.stderr.txt",
       "outputExcerpt": "  [config: .projscanrc.json]",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-26T20:07:14.294Z",
-        "gitCommit": "d193d79",
+        "capturedAt": "2026-12-26T20:17:27.541Z",
+        "gitCommit": "fb4240d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -8800,6 +8825,7 @@
           "tests/mcp/server.test.ts",
           "tests/mcp/serverContext.test.ts",
           "tests/mcp/serverPayload.test.ts",
+          "tests/mcp/serverProtocolHardening.test.ts",
           "tests/mcp/serverStdio.test.ts",
           "tests/mcp/serverToolCalls.test.ts",
           "tests/mcp/sessionIntegration.test.ts",
@@ -9551,8 +9577,8 @@
           {
             "path": "src/core/reviewRefs.ts",
             "state": "present",
-            "size": 1832,
-            "sha256": "f38c66ff2e64d1b32db2d3dc64ae1641014a711d83c13fbef5ee9ea22d433d4d"
+            "size": 1967,
+            "sha256": "aa03817177c402299cc07a93360fd3958d84a9afd5f393c65be321f06428a9d7"
           },
           {
             "path": "src/core/session.ts",
@@ -10433,8 +10459,8 @@
           {
             "path": "tests/mcp/server.test.ts",
             "state": "present",
-            "size": 8286,
-            "sha256": "7743132d6c364108c7ad4d352b1dca58d61c6819bba647f4cd1ab0790d42cb91"
+            "size": 4686,
+            "sha256": "d5332ea600b418f0e1b030434ce442880578858d09347a9ff5939b9a814038b4"
           },
           {
             "path": "tests/mcp/serverContext.test.ts",
@@ -10447,6 +10473,12 @@
             "state": "present",
             "size": 3016,
             "sha256": "f38051183934d081bd2d8cc9433f844fd58217f6c772c501fe9f81d6efa5c2e7"
+          },
+          {
+            "path": "tests/mcp/serverProtocolHardening.test.ts",
+            "state": "present",
+            "size": 4007,
+            "sha256": "401e62e35b91ef319eda4f32ae0afdb18d8ebe1399b7fb3d5507fac0967af3c9"
           },
           {
             "path": "tests/mcp/serverStdio.test.ts",
@@ -10635,23 +10667,23 @@
             "sha256": "9c7e2cde1486108287bc3be9dbbdb53f9bf77950cfa347d4b61f8eae93074c33"
           }
         ],
-        "fingerprintHash": "fa42b44bbcb5493b2aa7e35bfec328067e883f1f09d4144746851c5d7011df61"
+        "fingerprintHash": "e4973808fe6e997dc5d18865d959b02cc3b834a23b0e3233e14a0b69dfca8cb9"
       }
     },
     {
       "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/gate/action.test.ts",
-      "startedAt": "2026-12-26T20:07:14.608Z",
-      "finishedAt": "2026-12-26T20:07:16.973Z",
-      "durationMs": 2365,
+      "startedAt": "2026-12-26T20:17:28.587Z",
+      "finishedAt": "2026-12-26T20:17:35.084Z",
+      "durationMs": 6497,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-6.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-6.stderr.txt",
-      "outputExcerpt": " RUN  v4.1.12 /Users/abhi/Local dev folder/dev tools/projscan\n\n ✓ tests/mcp/releaseWorkflow.test.ts (9 tests) 107ms\n ✓ tests/gate/action.test.ts (5 tests) 46ms\n ✓ tests/docs/proveDocs.test.ts (1 test) 13ms\n ✓ tests/mcp/registryDescriptor.test.ts (6 tests) 7ms\n ✓ tests/core/baseframeAssessment.test.ts (36 tests) 1144ms\n\n Test Files  5 passed (5)\n      Tests  57 passed (57)\n   Start at  21:07:15\n   Duration  1.42s (transform 173ms, setup 0ms, import 236ms, tests 1.32s, environment 0ms)",
+      "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-6.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-6.stderr.txt",
+      "outputExcerpt": " RUN  v4.1.12 /Users/abhi/Local dev folder/dev tools/projscan\n\n ✓ tests/mcp/releaseWorkflow.test.ts (9 tests) 336ms\n     ✓ names root lockfile packages correctly in the generated SBOM  322ms\n ✓ tests/gate/action.test.ts (5 tests) 153ms\n ✓ tests/docs/proveDocs.test.ts (1 test) 27ms\n ✓ tests/mcp/registryDescriptor.test.ts (6 tests) 8ms\n ✓ tests/core/baseframeAssessment.test.ts (36 tests) 3964ms\n\n Test Files  5 passed (5)\n      Tests  57 passed (57)\n   Start at  21:17:30\n   Duration  4.68s (transform 289ms, setup 0ms, import 465ms, tests 4.49s, environment 1ms)",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-26T20:07:16.973Z",
-        "gitCommit": "d193d79",
+        "capturedAt": "2026-12-26T20:17:35.084Z",
+        "gitCommit": "fb4240d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -10923,6 +10955,7 @@
           "tests/mcp/server.test.ts",
           "tests/mcp/serverContext.test.ts",
           "tests/mcp/serverPayload.test.ts",
+          "tests/mcp/serverProtocolHardening.test.ts",
           "tests/mcp/serverStdio.test.ts",
           "tests/mcp/serverToolCalls.test.ts",
           "tests/mcp/sessionIntegration.test.ts",
@@ -11674,8 +11707,8 @@
           {
             "path": "src/core/reviewRefs.ts",
             "state": "present",
-            "size": 1832,
-            "sha256": "f38c66ff2e64d1b32db2d3dc64ae1641014a711d83c13fbef5ee9ea22d433d4d"
+            "size": 1967,
+            "sha256": "aa03817177c402299cc07a93360fd3958d84a9afd5f393c65be321f06428a9d7"
           },
           {
             "path": "src/core/session.ts",
@@ -12556,8 +12589,8 @@
           {
             "path": "tests/mcp/server.test.ts",
             "state": "present",
-            "size": 8286,
-            "sha256": "7743132d6c364108c7ad4d352b1dca58d61c6819bba647f4cd1ab0790d42cb91"
+            "size": 4686,
+            "sha256": "d5332ea600b418f0e1b030434ce442880578858d09347a9ff5939b9a814038b4"
           },
           {
             "path": "tests/mcp/serverContext.test.ts",
@@ -12570,6 +12603,12 @@
             "state": "present",
             "size": 3016,
             "sha256": "f38051183934d081bd2d8cc9433f844fd58217f6c772c501fe9f81d6efa5c2e7"
+          },
+          {
+            "path": "tests/mcp/serverProtocolHardening.test.ts",
+            "state": "present",
+            "size": 4007,
+            "sha256": "401e62e35b91ef319eda4f32ae0afdb18d8ebe1399b7fb3d5507fac0967af3c9"
           },
           {
             "path": "tests/mcp/serverStdio.test.ts",
@@ -12758,202 +12797,199 @@
             "sha256": "9c7e2cde1486108287bc3be9dbbdb53f9bf77950cfa347d4b61f8eae93074c33"
           }
         ],
-        "fingerprintHash": "fa42b44bbcb5493b2aa7e35bfec328067e883f1f09d4144746851c5d7011df61"
+        "fingerprintHash": "e4973808fe6e997dc5d18865d959b02cc3b834a23b0e3233e14a0b69dfca8cb9"
       }
     }
   ],
   "events": [
     {
-      "id": "evt-20261226-200644-session-started-001",
+      "id": "evt-20261226-201655-session-started-001",
       "type": "session_started",
-      "timestamp": "2026-12-26T20:06:44.699Z",
+      "timestamp": "2026-12-26T20:16:55.065Z",
       "title": "Session started",
       "metadata": {
         "git": {
           "branch": "chore/100-pass-hardening",
-          "commit": "d193d79",
-          "dirty": true,
-          "changedFiles": [
-            ".baseframe/evidence/projscan-100pass-01/agentloopkit-task.json",
-            ".baseframe/evidence/projscan-100pass-01/projscan-assessment.json"
-          ]
+          "commit": "fb4240d",
+          "dirty": false,
+          "changedFiles": []
         },
         "packageManager": "npm"
       }
     },
     {
-      "id": "evt-20261226-200644-verification-started-002",
+      "id": "evt-20261226-201655-verification-started-002",
       "type": "verification_started",
-      "timestamp": "2026-12-26T20:06:44.819Z",
+      "timestamp": "2026-12-26T20:16:55.189Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run typecheck"
       }
     },
     {
-      "id": "evt-20261226-200649-verification-passed-003",
+      "id": "evt-20261226-201658-verification-passed-003",
       "type": "verification_passed",
-      "timestamp": "2026-12-26T20:06:49.905Z",
+      "timestamp": "2026-12-26T20:16:58.658Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run typecheck",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-1.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-1.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-1.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-1.stderr.txt"
       }
     },
     {
-      "id": "evt-20261226-200650-verification-started-004",
+      "id": "evt-20261226-201658-verification-started-004",
       "type": "verification_started",
-      "timestamp": "2026-12-26T20:06:50.264Z",
+      "timestamp": "2026-12-26T20:16:58.988Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run lint"
       }
     },
     {
-      "id": "evt-20261226-200655-verification-passed-005",
+      "id": "evt-20261226-201707-verification-passed-005",
       "type": "verification_passed",
-      "timestamp": "2026-12-26T20:06:55.775Z",
+      "timestamp": "2026-12-26T20:17:07.119Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run lint",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-2.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-2.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-2.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-2.stderr.txt"
       }
     },
     {
-      "id": "evt-20261226-200656-verification-started-006",
+      "id": "evt-20261226-201707-verification-started-006",
       "type": "verification_started",
-      "timestamp": "2026-12-26T20:06:56.105Z",
+      "timestamp": "2026-12-26T20:17:07.461Z",
       "title": "Verification started",
       "metadata": {
         "command": "npx eslint ."
       }
     },
     {
-      "id": "evt-20261226-200701-verification-passed-007",
+      "id": "evt-20261226-201712-verification-passed-007",
       "type": "verification_passed",
-      "timestamp": "2026-12-26T20:07:01.900Z",
+      "timestamp": "2026-12-26T20:17:12.925Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npx eslint .",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-3.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-3.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-3.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-3.stderr.txt"
       }
     },
     {
-      "id": "evt-20261226-200702-verification-started-008",
+      "id": "evt-20261226-201713-verification-started-008",
       "type": "verification_started",
-      "timestamp": "2026-12-26T20:07:02.217Z",
+      "timestamp": "2026-12-26T20:17:13.346Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run build"
       }
     },
     {
-      "id": "evt-20261226-200707-verification-passed-009",
+      "id": "evt-20261226-201720-verification-passed-009",
       "type": "verification_passed",
-      "timestamp": "2026-12-26T20:07:07.657Z",
+      "timestamp": "2026-12-26T20:17:20.518Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run build",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-4.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-4.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-4.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-4.stderr.txt"
       }
     },
     {
-      "id": "evt-20261226-200708-verification-started-010",
+      "id": "evt-20261226-201720-verification-started-010",
       "type": "verification_started",
-      "timestamp": "2026-12-26T20:07:08.379Z",
+      "timestamp": "2026-12-26T20:17:20.939Z",
       "title": "Verification started",
       "metadata": {
         "command": "node dist/cli/index.js ci --min-score 90"
       }
     },
     {
-      "id": "evt-20261226-200714-verification-passed-011",
+      "id": "evt-20261226-201727-verification-passed-011",
       "type": "verification_passed",
-      "timestamp": "2026-12-26T20:07:14.294Z",
+      "timestamp": "2026-12-26T20:17:27.541Z",
       "title": "Verification passed",
       "metadata": {
         "command": "node dist/cli/index.js ci --min-score 90",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-5.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-5.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-5.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-5.stderr.txt"
       }
     },
     {
-      "id": "evt-20261226-200714-verification-started-012",
+      "id": "evt-20261226-201728-verification-started-012",
       "type": "verification_started",
-      "timestamp": "2026-12-26T20:07:14.600Z",
+      "timestamp": "2026-12-26T20:17:28.563Z",
       "title": "Verification started",
       "metadata": {
         "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/gate/action.test.ts"
       }
     },
     {
-      "id": "evt-20261226-200716-verification-passed-013",
+      "id": "evt-20261226-201735-verification-passed-013",
       "type": "verification_passed",
-      "timestamp": "2026-12-26T20:07:16.973Z",
+      "timestamp": "2026-12-26T20:17:35.084Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npx vitest run tests/core/baseframeAssessment.test.ts tests/docs/proveDocs.test.ts tests/mcp/registryDescriptor.test.ts tests/mcp/releaseWorkflow.test.ts tests/gate/action.test.ts",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-6.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2/verification-6.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-6.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2/verification-6.stderr.txt"
       }
     },
     {
-      "id": "evt-20261226-200717-report-generated-014",
+      "id": "evt-20261226-201736-report-generated-014",
       "type": "report_generated",
-      "timestamp": "2026-12-26T20:07:17.546Z",
+      "timestamp": "2026-12-26T20:17:36.801Z",
       "title": "Report generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2-proof.md",
+        "path": ".agentflight/reports/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2-proof.md",
         "readiness": {
           "state": "ready_for_review",
           "label": "Ready for review",
           "riskLevel": "high",
-          "changedFiles": 300,
+          "changedFiles": 301,
           "verificationPassed": 6,
           "verificationFailed": 0
         }
       }
     },
     {
-      "id": "evt-20261226-200717-replay-generated-015",
+      "id": "evt-20261226-201736-replay-generated-015",
       "type": "replay_generated",
-      "timestamp": "2026-12-26T20:07:17.546Z",
+      "timestamp": "2026-12-26T20:17:36.801Z",
       "title": "Replay generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2-replay.html",
+        "path": ".agentflight/reports/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2-replay.html",
         "readiness": {
           "state": "ready_for_review",
           "label": "Ready for review",
           "riskLevel": "high",
-          "changedFiles": 300,
+          "changedFiles": 301,
           "verificationPassed": 6,
           "verificationFailed": 0
         }
       }
     },
     {
-      "id": "evt-20261226-200717-resume-generated-016",
+      "id": "evt-20261226-201736-resume-generated-016",
       "type": "resume_generated",
-      "timestamp": "2026-12-26T20:07:17.546Z",
+      "timestamp": "2026-12-26T20:17:36.801Z",
       "title": "Resume prompt generated",
       "metadata": {
         "path": ".agentflight/current/resume-prompt.md"
       }
     },
     {
-      "id": "evt-20261226-200717-baseframe-result-generated-017",
+      "id": "evt-20261226-201736-baseframe-result-generated-017",
       "type": "baseframe_result_generated",
-      "timestamp": "2026-12-26T20:07:17.546Z",
+      "timestamp": "2026-12-26T20:17:36.801Z",
       "title": "Baseframe result generated",
       "metadata": {
         "path": ".baseframe/evidence/projscan-100pass-01/agentflight-result.json",
@@ -12962,13 +12998,13 @@
       }
     },
     {
-      "id": "evt-20261226-200717-review-passport-generated-018",
+      "id": "evt-20261226-201736-review-passport-generated-018",
       "type": "review_passport_generated",
-      "timestamp": "2026-12-26T20:07:17.546Z",
+      "timestamp": "2026-12-26T20:17:36.801Z",
       "title": "Review Passport generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2-review-passport.json",
-        "markdownPath": ".agentflight/reports/af-20261226-200644-28-pass-hardening-and-bug-fixes-v5-2-2-review-passport.md",
+        "path": ".agentflight/reports/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2-review-passport.json",
+        "markdownPath": ".agentflight/reports/af-20261226-201655-28-pass-hardening-and-bug-fixes-v5-2-2-review-passport.md",
         "readiness": "ready_for_review"
       }
     }
