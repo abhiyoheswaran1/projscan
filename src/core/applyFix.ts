@@ -225,7 +225,7 @@ export async function executePlan(
         try {
           const target = await resolveNoSymlinkPath(rootReal, c.path, { label: 'target path' });
           if (target.stat !== null && !target.stat.isFile()) {
-            throw new Error('target exists and is not a regular file');
+            throw new Error('target exists and is not a regular file', { cause: err });
           }
           const cabs = target.absPath;
           if (c.op === 'create') {

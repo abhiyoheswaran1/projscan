@@ -232,7 +232,7 @@ async function withClaimStoreLock<T>(filePath: string, fn: () => Promise<T>): Pr
         continue;
       }
       if (Date.now() >= deadline) {
-        throw new Error(`Timed out waiting for claims lock at ${lockPath}.`);
+        throw new Error(`Timed out waiting for claims lock at ${lockPath}.`, { cause: err });
       }
       await sleep(retryDelayMs());
     }
