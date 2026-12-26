@@ -1,7 +1,7 @@
 import type { ProjscanConfig } from '../types/config.js';
 
 export function applyTaint(obj: Record<string, unknown>, out: ProjscanConfig): void {
-  if (!obj.taint || typeof obj.taint !== 'object') return;
+  if (!obj.taint || typeof obj.taint !== 'object' || Array.isArray(obj.taint)) return;
   const t = obj.taint as Record<string, unknown>;
   const taint: NonNullable<ProjscanConfig['taint']> = {};
   if (Array.isArray(t.sources)) {

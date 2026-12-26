@@ -58,6 +58,44 @@ describe('loadConfigSource', () => {
 
     await expect(loadConfigSource(root)).rejects.toThrow(/Invalid JSON in .*\.projscanrc\.json/);
   });
+
+  it('rejects empty or whitespace-only explicit config paths instead of falling back', async () => {
+    const root = await makeTempDir();
+    try {
+      await fs.writeFile(path.join(root, '.projscanrc.json'), JSON.stringify({ minScore: 80 }));
+
+      await expect(loadConfigSource(root, '')).rejects.toThrow(/empty/i);
+      await expect(loadConfigSource(root, '   ')).rejects.toThrow(/empty/i);
+    } finally {
+      await fs.rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('rethrows non-ENOENT errors when reading candidate config files', async () => {
+    const root = await makeTempDir();
+    try {
+      await fs.mkdir(path.join(root, '.projscanrc.json'));
+      await fs.writeFile(path.join(root, '.projscanrc'), JSON.stringify({ minScore: 50 }));
+
+      await expect(loadConfigSource(root)).rejects.toMatchObject({ code: 'EISDIR' });
+    } finally {
+      await fs.rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it('ignores array-valued projscan config in package.json', async () => {
+    const root = await makeTempDir();
+    try {
+      await fs.writeFile(
+        path.join(root, 'package.json'),
+        JSON.stringify({ name: 'fixture', projscan: [] }),
+      );
+
+      await expect(loadConfigSource(root)).resolves.toBeNull();
+    } finally {
+      await fs.rm(root, { recursive: true, force: true });
+    }
+  });
 });
 
 function makeTempDir(): Promise<string> {

@@ -13,7 +13,12 @@ export async function loadConfigSource(
   rootPath: string,
   explicitPath?: string,
 ): Promise<ConfigSource | null> {
-  if (explicitPath) return await loadExplicitConfigSource(rootPath, explicitPath);
+  if (explicitPath !== undefined) {
+    if (explicitPath.trim() === '') {
+      throw new Error('Explicit config path must not be empty');
+    }
+    return await loadExplicitConfigSource(rootPath, explicitPath);
+  }
 
   const candidateSource = await loadCandidateConfigSource(rootPath);
   if (candidateSource) return candidateSource;
@@ -35,8 +40,11 @@ async function loadCandidateConfigSource(rootPath: string): Promise<ConfigSource
     let raw: string;
     try {
       raw = await fs.readFile(candidate, 'utf-8');
-    } catch {
-      continue;
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+        continue;
+      }
+      throw err;
     }
     return { value: safeParse(raw, candidate), source: candidate };
   }
@@ -49,7 +57,7 @@ async function loadPackageConfigSource(rootPath: string): Promise<ConfigSource |
     const raw = await fs.readFile(pkgPath, 'utf-8');
     const pkg = JSON.parse(raw) as Record<string, unknown>;
     const embedded = pkg[PKG_KEY];
-    if (embedded && typeof embedded === 'object') {
+    if (embedded && typeof embedded === 'object' && !Array.isArray(embedded)) {
       return { value: embedded, source: `${pkgPath}#${PKG_KEY}` };
     }
   } catch {

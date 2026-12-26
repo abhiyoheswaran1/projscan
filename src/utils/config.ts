@@ -25,7 +25,7 @@ export async function loadConfig(rootPath: string, explicitPath?: string): Promi
 }
 
 function normalize(input: unknown): ProjscanConfig {
-  if (!input || typeof input !== 'object') return {};
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return {};
   const obj = input as Record<string, unknown>;
   const out: ProjscanConfig = {};
   applyMinScore(obj, out);

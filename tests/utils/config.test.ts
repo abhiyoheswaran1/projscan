@@ -339,6 +339,67 @@ describe('loadConfig', () => {
     expect(result.config.minScore).toBe(55);
     expect(result.source).toBe(custom);
   });
+
+  it('ignores unsafe prototype-pollution keys in reportPolicies, suppress, and severityOverrides', async () => {
+    const rawJson = `{
+      "reportPolicies": {
+        "__proto__": { "redactPaths": true },
+        " __proto__ ": { "redactPaths": true },
+        "constructor": { "redactPaths": true },
+        "prototype": { "redactPaths": true },
+        "ci": { "reportScope": ["src"] }
+      },
+      "suppress": {
+        "__proto__": ["src/**"],
+        "constructor": ["src/**"],
+        "prototype": ["src/**"],
+        "real-rule": ["src/a.ts"]
+      },
+      "severityOverrides": {
+        "__proto__": "info",
+        "constructor": "info",
+        "prototype": "info",
+        "missing-readme": "info"
+      }
+    }`;
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), rawJson);
+
+    const result = await loadConfig(tmp);
+
+    expect(result.config.reportPolicies).toEqual({ ci: { reportScope: ['src'] } });
+    expect(result.config.suppress).toEqual({ 'real-rule': ['src/a.ts'] });
+    expect(result.config.severityOverrides).toEqual({ 'missing-readme': 'info' });
+
+    for (const map of [
+      result.config.reportPolicies!,
+      result.config.suppress!,
+      result.config.severityOverrides!,
+    ]) {
+      expect(Object.getPrototypeOf(map)).toBe(Object.prototype);
+      expect(Object.hasOwn(map, '__proto__')).toBe(false);
+      expect(Object.hasOwn(map, 'constructor')).toBe(false);
+      expect(Object.hasOwn(map, 'prototype')).toBe(false);
+    }
+    expect(({} as Record<string, unknown>).redactPaths).toBeUndefined();
+  });
+
+  it('ignores array values for top-level config and nested object sections', async () => {
+    await fs.writeFile(
+      path.join(tmp, '.projscanrc.json'),
+      JSON.stringify({
+        severityOverrides: ['info', 'warning'],
+        hotspots: [{ limit: 5 }],
+        scan: [true],
+        taint: ['source'],
+      }),
+    );
+    const nested = await loadConfig(tmp);
+    expect(nested.config).toEqual({});
+
+    await fs.writeFile(path.join(tmp, '.projscanrc.json'), JSON.stringify(['info', 'warning']));
+    const topLevel = await loadConfig(tmp);
+    expect(topLevel.config).toEqual({});
+  });
 });
 
 describe('applyConfigToIssues', () => {
@@ -453,5 +514,21 @@ describe('applyConfigToIssues', () => {
     expect(matchGlobPath('x/a/b.ts', 'x/**/a/**.ts')).toBe(true);
     expect(matchGlobPath('x/y/a/b.ts', 'x/**/a/**.ts')).toBe(true);
     expect(matchGlobPath('x/ya/b.ts', 'x/**/a/**.ts')).toBe(false);
+  });
+
+  it('ignores Object.prototype properties when looking up severityOverrides and inlineSuppressions', () => {
+    const issues = [
+      locatedIssue('constructor', 'constructor', 1, 'warning'),
+      locatedIssue('toString', 'toString', 2, 'error'),
+    ];
+    const out = applyConfigToIssues(issues, {
+      severityOverrides: {},
+      inlineSuppressions: {},
+    });
+
+    expect(out.map((i) => ({ id: i.id, severity: i.severity }))).toEqual([
+      { id: 'constructor', severity: 'warning' },
+      { id: 'toString', severity: 'error' },
+    ]);
   });
 });
