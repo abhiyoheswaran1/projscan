@@ -124,7 +124,13 @@ function tokenizePattern(pattern: string): CharToken[] {
 }
 
 function matchCharLevelDp(text: string, pattern: string): boolean {
-  const tokens = tokenizePattern(pattern);
+  let basePattern = pattern;
+  let hasTrailingGlobstarDir = false;
+  while (basePattern.endsWith('/**')) {
+    hasTrailingGlobstarDir = true;
+    basePattern = basePattern.slice(0, -3);
+  }
+  const tokens = tokenizePattern(basePattern);
   const m = tokens.length;
   const seenPrefixMatch = new Array<boolean>(m + 1).fill(false);
   let prev = new Array<boolean>(m + 1).fill(false);
@@ -137,6 +143,9 @@ function matchCharLevelDp(text: string, pattern: string): boolean {
     if (tok.kind === 'globstarDir' && prev[j - 1]) {
       seenPrefixMatch[j] = true;
     }
+  }
+  if (hasTrailingGlobstarDir && prev[m] && (text.length === 0 || text[0] === '/')) {
+    return true;
   }
 
   for (let i = 1; i <= text.length; i += 1) {
@@ -156,6 +165,9 @@ function matchCharLevelDp(text: string, pattern: string): boolean {
       } else {
         curr[j] = ch === tok.char && prev[j - 1];
       }
+    }
+    if (hasTrailingGlobstarDir && curr[m] && (i === text.length || text[i] === '/')) {
+      return true;
     }
     prev = curr;
   }

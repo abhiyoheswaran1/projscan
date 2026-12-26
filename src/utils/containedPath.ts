@@ -71,6 +71,7 @@ async function assertSegmentsContained(
   rootReal: string,
   relative: string,
   label: string,
+  visited: Set<string> = new Set(),
 ): Promise<void> {
   const segments = relative.split(path.sep).filter(Boolean);
   let current = rootReal;
@@ -84,7 +85,7 @@ async function assertSegmentsContained(
       throw error;
     }
     if (stat.isSymbolicLink()) {
-      current = await resolveContainedSymlink(rootReal, current, label);
+      current = await resolveContainedSymlink(rootReal, current, label, visited);
     }
   }
 }
@@ -93,23 +94,36 @@ async function resolveContainedSymlink(
   rootReal: string,
   linkPath: string,
   label: string,
+  visited: Set<string>,
 ): Promise<string> {
+  if (visited.has(linkPath)) {
+    throw new Error(`${label} contains a symlink loop.`);
+  }
+  visited.add(linkPath);
   try {
-    const resolvedTarget = await fs.realpath(linkPath);
-    if (!isContainedRelative(rootReal, resolvedTarget)) {
-      throw new Error(`${label} must stay inside the project root (symlink escape blocked).`);
+    try {
+      const resolvedTarget = await fs.realpath(linkPath);
+      if (!isContainedRelative(rootReal, resolvedTarget)) {
+        throw new Error(`${label} must stay inside the project root (symlink escape blocked).`);
+      }
+      return resolvedTarget;
+    } catch (error) {
+      if (!isNodeErrorCode(error, 'ENOENT')) throw error;
+      const rawTarget = await fs.readlink(linkPath);
+      const resolvedDangling = path.resolve(path.dirname(linkPath), rawTarget);
+      if (!isContainedRelative(rootReal, resolvedDangling)) {
+        throw new Error(`${label} must stay inside the project root (symlink escape blocked).`, {
+          cause: error,
+        });
+      }
+      const danglingRelative = path.relative(rootReal, resolvedDangling);
+      if (danglingRelative) {
+        await assertSegmentsContained(rootReal, danglingRelative, label, visited);
+      }
+      return resolvedDangling;
     }
-    return resolvedTarget;
-  } catch (error) {
-    if (!isNodeErrorCode(error, 'ENOENT')) throw error;
-    const rawTarget = await fs.readlink(linkPath);
-    const resolvedDangling = path.resolve(path.dirname(linkPath), rawTarget);
-    if (!isContainedRelative(rootReal, resolvedDangling)) {
-      throw new Error(`${label} must stay inside the project root (symlink escape blocked).`, {
-        cause: error,
-      });
-    }
-    return resolvedDangling;
+  } finally {
+    visited.delete(linkPath);
   }
 }
 

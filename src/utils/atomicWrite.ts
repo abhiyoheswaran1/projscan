@@ -30,18 +30,18 @@ import { randomUUID } from 'node:crypto';
 export async function atomicWriteFile(absPath: string, content: string): Promise<void> {
   const tmp = `${absPath}.projscan-tmp-${randomUUID()}`;
   const handle = await fs.open(tmp, 'wx');
+  // 1.8+ — clean up the tmp file if write, sync, close, or rename fails
+  // (e.g., ENOSPC, EDQUOT, EIO, read-only filesystem, EACCES, or parent dir
+  // removed mid-write). Without this, failed writes leak abandoned tmp files
+  // forever — invisible until they pile up. Re-throw the original error so
+  // callers see the real cause; the unlink is best-effort.
   try {
-    await handle.writeFile(content, 'utf-8');
-    await handle.sync();
-  } finally {
-    await handle.close();
-  }
-  // 1.8+ — clean up the tmp file if rename fails (e.g., the target is
-  // on a read-only filesystem, EACCES, or its parent dir was removed
-  // mid-write). Without this, retried writes leak abandoned tmp files
-  // forever — invisible until they pile up. Re-throw the original
-  // error so callers see the real cause; the unlink is best-effort.
-  try {
+    try {
+      await handle.writeFile(content, 'utf-8');
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
     await fs.rename(tmp, absPath);
   } catch (err) {
     try {
