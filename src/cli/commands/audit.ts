@@ -15,6 +15,22 @@ import { reportAuditJson } from '../../reporters/jsonReporter.js';
 import { reportAuditMarkdown } from '../../reporters/markdownReporter.js';
 import { issuesToSarif } from '../../reporters/sarifReporter.js';
 
+const MIN_AUDIT_TIMEOUT_MS = 5_000;
+const MAX_AUDIT_TIMEOUT_MS = 2_147_483_647;
+
+export function parseAuditTimeout(value: unknown): number | undefined {
+  if (value === undefined) return undefined;
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  if (!/^\d+$/.test(trimmed)) {
+    throw new Error(`--timeout must be an integer between 0 and ${MAX_AUDIT_TIMEOUT_MS}`);
+  }
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isSafeInteger(parsed) || parsed > MAX_AUDIT_TIMEOUT_MS) {
+    throw new Error(`--timeout must be an integer between 0 and ${MAX_AUDIT_TIMEOUT_MS}`);
+  }
+  return Math.max(MIN_AUDIT_TIMEOUT_MS, parsed);
+}
+
 export function registerAudit(): void {
   program
     .command('audit')
@@ -31,9 +47,7 @@ export function registerAudit(): void {
       const spinner = format === 'console' ? ora('Running npm audit...').start() : null;
 
       try {
-        const timeoutMs = cmdOpts.timeout
-          ? Math.max(5_000, parseInt(cmdOpts.timeout, 10))
-          : undefined;
+        const timeoutMs = parseAuditTimeout(cmdOpts.timeout);
         const auditOpts: import('../../core/auditRunner.js').AuditOptions = {};
         if (timeoutMs !== undefined) auditOpts.timeoutMs = timeoutMs;
         if (cmdOpts.package) auditOpts.packageFilter = cmdOpts.package;

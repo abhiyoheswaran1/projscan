@@ -18,8 +18,13 @@ export async function mapWithConcurrency<T, R>(
   concurrency: number,
   fn: (item: T, index: number) => Promise<R>,
 ): Promise<R[]> {
-  const limit = Math.max(1, concurrency);
   if (items.length === 0) return [];
+  const limit =
+    concurrency === Infinity
+      ? items.length
+      : Number.isFinite(concurrency)
+        ? Math.max(1, Math.floor(concurrency))
+        : 1;
   const out = new Array<R>(items.length);
   for (let i = 0; i < items.length; i += limit) {
     const batch = items.slice(i, i + limit);

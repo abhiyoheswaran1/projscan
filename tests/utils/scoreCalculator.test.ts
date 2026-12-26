@@ -60,7 +60,7 @@ describe('calculateScore', () => {
     expect(result.infos).toBe(2);
   });
 
-  it('returns C for 3 warnings and 1 info', () => {
+  it('returns D for 3 warnings and 1 info', () => {
     const issues = [
       makeIssue('warning'),
       makeIssue('warning'),
@@ -70,6 +70,74 @@ describe('calculateScore', () => {
     const result = calculateScore(issues);
     expect(result.score).toBe(67);
     expect(result.grade).toBe('D');
+  });
+
+  it('returns C for scores in 70-79', () => {
+    const issues = [makeIssue('error'), makeIssue('info')];
+    const result = calculateScore(issues);
+    expect(result.score).toBe(77);
+    expect(result.grade).toBe('C');
+  });
+
+  it('assigns exact grade boundaries', () => {
+    // 90 (A), 88 (B; 89 is unreachable with weights 20/10/3)
+    expect(calculateScore([makeIssue('warning')])).toMatchObject({ score: 90, grade: 'A' });
+    expect(calculateScore(Array.from({ length: 4 }, () => makeIssue('info')))).toMatchObject({
+      score: 88,
+      grade: 'B',
+    });
+    // 80 (B), 79 (C)
+    expect(calculateScore([makeIssue('error')])).toMatchObject({ score: 80, grade: 'B' });
+    expect(calculateScore(Array.from({ length: 7 }, () => makeIssue('info')))).toMatchObject({
+      score: 79,
+      grade: 'C',
+    });
+    // 70 (C), 69 (D)
+    expect(calculateScore(Array.from({ length: 3 }, () => makeIssue('warning')))).toMatchObject({
+      score: 70,
+      grade: 'C',
+    });
+    expect(
+      calculateScore([makeIssue('warning'), ...Array.from({ length: 7 }, () => makeIssue('info'))]),
+    ).toMatchObject({ score: 69, grade: 'D' });
+    // 60 (D), 59 (F)
+    expect(calculateScore([makeIssue('error'), makeIssue('error')])).toMatchObject({
+      score: 60,
+      grade: 'D',
+    });
+    expect(
+      calculateScore([
+        makeIssue('warning'),
+        makeIssue('warning'),
+        ...Array.from({ length: 7 }, () => makeIssue('info')),
+      ]),
+    ).toMatchObject({ score: 59, grade: 'F' });
+  });
+
+  it('caps totalPenalty at 100 when uncappedPenalty exceeds 100', () => {
+    const issues = Array.from({ length: 6 }, () => makeIssue('error'));
+    const result = calculateScore(issues);
+    expect(result.score).toBe(0);
+    expect(result.grade).toBe('F');
+    expect(result.scoreBreakdown.totalPenalty).toBe(100);
+    expect(result.scoreBreakdown.uncappedPenalty).toBe(120);
+  });
+
+  it('falls back to uncategorized for empty category and avoids NaN for unknown severities', () => {
+    const issues: Issue[] = [
+      { ...makeIssue('warning', ''), category: '' },
+      { ...makeIssue('info', 'runtime'), severity: 'critical' as Issue['severity'] },
+      { ...makeIssue('info', 'proto'), severity: 'toString' as Issue['severity'] },
+    ];
+    const result = calculateScore(issues);
+    expect(result.scoreBreakdown.byCategory).toEqual([
+      { category: 'proto', count: 1, penalty: 0 },
+      { category: 'runtime', count: 1, penalty: 0 },
+      { category: 'uncategorized', count: 1, penalty: 10 },
+    ]);
+    for (const entry of result.scoreBreakdown.byCategory) {
+      expect(Number.isFinite(entry.penalty)).toBe(true);
+    }
   });
 
   it('explains score penalties by severity and category', () => {
