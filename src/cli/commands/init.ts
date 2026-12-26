@@ -167,15 +167,23 @@ const DEFAULT_CONFIG = {
 
 async function runInit(rootPath: string, force: boolean): Promise<void> {
   const target = path.join(rootPath, '.projscanrc.json');
-  let exists = false;
-  try {
-    await fs.access(target);
-    exists = true;
-  } catch {
-    // not present
+  const existing = await lstatOptional(target);
+  if (existing) {
+    if (existing.isSymbolicLink()) {
+      throw new Error('Refusing to write to symlinked .projscanrc.json.');
+    }
+    if (!existing.isFile()) {
+      throw new Error('Refusing to write .projscanrc.json because it is not a regular file.');
+    }
+    const rootReal = await fs.realpath(path.resolve(rootPath));
+    const targetReal = await fs.realpath(target);
+    const rel = path.relative(rootReal, targetReal);
+    if (rel === '' || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+      throw new Error('Refusing to write .projscanrc.json outside the project root.');
+    }
   }
 
-  if (exists && !force) {
+  if (existing && !force) {
     await ensureProjectMemoryIgnored(rootPath);
     console.log('');
     console.log(chalk.yellow('⚠ .projscanrc.json already exists. Refusing to overwrite.'));
@@ -203,6 +211,17 @@ async function runInit(rootPath: string, force: boolean): Promise<void> {
   console.log('');
   console.log(chalk.dim('  Tune the score threshold, ignore globs, or disabled rules as needed.'));
   console.log(chalk.dim('  Then run `projscan ci --min-score 70` (or whatever you set).'));
+}
+
+async function lstatOptional(filePath: string) {
+  try {
+    return await fs.lstat(filePath);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') {
+      return null;
+    }
+    throw error;
+  }
 }
 
 function printGithubActionStarterResult(result: WriteGithubActionStarterResult): void {

@@ -46,6 +46,66 @@ test('init preserves existing .gitignore content and ignores project memory', as
   expect(lines).toHaveLength(1);
 });
 
+test('init preserves existing .projscanrc.json without --force and overwrites with --force', async () => {
+  const rcPath = path.join(tmp, '.projscanrc.json');
+  const custom = JSON.stringify({ minScore: 95, ignore: ['generated/**'] }, null, 2) + '\n';
+  await fs.writeFile(rcPath, custom, 'utf-8');
+
+  const refused = await runCli(['init', '--quiet']);
+  expect(refused.exitCode).toBe(0);
+  expect(refused.stdout).toContain('Refusing to overwrite');
+  expect(await fs.readFile(rcPath, 'utf-8')).toBe(custom);
+
+  const forced = await runCli(['init', '--force', '--quiet']);
+  expect(forced.exitCode).toBe(0);
+  const parsed = JSON.parse(await fs.readFile(rcPath, 'utf-8')) as { minScore: number };
+  expect(parsed.minScore).toBe(70);
+});
+
+test('init refuses dangling and live symlinks at .projscanrc.json with and without --force', async () => {
+  const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-init-outside-'));
+  const rcPath = path.join(tmp, '.projscanrc.json');
+  try {
+    const danglingTarget = path.join(outsideDir, 'dangling.json');
+    await fs.symlink(danglingTarget, rcPath);
+
+    const danglingNoForce = await runCli(['init', '--quiet']);
+    expect(danglingNoForce.exitCode).toBe(1);
+    expect(danglingNoForce.stderr).toContain('symlink');
+    await expect(fs.lstat(danglingTarget)).rejects.toThrow();
+
+    const danglingForce = await runCli(['init', '--force', '--quiet']);
+    expect(danglingForce.exitCode).toBe(1);
+    expect(danglingForce.stderr).toContain('symlink');
+    await expect(fs.lstat(danglingTarget)).rejects.toThrow();
+
+    await fs.unlink(rcPath);
+    const liveTarget = path.join(outsideDir, 'live.json');
+    const original = '{"custom":true}\n';
+    await fs.writeFile(liveTarget, original, 'utf-8');
+    await fs.symlink(liveTarget, rcPath);
+
+    const liveNoForce = await runCli(['init', '--quiet']);
+    expect(liveNoForce.exitCode).toBe(1);
+    expect(liveNoForce.stderr).toContain('symlink');
+    expect(await fs.readFile(liveTarget, 'utf-8')).toBe(original);
+
+    const liveForce = await runCli(['init', '--force', '--quiet']);
+    expect(liveForce.exitCode).toBe(1);
+    expect(liveForce.stderr).toContain('symlink');
+    expect(await fs.readFile(liveTarget, 'utf-8')).toBe(original);
+  } finally {
+    await fs.rm(outsideDir, { recursive: true, force: true });
+  }
+});
+
+test('init refuses a directory at .projscanrc.json', async () => {
+  await fs.mkdir(path.join(tmp, '.projscanrc.json'), { recursive: true });
+  const result = await runCli(['init', '--force', '--quiet']);
+  expect(result.exitCode).toBe(1);
+  expect(result.stderr).toContain('not a regular file');
+});
+
 test('init team keeps generated project memory out of git status', async () => {
   await fs.writeFile(path.join(tmp, '.gitignore'), 'node_modules/\n');
   await fs.mkdir(path.join(tmp, 'src'), { recursive: true });
