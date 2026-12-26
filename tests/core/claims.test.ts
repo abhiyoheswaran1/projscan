@@ -216,7 +216,7 @@ describe('claim concurrency and lock recovery', () => {
     await fs.mkdir(path.dirname(file), { recursive: true });
     await fs.writeFile(
       lockPath,
-      JSON.stringify({ pid: process.pid, createdAt: Date.now() - 60_000, token: 'stale-marker' }),
+      JSON.stringify({ pid: process.pid, createdAt: Date.now() - 60_000, token: 'stale' }),
     );
     const oldTime = new Date(Date.now() - 60_000);
     await fs.utimes(lockPath, oldTime, oldTime);
@@ -234,7 +234,7 @@ describe('claim concurrency and lock recovery', () => {
     // PID 999999 is not a running process in test environments.
     await fs.writeFile(
       lockPath,
-      JSON.stringify({ pid: 999999, createdAt: Date.now(), token: 'dead-pid-marker' }),
+      JSON.stringify({ pid: 999999, createdAt: Date.now(), token: 'dead' }),
     );
 
     const { claim } = await addClaim(sibling, { target: 'src/dead-lock.ts', agent: 'agent-b' });
