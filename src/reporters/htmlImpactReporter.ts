@@ -1,5 +1,7 @@
 import type { ImpactReport } from '../types.js';
-import { escapeHtml, htmlShell } from './htmlShared.js';
+import { escapeHtml, htmlShell, overflowNoticeHtml, truncateText } from './htmlShared.js';
+
+const REACHABLE_LIMIT = 200;
 
 export function reportImpactHtml(report: ImpactReport): void {
   if (!report.available) {
@@ -13,7 +15,7 @@ export function reportImpactHtml(report: ImpactReport): void {
 function unavailableImpactHtml(report: ImpactReport): string {
   return htmlShell(
     'Impact — unavailable',
-    `<h1>Impact</h1><p class="muted">${escapeHtml(report.reason ?? 'Impact unavailable.')}</p>`,
+    `<h1>Impact</h1><p class="muted">${escapeHtml(truncateText(report.reason ?? 'Impact unavailable.'))}</p>`,
   );
 }
 
@@ -41,12 +43,13 @@ function reachableFilesHtml(report: ImpactReport): string {
   return `<table>
 <thead><tr><th class="right">Distance</th><th>File</th></tr></thead>
 <tbody>${reachableRowsHtml(report)}</tbody>
-</table>`;
+</table>
+${overflowNoticeHtml(report.reachable.length, REACHABLE_LIMIT, 'file(s)')}`;
 }
 
 function reachableRowsHtml(report: ImpactReport): string {
   return report.reachable
-    .slice(0, 200)
+    .slice(0, REACHABLE_LIMIT)
     .map((n) => `<tr><td class="right">${n.distance}</td><td><code>${escapeHtml(n.file)}</code></td></tr>`)
     .join('\n');
 }

@@ -66,4 +66,88 @@ describe('reportAnalysisHtml', () => {
     expect(renderer).toBeDefined();
     expect(renderer!.cyclomaticComplexity).toBeLessThanOrEqual(4);
   });
+
+  it('renders an em-dash when issue locations is an empty array', async () => {
+    const out = await captureStdout(() =>
+      reportAnalysisHtml(
+        makeAnalysisReport({
+          issues: [
+            {
+              id: 'empty-loc',
+              title: 'No locations',
+              description: 'desc',
+              severity: 'info',
+              category: 'style',
+              fixAvailable: false,
+              locations: [],
+            },
+          ],
+        }),
+      ),
+    );
+    expect(out).toContain('<td><span class="muted">—</span></td>');
+  });
+
+  it('escapes untrusted fields, allowlists severity class, and truncates long descriptions', async () => {
+    const payload = '<script>alert("x\'&")</script>';
+    const escaped = '&lt;script&gt;alert(&quot;x&#39;&amp;&quot;)&lt;/script&gt;';
+    const report = makeAnalysisReport({
+      projectName: payload,
+      languages: {
+        primary: payload,
+        languages: {
+          bad: { name: payload, fileCount: 1, percentage: 100, extensions: [payload] },
+        },
+      },
+      frameworks: {
+        frameworks: [{ name: payload, category: 'frontend', confidence: 'high' }],
+        buildTools: [payload],
+        packageManager: payload,
+      },
+      issues: [
+        {
+          id: payload,
+          title: payload,
+          description: `${payload}${'d'.repeat(1000)}`,
+          severity: 'warning" onclick="evil' as 'warning',
+          category: 'security',
+          fixAvailable: false,
+          locations: [{ file: payload, line: 10 }],
+        },
+      ],
+      scan: {
+        ...makeAnalysisReport().scan,
+        files: [
+          {
+            relativePath: payload,
+            absolutePath: payload,
+            extension: payload,
+            sizeBytes: 10,
+            directory: payload,
+          },
+        ],
+      },
+    });
+    const out = await captureStdout(() => reportAnalysisHtml(report));
+    expect(out).not.toContain(payload);
+    expect(out).not.toContain('onclick="evil');
+    expect(out).toContain('class="severity-info"');
+    expect(out).toContain('warning&quot; onclick=&quot;evil');
+    expect(out).toContain(escaped);
+    expect(out).not.toContain('d'.repeat(800));
+    expect(out).toContain('…');
+  });
+
+  it('renders overflow notice when issues exceed 100', async () => {
+    const issues = Array.from({ length: 104 }, (_, idx) => ({
+      id: `i-${idx}`,
+      title: `T ${idx}`,
+      description: 'desc',
+      severity: 'info' as const,
+      category: 'style' as const,
+      fixAvailable: false,
+    }));
+    const out = await captureStdout(() => reportAnalysisHtml(makeAnalysisReport({ issues })));
+    expect(out).toContain('… and 4 more issue(s)');
+  });
 });

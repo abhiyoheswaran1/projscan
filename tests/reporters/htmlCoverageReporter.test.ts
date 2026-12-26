@@ -136,6 +136,11 @@ describe('reportCoverageHtml', () => {
     expect(renderer).toBeDefined();
     expect(renderer!.cyclomaticComplexity).toBeLessThanOrEqual(4);
   });
+
+  it('renders an empty-state row when entries is empty', async () => {
+    const out = await captureStdout(() => reportCoverageHtml(makeCoverageReport({ entries: [] })));
+    expect(out).toContain('No coverage entries ranked.');
+  });
 });
 
 function makeCoverageReport(overrides: Partial<CoverageJoinedReport> = {}): CoverageJoinedReport {

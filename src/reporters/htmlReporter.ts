@@ -5,7 +5,16 @@ import type {
 } from '../types.js';
 import type { ReportControlsMetadata } from '../core/reportScope.js';
 import { calculateScore, badgeMarkdown } from '../utils/scoreCalculator.js';
-import { escapeHtml, htmlShell, reportControlsHtml, severityIcon } from './htmlShared.js';
+import {
+  DEFAULT_HTML_LIST_LIMIT,
+  escapeHtml,
+  htmlShell,
+  overflowNoticeHtml,
+  reportControlsHtml,
+  safeSeverity,
+  severityIcon,
+  truncateText,
+} from './htmlShared.js';
 
 export { htmlShell } from './htmlShared.js';
 export { reportAnalysisHtml } from './htmlAnalysisReporter.js';
@@ -37,17 +46,19 @@ export function reportHealthHtml(issues: Issue[], reportControls?: ReportControl
       : `<table>
 <thead><tr><th>Severity</th><th>Title</th><th>Description</th><th>Suggested action</th></tr></thead>
 <tbody>${issues
-          .map(
-            (i) =>
-              `<tr>
-<td class="severity-${i.severity}">${severityIcon(i.severity)} ${i.severity}</td>
-<td><code>${escapeHtml(i.id)}</code><br>${escapeHtml(i.title)}</td>
-<td class="muted">${escapeHtml(i.description)}</td>
-<td>${i.suggestedAction ? `${escapeHtml(i.suggestedAction.summary)}<br><code>projscan fix-suggest ${escapeHtml(i.id)}</code>` : '<span class="muted">—</span>'}</td>
-</tr>`,
-          )
+          .slice(0, DEFAULT_HTML_LIST_LIMIT)
+          .map((i) => {
+            const sev = safeSeverity(i.severity);
+            return `<tr>
+<td class="severity-${sev}">${severityIcon(sev)} ${escapeHtml(i.severity)}</td>
+<td><code>${escapeHtml(i.id)}</code><br>${escapeHtml(truncateText(i.title, 200))}</td>
+<td class="muted">${escapeHtml(truncateText(i.description))}</td>
+<td>${i.suggestedAction ? `${escapeHtml(truncateText(i.suggestedAction.summary, 300))}<br><code>projscan fix-suggest ${escapeHtml(i.id)}</code>` : '<span class="muted">—</span>'}</td>
+</tr>`;
+          })
           .join('\n')}</tbody>
-</table>`;
+</table>
+${overflowNoticeHtml(issues.length, DEFAULT_HTML_LIST_LIMIT, 'issue(s)')}`;
 
   const body = `
 <h1>Project health</h1>
@@ -68,15 +79,19 @@ export function reportHotspotsHtml(report: HotspotReport): void {
     console.log(
       htmlShell(
         'Hotspots — unavailable',
-        `<h1>Hotspots</h1><p class="muted">${escapeHtml(report.reason ?? 'Hotspots unavailable.')}</p>`,
+        `<h1>Hotspots</h1><p class="muted">${escapeHtml(truncateText(report.reason ?? 'Hotspots unavailable.'))}</p>`,
       ),
     );
     return;
   }
-  const rows = report.hotspots
-    .map(
-      (h, i) =>
-        `<tr>
+  const rows =
+    report.hotspots.length === 0
+      ? '<tr><td colspan="8" class="muted">No hotspots detected.</td></tr>'
+      : report.hotspots
+          .slice(0, DEFAULT_HTML_LIST_LIMIT)
+          .map(
+            (h, i) =>
+              `<tr>
 <td class="right">${i + 1}</td>
 <td class="right">${h.riskScore.toFixed(1)}</td>
 <td><code>${escapeHtml(h.relativePath)}</code></td>
@@ -84,10 +99,10 @@ export function reportHotspotsHtml(report: HotspotReport): void {
 <td class="right">${typeof h.cyclomaticComplexity === 'number' ? h.cyclomaticComplexity : '-'}</td>
 <td class="right">${h.lineCount}</td>
 <td class="right">${h.issueCount}</td>
-<td class="muted">${escapeHtml(h.reasons.join(', '))}</td>
+<td class="muted">${escapeHtml(truncateText(h.reasons.join(', '), 300))}</td>
 </tr>`,
-    )
-    .join('\n');
+          )
+          .join('\n');
   const body = `
 <h1>Hotspots</h1>
 <p class="muted">Window: <strong>${escapeHtml(String(report.window.since ?? 'all'))}</strong> · ${report.window.commitsScanned} commit(s) scanned · ${report.totalFilesRanked} file(s) ranked</p>
@@ -95,6 +110,7 @@ export function reportHotspotsHtml(report: HotspotReport): void {
 <thead><tr><th>#</th><th class="right">Score</th><th>File</th><th class="right">Churn</th><th class="right">CC</th><th class="right">Lines</th><th class="right">Issues</th><th>Reasons</th></tr></thead>
 <tbody>${rows}</tbody>
 </table>
+${overflowNoticeHtml(report.hotspots.length, DEFAULT_HTML_LIST_LIMIT, 'hotspot(s)')}
 `;
   console.log(htmlShell('Hotspots', body));
 }
@@ -106,20 +122,25 @@ export function reportCouplingHtml(report: CouplingReport): void {
       : `<table>
 <thead><tr><th class="right">Size</th><th>Files</th></tr></thead>
 <tbody>${report.cycles
+          .slice(0, DEFAULT_HTML_LIST_LIMIT)
           .map(
             (c) =>
               `<tr><td class="right">${c.size}</td><td>${c.files.map((f) => `<code>${escapeHtml(f)}</code>`).join(' → ')}</td></tr>`,
           )
           .join('\n')}</tbody>
-</table>`;
+</table>
+${overflowNoticeHtml(report.cycles.length, DEFAULT_HTML_LIST_LIMIT, 'cycle(s)')}`;
 
-  const filesRows = report.files
-    .slice(0, 100)
-    .map(
-      (f) =>
-        `<tr><td><code>${escapeHtml(f.relativePath)}</code></td><td class="right">${f.fanIn}</td><td class="right">${f.fanOut}</td><td class="right">${f.instability.toFixed(3)}</td></tr>`,
-    )
-    .join('\n');
+  const filesRows =
+    report.files.length === 0
+      ? '<tr><td colspan="4" class="muted">No files detected.</td></tr>'
+      : report.files
+          .slice(0, DEFAULT_HTML_LIST_LIMIT)
+          .map(
+            (f) =>
+              `<tr><td><code>${escapeHtml(f.relativePath)}</code></td><td class="right">${f.fanIn}</td><td class="right">${f.fanOut}</td><td class="right">${f.instability.toFixed(3)}</td></tr>`,
+          )
+          .join('\n');
 
   const body = `
 <h1>Coupling</h1>
@@ -130,6 +151,7 @@ ${cyclesHtml}
 <thead><tr><th>File</th><th class="right">Fan-in</th><th class="right">Fan-out</th><th class="right">Instability</th></tr></thead>
 <tbody>${filesRows}</tbody>
 </table>
+${overflowNoticeHtml(report.files.length, DEFAULT_HTML_LIST_LIMIT, 'file(s)')}
 `;
   console.log(htmlShell('Coupling', body));
 }

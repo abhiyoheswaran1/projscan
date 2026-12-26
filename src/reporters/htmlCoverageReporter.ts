@@ -1,5 +1,11 @@
 import type { CoverageJoinedReport } from '../types.js';
-import { escapeHtml, htmlShell } from './htmlShared.js';
+import {
+  DEFAULT_HTML_LIST_LIMIT,
+  escapeHtml,
+  htmlShell,
+  overflowNoticeHtml,
+  truncateText,
+} from './htmlShared.js';
 
 export function reportCoverageHtml(report: CoverageJoinedReport): void {
   if (!report.available) {
@@ -13,7 +19,7 @@ export function reportCoverageHtml(report: CoverageJoinedReport): void {
 function unavailableCoverageHtml(report: CoverageJoinedReport): string {
   return htmlShell(
     'Coverage — unavailable',
-    `<h1>Coverage × Risk</h1><p class="muted">${escapeHtml(report.reason ?? 'Coverage unavailable.')}</p>`,
+    `<h1>Coverage × Risk</h1><p class="muted">${escapeHtml(truncateText(report.reason ?? 'Coverage unavailable.'))}</p>`,
   );
 }
 
@@ -30,13 +36,16 @@ function coverageBodyHtml(report: CoverageJoinedReport): string {
 <thead><tr><th>#</th><th>File</th><th class="right">Risk</th><th class="right">Coverage</th><th class="right">Priority</th><th class="right">Lines</th><th>Reasons</th></tr></thead>
 <tbody>${coverageRowsHtml(report)}</tbody>
 </table>
-${report.entries.length > 100 ? `<p class="muted">… and ${report.entries.length - 100} more</p>` : ''}
+${overflowNoticeHtml(report.entries.length, DEFAULT_HTML_LIST_LIMIT)}
 `;
 }
 
 function coverageRowsHtml(report: CoverageJoinedReport): string {
+  if (report.entries.length === 0) {
+    return '<tr><td colspan="7" class="muted">No coverage entries ranked.</td></tr>';
+  }
   return report.entries
-    .slice(0, 100)
+    .slice(0, DEFAULT_HTML_LIST_LIMIT)
     .map((h, i) => {
       const covPct = coverageLabel(h.coverage);
       const cls = riskyCoverageRowClass(h.coverage, h.riskScore);
@@ -47,7 +56,7 @@ function coverageRowsHtml(report: CoverageJoinedReport): string {
 <td class="right">${covPct}</td>
 <td class="right">${h.priority.toFixed(1)}</td>
 <td class="right">${h.lineCount}</td>
-<td class="muted">${escapeHtml(h.reasons.join(', '))}</td>
+<td class="muted">${escapeHtml(truncateText(h.reasons.join(', '), 300))}</td>
 </tr>`;
     })
     .join('\n');
