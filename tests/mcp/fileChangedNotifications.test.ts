@@ -5,6 +5,11 @@ import os from 'node:os';
 
 const watcherState = vi.hoisted(() => ({
   deltaSettled: false,
+  startCount: 0,
+  lastOnChange: null as
+    | ((event: { paths: string[]; graph: { scannedFiles: number } }) => void | Promise<void>)
+    | null,
+  closedGate: null as Promise<void> | null,
 }));
 
 vi.mock('../../src/core/watcher.js', () => ({
@@ -17,6 +22,8 @@ vi.mock('../../src/core/watcher.js', () => ({
       }) => void | Promise<void>;
     },
   ) => {
+    watcherState.startCount += 1;
+    watcherState.lastOnChange = options.onChange;
     const graph = { scannedFiles: 1 };
     let closed = false;
     let deltaTimer: NodeJS.Timeout | null = null;
@@ -41,6 +48,7 @@ vi.mock('../../src/core/watcher.js', () => ({
       },
       get closed(): Promise<void> {
         return ready.then(async () => {
+          if (watcherState.closedGate) await watcherState.closedGate;
           if (deltaPromise) await deltaPromise;
         });
       },
@@ -50,10 +58,15 @@ vi.mock('../../src/core/watcher.js', () => ({
 }));
 
 import { createMcpServer } from '../../src/mcp/server.js';
+import { createMcpServerLifecycle } from '../../src/mcp/serverLifecycle.js';
 
 let tmp: string;
 
 beforeEach(async () => {
+  watcherState.deltaSettled = false;
+  watcherState.startCount = 0;
+  watcherState.lastOnChange = null;
+  watcherState.closedGate = null;
   tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-mcp-watch-'));
   await fs.mkdir(path.join(tmp, 'src'), { recursive: true });
   await fs.writeFile(path.join(tmp, 'src', 'a.ts'), `export const a = 1;\n`, 'utf-8');
@@ -203,5 +216,73 @@ describe('MCP notifications/file_changed (1.3+)', () => {
 
     expect(fileChanged.length).toBe(0);
     await server.close();
+  });
+
+  it('memoizes concurrent close(), suppresses post-close notify(), and skips starting watcher after close()', async () => {
+    const notifications: string[] = [];
+    let releaseClosed!: () => void;
+    watcherState.closedGate = new Promise<void>((resolve) => {
+      releaseClosed = resolve;
+    });
+
+    const lifecycle = createMcpServerLifecycle({
+      rootPath: tmp,
+      notify: (payload) => {
+        notifications.push(payload);
+      },
+      watchEnabled: true,
+      toolWatches: new Map(),
+      sessionRecorder: {
+        recordToolCall: async () => undefined,
+        recordFileWatch: async () => undefined,
+        flush: async () => undefined,
+      },
+    });
+
+    await lifecycle.ensureFileWatcherStarted();
+    expect(watcherState.startCount).toBe(1);
+
+    let firstDone = false;
+    let secondDone = false;
+    const close1 = lifecycle.close().then(() => {
+      firstDone = true;
+    });
+    const close2 = lifecycle.close().then(() => {
+      secondDone = true;
+    });
+
+    await sleep(20);
+    expect(firstDone).toBe(false);
+    expect(secondDone).toBe(false);
+
+    // Triggering a late watcher callback after close() started must not emit.
+    await watcherState.lastOnChange?.({ paths: ['src/late.ts'], graph: { scannedFiles: 1 } });
+    expect(notifications).toHaveLength(0);
+
+    releaseClosed();
+    await Promise.all([close1, close2]);
+    expect(firstDone).toBe(true);
+    expect(secondDone).toBe(true);
+
+    // Calling ensureFileWatcherStarted() after close() must be a no-op.
+    await lifecycle.ensureFileWatcherStarted();
+    expect(watcherState.startCount).toBe(1);
+
+    const closedLifecycle = createMcpServerLifecycle({
+      rootPath: tmp,
+      notify: (payload) => {
+        notifications.push(payload);
+      },
+      watchEnabled: true,
+      toolWatches: new Map(),
+      sessionRecorder: {
+        recordToolCall: async () => undefined,
+        recordFileWatch: async () => undefined,
+        flush: async () => undefined,
+      },
+    });
+    await closedLifecycle.close();
+    await closedLifecycle.ensureFileWatcherStarted();
+    expect(watcherState.startCount).toBe(1);
   });
 });

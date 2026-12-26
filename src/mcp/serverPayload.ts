@@ -37,7 +37,7 @@ export function applyToolBudgetAndCost(
   // serialized size. The common non-truncated path reuses applyBudget's
   // estimate instead of stringifying the full payload again.
   const finalEstimatedTokens = budgeted.truncated
-    ? estimateTokens(JSON.stringify(withBudget) ?? '')
+    ? estimateTokens(safeCompactStringify(withBudget))
     : budgeted.estimatedTokens;
   return {
     payload: attachCostSidecar(withBudget, finalEstimatedTokens),
@@ -52,6 +52,14 @@ export function formatToolContent(payload: unknown, wantsStreaming: boolean): un
   return wantsStreaming
     ? toContentBlocks(payload)
     : [{ type: 'text', text: safeStringify(payload) }];
+}
+
+function safeCompactStringify(value: unknown): string {
+  try {
+    return JSON.stringify(value) ?? '';
+  } catch {
+    return String(value);
+  }
 }
 
 function safeStringify(value: unknown): string {

@@ -45,11 +45,15 @@ function unregisterToolWatch(toolWatches: Map<string, () => void>, watchId: stri
   return true;
 }
 
+function isValidProgressToken(value: unknown): value is string | number {
+  return typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));
+}
+
 export function buildProgressEmitter(
   notify: NotifyTransport | undefined,
-  progressToken: string | number | undefined,
+  progressToken: unknown,
 ): ProgressEmitter | undefined {
-  if (progressToken === undefined || !notify) return undefined;
+  if (!notify || !isValidProgressToken(progressToken)) return undefined;
   return (progress, total, message) => {
     const payload = JSON.stringify({
       jsonrpc: '2.0',
