@@ -5,12 +5,34 @@ import {
   reportCiJson,
   reportDiffJson,
   reportExplanationJson,
+  reportDiagramJson,
+  reportStructureJson,
   reportDependenciesJson,
   reportHotspotsJson,
+  reportFileJson,
   reportOutdatedJson,
   reportAuditJson,
   reportUpgradeJson,
+  reportCoverageJson,
+  reportCouplingJson,
+  reportPrDiffJson,
+  reportReviewJson,
+  reportFixSuggestJson,
+  reportExplainIssueJson,
+  reportImpactJson,
+  reportWorkspacesJson,
 } from '../../src/reporters/jsonReporter.js';
+import type {
+  ArchitectureLayer,
+  CouplingReport,
+  CoverageJoinedReport,
+  DirectoryNode,
+  FixSuggestion,
+  ImpactReport,
+  IssueExplanation,
+  PrDiffReport,
+  WorkspaceInfo,
+} from '../../src/types.js';
 import {
   captureStdout,
   makeAnalysisReport,
@@ -18,9 +40,11 @@ import {
   makeDependencyReport,
   makeDiff,
   makeExplanation,
+  makeFileInspection,
   makeHotspotReport,
   makeIssue,
   makeOutdatedReport,
+  makeReviewReport,
   makeUpgradePreview,
 } from './fixtures.js';
 
@@ -48,6 +72,20 @@ describe('jsonReporter', () => {
       expect(parsed).toHaveProperty('frameworks');
       expect(parsed).toHaveProperty('dependencies');
       expect(parsed).toHaveProperty('issues');
+    });
+
+    it('includes reportControls when supplied', async () => {
+      const reportControls = {
+        active: true,
+        scopeCount: 2,
+        redactPaths: true,
+        pathLabelFormat: 'redacted-path-N' as const,
+      };
+      const parsed = (await captureJson(() =>
+        reportAnalysisJson(makeAnalysisReport(), reportControls),
+      )) as Record<string, unknown>;
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.reportControls).toEqual(reportControls);
     });
   });
 
@@ -234,11 +272,190 @@ describe('jsonReporter', () => {
       expect(parsed.schemaVersion).toBe(2);
       expect(parsed).toMatchObject({ totalDependencies: 2, totalDevDependencies: 1 });
     });
+
+    it('reportDiagramJson wraps under `architecture`', async () => {
+      const layers: ArchitectureLayer[] = [
+        { name: 'Reporters', technologies: ['TypeScript'], directories: ['src/reporters'] },
+      ];
+      const parsed = (await captureJson(() => reportDiagramJson(layers))) as {
+        schemaVersion: number;
+        architecture: ArchitectureLayer[];
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.architecture).toEqual(layers);
+    });
+
+    it('reportStructureJson wraps under `structure`', async () => {
+      const tree: DirectoryNode = {
+        name: 'proj',
+        path: '/proj',
+        children: [],
+        fileCount: 3,
+        totalFileCount: 3,
+      };
+      const parsed = (await captureJson(() => reportStructureJson(tree))) as {
+        schemaVersion: number;
+        structure: DirectoryNode;
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.structure).toEqual(tree);
+    });
+
+    it('reportFileJson wraps under `file`', async () => {
+      const inspection = makeFileInspection();
+      const parsed = (await captureJson(() => reportFileJson(inspection))) as {
+        schemaVersion: number;
+        file: Record<string, unknown>;
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.file).toMatchObject({ relativePath: 'src/big.ts', exists: true });
+    });
+
+    it('reportCoverageJson wraps under `coverage`', async () => {
+      const coverage: CoverageJoinedReport = {
+        available: true,
+        coverageSource: 'lcov',
+        coverageSourceFile: 'coverage/lcov.info',
+        entries: [],
+      };
+      const parsed = (await captureJson(() => reportCoverageJson(coverage))) as {
+        schemaVersion: number;
+        coverage: CoverageJoinedReport;
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.coverage).toEqual(coverage);
+    });
+
+    it('reportCouplingJson wraps under `coupling`', async () => {
+      const coupling: CouplingReport = {
+        files: [{ relativePath: 'src/a.ts', fanIn: 1, fanOut: 2, instability: 0.67 }],
+        cycles: [],
+        crossPackageEdges: [],
+        totalFiles: 1,
+        totalCycles: 0,
+        totalCrossPackageEdges: 0,
+      };
+      const parsed = (await captureJson(() => reportCouplingJson(coupling))) as {
+        schemaVersion: number;
+        coupling: CouplingReport;
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.coupling).toEqual(coupling);
+    });
+
+    it('reportPrDiffJson wraps under `prDiff`', async () => {
+      const prDiff: PrDiffReport = {
+        available: true,
+        base: { ref: 'main', resolvedSha: 'abc1234' },
+        head: { ref: 'feat', resolvedSha: 'def5678' },
+        filesAdded: ['src/new.ts'],
+        filesRemoved: [],
+        filesModified: [],
+        totalFilesChanged: 1,
+      };
+      const parsed = (await captureJson(() => reportPrDiffJson(prDiff))) as {
+        schemaVersion: number;
+        prDiff: PrDiffReport;
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.prDiff).toEqual(prDiff);
+    });
+
+    it('reportReviewJson wraps under `review`', async () => {
+      const review = makeReviewReport();
+      const parsed = (await captureJson(() => reportReviewJson(review))) as {
+        schemaVersion: number;
+        review: Record<string, unknown>;
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.review).toMatchObject({ available: true, verdict: 'block' });
+    });
+
+    it('reportFixSuggestJson wraps under `fixSuggest`', async () => {
+      const fix: FixSuggestion = {
+        issueId: 'missing-readme',
+        severity: 'warning',
+        category: 'architecture',
+        headline: 'Add a README file',
+        why: 'Helps contributors get started.',
+        where: [{ file: 'README.md' }],
+        instruction: 'Create README.md with setup steps.',
+      };
+      const result = { matched: true, fix, synthetic: false };
+      const parsed = (await captureJson(() => reportFixSuggestJson(result))) as {
+        schemaVersion: number;
+        fixSuggest: typeof result;
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.fixSuggest).toEqual(result);
+    });
+
+    it('reportExplainIssueJson wraps under `issueExplanation`', async () => {
+      const explanation: IssueExplanation = {
+        issueId: 'missing-readme',
+        title: 'Missing README',
+        severity: 'warning',
+        category: 'architecture',
+        headline: 'No README found',
+        excerpt: null,
+        relatedIssues: [],
+        similarFixes: [],
+        fix: null,
+      };
+      const parsed = (await captureJson(() => reportExplainIssueJson(explanation))) as {
+        schemaVersion: number;
+        issueExplanation: IssueExplanation;
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.issueExplanation).toEqual(explanation);
+    });
+
+    it('reportImpactJson wraps under `impact`', async () => {
+      const impact: ImpactReport = {
+        available: true,
+        target: { kind: 'file', value: 'src/index.ts' },
+        definitionFiles: [],
+        directCallers: [],
+        reachable: [{ file: 'src/app.ts', distance: 1 }],
+        totalReachable: 1,
+        truncated: false,
+        maxDistance: 3,
+      };
+      const parsed = (await captureJson(() => reportImpactJson(impact))) as {
+        schemaVersion: number;
+        impact: ImpactReport;
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.impact).toEqual(impact);
+    });
+
+    it('reportWorkspacesJson wraps under `workspaces`', async () => {
+      const workspaces: WorkspaceInfo = {
+        kind: 'npm',
+        packages: [{ name: 'root', relativePath: '', isRoot: true }],
+        source: 'package.json#workspaces',
+      };
+      const parsed = (await captureJson(() => reportWorkspacesJson(workspaces))) as {
+        schemaVersion: number;
+        workspaces: WorkspaceInfo;
+      };
+      expect(parsed.schemaVersion).toBe(2);
+      expect(parsed.workspaces).toEqual(workspaces);
+    });
   });
 
-  it('emits parseable JSON with 2-space indentation', async () => {
-    const out = await captureStdout(() => reportAnalysisJson(makeAnalysisReport()));
-    expect(() => JSON.parse(out)).not.toThrow();
-    expect(out).toContain('\n  "schemaVersion"');
+  it('emits parseable JSON with 2-space indentation and no ANSI escapes', async () => {
+    const outputs = [
+      await captureStdout(() => reportAnalysisJson(makeAnalysisReport())),
+      await captureStdout(() => reportHealthJson([makeIssue({ severity: 'error' })])),
+      await captureStdout(() => reportCiJson([makeIssue({ severity: 'warning' })], 80)),
+      await captureStdout(() => reportReviewJson(makeReviewReport())),
+    ];
+    for (const out of outputs) {
+      expect(() => JSON.parse(out)).not.toThrow();
+      expect(out).toContain('\n  "schemaVersion"');
+      // eslint-disable-next-line no-control-regex
+      expect(out).not.toMatch(/\x1b\[/);
+    }
   });
 });

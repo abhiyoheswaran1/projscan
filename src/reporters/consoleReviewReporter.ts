@@ -48,13 +48,19 @@ function printReviewSummary(report: ReviewReport): void {
   if (report.summary.length > 0) console.log('');
 }
 
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
 function printReviewChangedFiles(report: ReviewReport): void {
   if (report.changedFiles.length === 0) return;
   console.log(chalk.bold('  Changed files (top by risk):'));
   for (const f of report.changedFiles.slice(0, 15)) {
-    const risk = f.riskScore !== null ? f.riskScore.toFixed(1).padStart(6) : '   -  ';
-    const cc = f.cyclomaticComplexity !== null ? String(f.cyclomaticComplexity).padStart(3) : '  -';
-    const dcc = f.cyclomaticDelta === null ? '   ' : signed(f.cyclomaticDelta).padStart(3);
+    const risk = isFiniteNumber(f.riskScore) ? f.riskScore.toFixed(1).padStart(6) : '   -  ';
+    const cc = isFiniteNumber(f.cyclomaticComplexity)
+      ? String(f.cyclomaticComplexity).padStart(3)
+      : '  -';
+    const dcc = isFiniteNumber(f.cyclomaticDelta) ? signed(f.cyclomaticDelta).padStart(3) : '   ';
     const statusColor =
       f.status === 'added' ? chalk.green : f.status === 'removed' ? chalk.red : chalk.yellow;
     console.log(
@@ -84,10 +90,13 @@ function printReviewRiskyFunctions(report: ReviewReport): void {
   if (report.riskyFunctions.length === 0) return;
   console.log(chalk.bold(`  Risky functions (${report.riskyFunctions.length}):`));
   for (const fn of report.riskyFunctions.slice(0, 10)) {
-    const cc = fn.cyclomaticComplexity >= 15 ? chalk.red : chalk.yellow;
-    const transition = fn.baseCc === null ? `(new)` : `(${fn.baseCc} → ${fn.cyclomaticComplexity})`;
+    const ccValue = isFiniteNumber(fn.cyclomaticComplexity) ? fn.cyclomaticComplexity : null;
+    const cc = ccValue !== null && ccValue >= 15 ? chalk.red : chalk.yellow;
+    const ccLabel = ccValue !== null ? String(ccValue).padStart(3) : '  -';
+    const ccDisplay = ccValue !== null ? String(ccValue) : '-';
+    const transition = isFiniteNumber(fn.baseCc) ? `(${fn.baseCc} → ${ccDisplay})` : `(new)`;
     console.log(
-      `    ${cc(`CC ${String(fn.cyclomaticComplexity).padStart(3)}`)} ${chalk.bold(fn.name)}  ${chalk.dim(`${fn.file}:${fn.line}`)} ${chalk.dim(`[${fn.reason}] ${transition}`)}`,
+      `    ${cc(`CC ${ccLabel}`)} ${chalk.bold(fn.name)}  ${chalk.dim(`${fn.file}:${fn.line}`)} ${chalk.dim(`[${fn.reason}] ${transition}`)}`,
     );
   }
   if (report.riskyFunctions.length > 10) {

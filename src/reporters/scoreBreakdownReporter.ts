@@ -2,7 +2,14 @@ import chalk from 'chalk';
 import type { ScoreBreakdown } from '../types.js';
 
 export function printScoreBreakdown(breakdown: ScoreBreakdown | undefined): void {
-  if (!breakdown || breakdown.uncappedPenalty <= 0) return;
+  if (
+    !breakdown ||
+    typeof breakdown.uncappedPenalty !== 'number' ||
+    !Number.isFinite(breakdown.uncappedPenalty) ||
+    breakdown.uncappedPenalty <= 0
+  ) {
+    return;
+  }
 
   console.log(
     `  Score breakdown: ${breakdown.baseScore} - ${breakdown.totalPenalty} penalty = ${breakdown.finalScore}`,
@@ -23,7 +30,7 @@ function severityParts(breakdown: ScoreBreakdown): string[] {
   return (['error', 'warning', 'info'] as const)
     .map((severity) => {
       const item = breakdown.bySeverity[severity];
-      if (item.count === 0) return null;
+      if (!item || item.count === 0) return null;
       return `${severity}: ${item.count} x ${item.weight} = -${item.penalty}`;
     })
     .filter((part): part is string => Boolean(part));
