@@ -40,3 +40,44 @@ test('projscan_preflight returns the shared preflight report shape', async () =>
   expect(['proceed', 'caution', 'block']).toContain(result.report.verdict);
   expect(result.report.summary).toContain(result.report.verdict);
 });
+
+test('projscan_preflight rejects invalid mode values', async () => {
+  const handler = getToolHandler('projscan_preflight');
+  expect(handler).toBeDefined();
+
+  await expect(handler?.({ mode: 'before-merge' }, tmp)).rejects.toThrow(
+    /before_edit.*before_commit.*before_merge/,
+  );
+  await expect(handler?.({ mode: 123 }, tmp)).rejects.toThrow(
+    /before_edit.*before_commit.*before_merge/,
+  );
+});
+
+test('projscan_preflight rejects non-positive or non-integer max_changed_files', async () => {
+  const handler = getToolHandler('projscan_preflight');
+  expect(handler).toBeDefined();
+
+  for (const bad of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, '10']) {
+    await expect(handler?.({ max_changed_files: bad }, tmp)).rejects.toThrow(
+      /max_changed_files must be a positive integer/,
+    );
+  }
+});
+
+test('projscan_preflight normalizes empty base_ref and head_ref to undefined', async () => {
+  const handler = getToolHandler('projscan_preflight');
+  expect(handler).toBeDefined();
+
+  const baseline = (await handler?.({ mode: 'before_commit' }, tmp)) as {
+    report: { verdict: string; reasons: Array<{ message: string }> };
+  };
+  const withEmpty = (await handler?.(
+    { mode: 'before_commit', base_ref: '   ', head_ref: '' },
+    tmp,
+  )) as {
+    report: { verdict: string; reasons: Array<{ message: string }> };
+  };
+
+  expect(withEmpty.report.verdict).toBe(baseline.report.verdict);
+  expect(withEmpty.report.reasons).toEqual(baseline.report.reasons);
+});

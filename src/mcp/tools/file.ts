@@ -16,7 +16,11 @@ export const fileTool: McpTool = {
     required: ['file'],
   },
   handler: async (args, rootPath) => {
-    const rel = typeof args.file === 'string' ? args.file : '';
+    const raw = typeof args.file === 'string' ? args.file : '';
+    if (raw.includes('\0')) {
+      throw new Error('file argument must not contain NUL bytes');
+    }
+    const rel = raw.trim();
     if (!rel) {
       throw new Error(
         'file argument is required: pass a repo-relative path (e.g. "src/auth.ts"). Use projscan_search { scope: "files" } to find one.',

@@ -241,4 +241,47 @@ describe('MCP server tool calls', () => {
       expect(Array.isArray(payload.exports)).toBe(true);
     });
   }, 20000);
+
+  it('projscan_file rejects null-byte and whitespace-only paths', async () => {
+    await withFixtureServer(async (server) => {
+      const nullByte = (await send(server, {
+        jsonrpc: '2.0',
+        id: 210,
+        method: 'tools/call',
+        params: { name: 'projscan_file', arguments: { file: 'src/index.ts\0.png' } },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      expect(nullByte.result.isError).toBe(true);
+      expect(nullByte.result.content[0].text).toMatch(/NUL bytes/i);
+
+      const whitespace = (await send(server, {
+        jsonrpc: '2.0',
+        id: 211,
+        method: 'tools/call',
+        params: { name: 'projscan_file', arguments: { file: '   ' } },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      expect(whitespace.result.isError).toBe(true);
+      expect(whitespace.result.content[0].text).toMatch(/required/i);
+    });
+  });
+
+  it('projscan_file refuses oversized files before reading into memory', async () => {
+    await withFixtureServer(async (server, root) => {
+      const largeFile = path.join(root, 'src', 'huge.txt');
+      await fs.writeFile(largeFile, Buffer.alloc(2 * 1024 * 1024 + 1, 'a'));
+
+      const response = (await send(server, {
+        jsonrpc: '2.0',
+        id: 212,
+        method: 'tools/call',
+        params: { name: 'projscan_file', arguments: { file: 'src/huge.txt' } },
+      })) as { result: { isError: boolean; content: Array<{ text: string }> } };
+      expect(response.result.isError).toBe(false);
+      const payload = JSON.parse(response.result.content[0].text) as {
+        exists: boolean;
+        reason?: string;
+      };
+      expect(payload.exists).toBe(false);
+      expect(payload.reason).toMatch(/maximum inspectable size/i);
+    });
+  });
 });

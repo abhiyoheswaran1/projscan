@@ -13,10 +13,20 @@ export type ProjectFileReadResult =
   | { ok: true; file: ProjectFileRead }
   | { ok: false; relativePath: string; reason: string };
 
+export const MAX_PROJECT_FILE_BYTES = 2 * 1024 * 1024;
+
 export async function readProjectFile(
   rootPath: string,
   relOrAbsFile: string,
 ): Promise<ProjectFileReadResult> {
+  if (relOrAbsFile.includes('\0')) {
+    return {
+      ok: false,
+      relativePath: relOrAbsFile,
+      reason: 'Invalid file path',
+    };
+  }
+
   // Reject absolute paths up-front. The MCP `projscan_file` tool's docs
   // describe `path` as "relative to the project root", but the prior
   // implementation silently honored absolute paths. Refusing them removes
@@ -72,11 +82,17 @@ export async function readProjectFile(
     if (!stat.isFile()) {
       return { ok: false, relativePath: relOrAbsFile, reason: 'Path is not a file' };
     }
+    if (stat.size > MAX_PROJECT_FILE_BYTES) {
+      return {
+        ok: false,
+        relativePath: relOrAbsFile,
+        reason: `File exceeds maximum inspectable size (${MAX_PROJECT_FILE_BYTES} bytes)`,
+      };
+    }
     sizeBytes = stat.size;
     content = await fs.readFile(realPath, 'utf-8');
   } catch (err) {
-    const reason = (err as NodeJS.ErrnoException).code === 'ENOENT' ? 'File not found' : String(err);
-    return { ok: false, relativePath: relOrAbsFile, reason };
+    return { ok: false, relativePath: relOrAbsFile, reason: formatReadError(err) };
   }
 
   return {
@@ -89,6 +105,28 @@ export async function readProjectFile(
       sizeBytes,
     },
   };
+}
+
+function formatReadError(err: unknown): string {
+  const code = (err as NodeJS.ErrnoException | undefined)?.code;
+  switch (code) {
+    case 'ENOENT':
+      return 'File not found';
+    case 'EACCES':
+    case 'EPERM':
+      return 'Permission denied';
+    case 'EISDIR':
+      return 'Path is not a file';
+    case 'ENOTDIR':
+    case 'ERR_INVALID_ARG_VALUE':
+      return 'Invalid file path';
+    case 'ENAMETOOLONG':
+      return 'File path is too long';
+    case 'ELOOP':
+      return 'Too many symbolic links';
+    default:
+      return 'Unable to read file';
+  }
 }
 
 function isInsideRoot(absolutePath: string, resolvedRoot: string): boolean {

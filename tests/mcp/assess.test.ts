@@ -41,8 +41,31 @@ test('lists projscan_assess MCP tool with proof-first inputs', () => {
   expect(tool?.description).toContain('proof-first');
   expect(tool?.inputSchema.properties?.goal.description).toContain('assessment goal');
   expect(tool?.inputSchema.properties?.mode.description).toContain('fix-first');
+  expect(tool?.inputSchema.properties?.mode.enum).toEqual([
+    'standard',
+    'fix-first',
+    'ship-readiness',
+  ]);
   expect(tool?.inputSchema.properties?.max_cards.description).toContain('Proof Cards');
   expect(tool?.inputSchema.properties?.feedback_path.description).toContain('feedback');
+});
+
+test('projscan_assess rejects invalid mode and non-positive max_cards values', async () => {
+  const handler = getToolHandler('projscan_assess');
+  expect(handler).toBeDefined();
+
+  await expect(handler?.({ mode: 'invalid-mode' }, tmp)).rejects.toThrow(
+    /standard.*fix-first.*ship-readiness/,
+  );
+  await expect(handler?.({ mode: 42 }, tmp)).rejects.toThrow(
+    /standard.*fix-first.*ship-readiness/,
+  );
+
+  for (const bad of [0, -2, 1.5, Number.NaN, Number.POSITIVE_INFINITY, '2']) {
+    await expect(handler?.({ max_cards: bad }, tmp)).rejects.toThrow(
+      /max_cards must be a positive integer/,
+    );
+  }
 });
 
 test('projscan_assess returns an assessment report', async () => {

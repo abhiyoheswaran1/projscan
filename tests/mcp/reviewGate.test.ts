@@ -96,6 +96,36 @@ test('projscan_review_gate returns reviewer-ready gate evidence', async () => {
   expect(result.reviewGate.artifacts.reviewGatePath).toBe('.projscan/review-gate.json');
 });
 
+test('projscan_review_gate ignores whitespace-only output paths and empty base_ref', async () => {
+  const handler = getToolHandler('projscan_review_gate');
+  expect(handler).toBeDefined();
+
+  const result = (await handler?.(
+    {
+      intent: 'check billing retry safety',
+      output_path: '   ',
+      output_passport_path: '  ',
+      base_ref: '',
+    },
+    tmp,
+  )) as { reviewGate: ReviewGateReport };
+
+  expect(result.reviewGate.artifacts.reviewGatePath).toBeUndefined();
+  expect(result.reviewGate.artifacts.passportPath).toBeUndefined();
+
+  await expect(fs.access(path.join(tmp, '.projscan/review-gate.json'))).rejects.toThrow();
+  await expect(fs.access(path.join(tmp, '.projscan/passport.json'))).rejects.toThrow();
+});
+
+test('projscan_review_gate rejects NUL bytes in string path arguments', async () => {
+  const handler = getToolHandler('projscan_review_gate');
+  expect(handler).toBeDefined();
+
+  await expect(
+    handler?.({ output_path: '.projscan/review-gate.json\0.txt' }, tmp),
+  ).rejects.toThrow(/NUL bytes/i);
+});
+
 async function git(args: string[]): Promise<void> {
   await execFileAsync('git', args, { cwd: tmp });
 }

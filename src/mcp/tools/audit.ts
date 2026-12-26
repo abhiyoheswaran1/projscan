@@ -35,6 +35,7 @@ export const auditTool: McpTool = {
       findings: page.items,
       total: page.total,
       nextCursor: page.nextCursor,
+      ...(report.reason ? { reason: report.reason } : {}),
     };
   },
 };
