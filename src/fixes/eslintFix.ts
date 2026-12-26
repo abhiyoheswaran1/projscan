@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Fix } from '../types.js';
+import { atomicWriteFile } from '../utils/atomicWrite.js';
+import { resolveNoSymlinkPath } from '../utils/containedPath.js';
 import { fileExists } from '../utils/fileHelpers.js';
 
 export const eslintFix: Fix = {
@@ -11,6 +12,15 @@ export const eslintFix: Fix = {
   issueId: 'missing-eslint',
 
   async apply(rootPath: string): Promise<void> {
+    const { stat: configStat } = await resolveNoSymlinkPath(rootPath, '.eslintrc.json', {
+      label: 'target path',
+    });
+    if (configStat !== null && !configStat.isFile()) {
+      throw new Error(
+        'Refused to write ".eslintrc.json": target exists and is not a regular file.',
+      );
+    }
+
     const hasTypeScript = await fileExists(path.join(rootPath, 'tsconfig.json'));
 
     const packages = ['eslint'];
@@ -44,10 +54,14 @@ export const eslintFix: Fix = {
           rules: {},
         };
 
-    await fs.writeFile(
-      path.join(rootPath, '.eslintrc.json'),
-      JSON.stringify(config, null, 2) + '\n',
-      'utf-8',
-    );
+    const checked = await resolveNoSymlinkPath(rootPath, '.eslintrc.json', {
+      label: 'target path',
+    });
+    if (checked.stat !== null && !checked.stat.isFile()) {
+      throw new Error(
+        'Refused to write ".eslintrc.json": target exists and is not a regular file.',
+      );
+    }
+    await atomicWriteFile(checked.absPath, JSON.stringify(config, null, 2) + '\n');
   },
 };

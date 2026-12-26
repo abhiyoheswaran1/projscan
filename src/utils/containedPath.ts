@@ -1,9 +1,89 @@
+import type { Stats } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
 export interface ResolveContainedReadPathOptions {
   rejectAbsolute?: boolean;
   label?: string;
+}
+
+export interface ResolveNoSymlinkPathOptions {
+  label?: string;
+}
+
+export interface ResolvedNoSymlinkPath {
+  absPath: string;
+  rootReal: string;
+  stat: Stats | null;
+}
+
+/**
+ * Return true if `p` is a non-empty, repo-relative path without NUL bytes,
+ * absolute or Windows drive-prefixed forms, or `..` traversal segments.
+ */
+export function isSafeRelativeRepoPath(p: string): boolean {
+  if (typeof p !== 'string' || p.length === 0) return false;
+  if (p.includes('\0')) return false;
+  if (isAbsoluteLike(p)) return false;
+  if (p.split(/[/\\]/).some((seg) => seg === '..')) return false;
+  return true;
+}
+
+/**
+ * Resolve a repo-relative path strictly inside `realpath(rootPath)`, walking
+ * every existing segment with `lstat` and refusing ANY symlink (including
+ * internal symlinks and dangling symlinks). Returns the resolved absolute path
+ * under `rootReal`, `rootReal`, and the `lstat` result for the final segment
+ * (or `null` when it or an ancestor does not exist yet). Non-ENOENT errors
+ * (e.g. `EACCES`, `ENOTDIR`, `ELOOP`) are rethrown.
+ */
+export async function resolveNoSymlinkPath(
+  rootPath: string,
+  relPath: string,
+  options: ResolveNoSymlinkPathOptions = {},
+): Promise<ResolvedNoSymlinkPath> {
+  const label = options.label ?? 'Path';
+  if (!isSafeRelativeRepoPath(relPath)) {
+    throw new Error(
+      `Refused unsafe ${label.toLowerCase()} "${relPath}". Targets must be repo-relative; absolute paths, drive prefixes, NUL bytes, and ".." segments are rejected.`,
+    );
+  }
+  const rootResolved = path.resolve(rootPath);
+  const rootReal = await fs.realpath(rootResolved);
+  const candidate = path.resolve(rootReal, relPath);
+  if (!isContainedRelative(rootReal, candidate)) {
+    throw new Error(`Refused unsafe ${label.toLowerCase()} "${relPath}": escapes project root.`);
+  }
+  const relative = path.relative(rootReal, candidate);
+  if (!relative) {
+    const stat = await fs.lstat(rootReal);
+    return { absPath: rootReal, rootReal, stat };
+  }
+  const segments = relative.split(path.sep).filter(Boolean);
+  let current = rootReal;
+  let finalStat: Stats | null = null;
+  for (let i = 0; i < segments.length; i++) {
+    current = path.join(current, segments[i]);
+    let stat: Stats;
+    try {
+      stat = await fs.lstat(current);
+    } catch (error) {
+      if (isNodeErrorCode(error, 'ENOENT')) {
+        return { absPath: candidate, rootReal, stat: null };
+      }
+      throw error;
+    }
+    if (stat.isSymbolicLink()) {
+      const linkRel = path.relative(rootReal, current).split(path.sep).join('/');
+      throw new Error(
+        `Refused symlink ${label.toLowerCase()} "${relPath}" (symlink at "${linkRel}").`,
+      );
+    }
+    if (i === segments.length - 1) {
+      finalStat = stat;
+    }
+  }
+  return { absPath: candidate, rootReal, stat: finalStat };
 }
 
 /**

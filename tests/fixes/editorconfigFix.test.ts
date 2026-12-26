@@ -1,35 +1,41 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import fs from 'node:fs/promises';
 import { editorconfigFix } from '../../src/fixes/editorconfigFix.js';
 
-vi.mock('node:fs/promises');
+vi.mock('../../src/utils/atomicWrite.js', () => ({
+  atomicWriteFile: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('../../src/utils/containedPath.js', () => ({
+  resolveNoSymlinkPath: vi.fn(async (root: string, rel: string) => ({
+    absPath: `${root}/${rel}`,
+    rootReal: root,
+    stat: null,
+  })),
+}));
+
+import { atomicWriteFile } from '../../src/utils/atomicWrite.js';
 
 describe('editorconfigFix', () => {
-  beforeEach(() => vi.restoreAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it('has correct metadata', () => {
     expect(editorconfigFix.id).toBe('add-editorconfig');
     expect(editorconfigFix.issueId).toBe('missing-editorconfig');
   });
 
-  it('writes .editorconfig file', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
-
+  it('writes .editorconfig file atomically', async () => {
     await editorconfigFix.apply('/proj');
 
-    expect(fs.writeFile).toHaveBeenCalledWith(
+    expect(atomicWriteFile).toHaveBeenCalledWith(
       expect.stringContaining('.editorconfig'),
       expect.stringContaining('root = true'),
-      'utf-8',
     );
   });
 
   it('includes standard settings', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
-
     await editorconfigFix.apply('/proj');
 
-    const content = vi.mocked(fs.writeFile).mock.calls[0][1] as string;
+    const content = vi.mocked(atomicWriteFile).mock.calls[0][1];
     expect(content).toContain('indent_style = space');
     expect(content).toContain('indent_size = 2');
     expect(content).toContain('end_of_line = lf');
@@ -38,21 +44,17 @@ describe('editorconfigFix', () => {
   });
 
   it('disables trailing whitespace trimming for markdown', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
-
     await editorconfigFix.apply('/proj');
 
-    const content = vi.mocked(fs.writeFile).mock.calls[0][1] as string;
+    const content = vi.mocked(atomicWriteFile).mock.calls[0][1];
     expect(content).toContain('[*.md]');
     expect(content).toContain('trim_trailing_whitespace = false');
   });
 
   it('uses tabs for Makefiles', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue();
-
     await editorconfigFix.apply('/proj');
 
-    const content = vi.mocked(fs.writeFile).mock.calls[0][1] as string;
+    const content = vi.mocked(atomicWriteFile).mock.calls[0][1];
     expect(content).toContain('[Makefile]');
     expect(content).toContain('indent_style = tab');
   });

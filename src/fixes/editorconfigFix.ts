@@ -1,6 +1,6 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import type { Fix } from '../types.js';
+import { atomicWriteFile } from '../utils/atomicWrite.js';
+import { resolveNoSymlinkPath } from '../utils/containedPath.js';
 
 export const editorconfigFix: Fix = {
   id: 'add-editorconfig',
@@ -26,6 +26,13 @@ trim_trailing_whitespace = false
 indent_style = tab
 `;
 
-    await fs.writeFile(path.join(rootPath, '.editorconfig'), content, 'utf-8');
+    const { absPath, stat } = await resolveNoSymlinkPath(rootPath, '.editorconfig', {
+      label: 'target path',
+    });
+    if (stat !== null && !stat.isFile()) {
+      throw new Error('Refused to write ".editorconfig": target exists and is not a regular file.');
+    }
+
+    await atomicWriteFile(absPath, content);
   },
 };
