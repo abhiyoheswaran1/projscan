@@ -49,7 +49,11 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
     }
   }
   if (!hasLinter && pyproject) {
-    if (/\[tool\.ruff\]|\[tool\.flake8\]|\[tool\.pylint\]|\[tool\.pylint\./.test(pyproject)) {
+    if (
+      /\[tool\.ruff\]|\[tool\.ruff\.lint[\].]|\[tool\.flake8\]|\[tool\.pylint\]|\[tool\.pylint\./.test(
+        pyproject,
+      )
+    ) {
       hasLinter = true;
     }
   }

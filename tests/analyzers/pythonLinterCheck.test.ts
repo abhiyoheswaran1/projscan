@@ -70,6 +70,34 @@ describe('pythonLinterCheck', () => {
     expect(issues.find((i) => i.id === 'missing-python-formatter')).toBeUndefined();
   });
 
+  it('accepts [tool.ruff.lint] in pyproject.toml as a linter', async () => {
+    const files = [
+      await writeFile(tmp, 'pkg/mod.py', 'x = 1'),
+      await writeFile(tmp, 'pyproject.toml', '[tool.ruff.lint]\nselect = ["E", "F"]\n'),
+    ];
+    const issues = await check(tmp, files);
+    expect(issues.find((i) => i.id === 'missing-python-linter')).toBeUndefined();
+  });
+
+  it('accepts [tool.ruff.lint.isort] in pyproject.toml as a linter', async () => {
+    const files = [
+      await writeFile(tmp, 'pkg/mod.py', 'x = 1'),
+      await writeFile(tmp, 'pyproject.toml', '[tool.ruff.lint.isort]\ncombine-as-imports = true\n'),
+    ];
+    const issues = await check(tmp, files);
+    expect(issues.find((i) => i.id === 'missing-python-linter')).toBeUndefined();
+  });
+
+  it('still reports missing-python-linter for [tool.ruff.format] alone', async () => {
+    const files = [
+      await writeFile(tmp, 'pkg/mod.py', 'x = 1'),
+      await writeFile(tmp, 'pyproject.toml', '[tool.ruff.format]\nquote-style = "double"\n'),
+    ];
+    const issues = await check(tmp, files);
+    expect(issues.find((i) => i.id === 'missing-python-linter')).toBeDefined();
+    expect(issues.find((i) => i.id === 'missing-python-formatter')).toBeUndefined();
+  });
+
   it('accepts [tool.black] for the formatter', async () => {
     const files = [
       await writeFile(tmp, 'pkg/mod.py', 'x = 1'),
