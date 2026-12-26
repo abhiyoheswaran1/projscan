@@ -6,6 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [5.2.2]
+
+2026-12-26 - "28-Pass Hardening, Tree-Sitter WASM Leak Fix, and MCP/Reporter Security"
+
+Completed 28 feature-by-feature hardening and bug-fix passes (Passes 55–82; **120 verified fixes** across 27 pass commits + final gate commit; `gate/action.yml` audited clean):
+
+### Performance & Reliability
+
+- **Fixed tree-sitter WASM memory leak (~587 MB RSS over 2,000 parses):** Added `parseWithTreeSitter()` guaranteeing `tree.delete()` in `finally` across all 10 tree-sitter language adapters, enforced `maxFileSize` before grammar load/parse (including watch mode), replaced recursive AST traversal with iterative `TreeCursor`-backed `walkNamed()`, and stopped caching rejected loader promises.
+- **Workplan/claims concurrency:** Serialized `claims.json` updates with exclusive `O_CREAT|O_EXCL` advisory lockfiles, dead-PID stale recovery, expired TTL filtering, and corrupt-store preservation; added `inFlight` tick guard to `coordinate --watch`.
+- **MCP framing & budgets:** Added 4 MiB inbound JSON-RPC message limit, memoized graceful `SIGINT`/`SIGTERM` shutdown, scalar ID / plain-object validation, `safeCompactStringify` fallback, `NaN`/negative pagination cursor protection, and nested-array/flat-map `tokenBudget` trimming.
+
+### Security
+
+- **Auto-fixes & init/hook safety:** Added `resolveNoSymlinkPath()` and `atomicWriteFile()` across `applyFix` and all four fix generators (`editorconfigFix`, `eslintFix`, `prettierFix`, `testFix`), reversed rollback order with deepest-first parent pruning, and hardened `init`/`install-hook` with `fs.lstat` and realpath containment.
+- **HTML, Markdown & SARIF reporters:** Added strict Content-Security-Policy `<meta>` header, nullish `escapeHtml` guard, enum/SHA escaping, truncation bounds, overflow notices, URL scheme validation in `markdownAuditReporter`, SARIF 2.1.0 `line`/`column >= 1` validation, and Markdown table/HTML escaping.
+- **Secret scanning, config & git safety:** Fixed multi-secret early-return & inline-suppression bypass in `scanFileForSecrets()`, added `OPENSSH`/`ENCRYPTED` headers, added prototype-pollution key guards and `!Array.isArray` checks in config loaders, added `isValidGitRef()` + `--end-of-options` across `changedFiles`/`prDiff`/`reviewRefs`, blocked traversal keys in `dependencyAnalyzer`/`outdatedDetector`, and enforced `followSymbolicLinks: false` in monorepo discovery.
+
+### Fixed
+
+- Rejected unknown subcommands instead of falling through to `analyze`, switched to `program.parseAsync().catch(...)`, routed `logger.debug` to stderr, fixed `--quiet`/banner suppression for `semantic-graph --query`, and synced `showHelp()` options.
+- Fixed `outdated --format sarif`, scoped `@scope/pkg` script binaries, `supplyChainCheck` parent `resolved` leakage, PEP 503 Python name normalization, `coverage` 0–100 percentage scale in `htmlCoverageReporter`, `--package` pre-limit filtering in `hotspots`/`coverage`/`structure`, `[tool.ruff.lint]` detection, and `crossPackageImportCheck` overflow/negation rules.
+- Fixed `--replace-workflow` corrupt-manifest replacement and standalone exit code in `assess`, `diff --save-baseline` format/path flags, `preflight --head-ref`, `merge-risk` missing-ref reporting, fractional `--min-score` thresholds, case-insensitive `--fail-on`, `loadBaseline` validation, `review-gate` piped stdout drain, `file`/`simulate`/`impact` JSON error parity, and `prove`/`passport` contract validation.
+- Fixed `session.json`/`memory.json` nested-entry validation, `disableRules` recording in `doctor`/`watch`, `watch` debounced flush error handling, `NaN`/`Infinity` guards across console reporters, `file.ts` bounded reads, and MCP `preflight`/`assess`/`audit`/`reviewGate` validation.
+
 ## [5.2.1]
 
 2026-12-25 - "Multi-PR Baseframe Workflow Rollover"
