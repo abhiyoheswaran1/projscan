@@ -45,6 +45,7 @@ export interface ScoreSeverityBreakdown {
   count: number;
   weight: number;
   penalty: number;
+  cap?: number;
 }
 
 export interface ScoreCategoryBreakdown {

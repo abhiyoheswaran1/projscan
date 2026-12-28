@@ -4,6 +4,11 @@ import type { FileEntry, Issue } from '../types.js';
 import { buildImportGraph } from '../core/importGraph.js';
 import { detectWorkspaces } from '../core/monorepo.js';
 import { findDependencyLines } from '../utils/packageJsonLocator.js';
+import {
+  collectRequiredPeerDependencies,
+  extractCssImportPackages,
+  extractPostcssConfigPackages,
+} from './unusedDependencyContext.js';
 
 /**
  * Patterns for packages that are typically not imported directly from source
@@ -91,7 +96,7 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
   const isMonorepo = ws.kind !== 'none' && realWorkspaces.length > 0;
 
   if (!isMonorepo) {
-    return await checkOnePackage(rootPath, '', fullGraph, files);
+    return await checkOnePackage(rootPath, rootPath, '', fullGraph, files);
   }
 
   // Workspace-aware: check the root manifest (if any) AND each workspace package.
@@ -105,7 +110,7 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
     const rootFiles = files.filter(
       (f) => !claimedPrefixes.some((prefix) => f.relativePath.startsWith(prefix + '/')),
     );
-    issues.push(...(await checkOnePackage(rootPath, '', fullGraph, rootFiles)));
+    issues.push(...(await checkOnePackage(rootPath, rootPath, '', fullGraph, rootFiles)));
   }
 
   for (const wp of realWorkspaces) {
@@ -114,7 +119,9 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
     const wpFiles = files.filter(
       (f) => f.relativePath === wp.relativePath || f.relativePath.startsWith(prefix),
     );
-    issues.push(...(await checkOnePackage(pkgDir, wp.relativePath, fullGraph, wpFiles)));
+    issues.push(
+      ...(await checkOnePackage(pkgDir, rootPath, wp.relativePath, fullGraph, wpFiles)),
+    );
   }
 
   return issues;
@@ -133,6 +140,7 @@ export async function check(rootPath: string, files: FileEntry[]): Promise<Issue
  */
 async function checkOnePackage(
   packageDir: string,
+  rootPath: string,
   locationPrefix: string,
   fullGraph: Awaited<ReturnType<typeof buildImportGraph>>,
   scopedFiles: FileEntry[],
@@ -173,14 +181,25 @@ async function checkOnePackage(
   }
 
   const scriptUsedBinaries = extractScriptBinaries(pkg);
+  const postcssPackages = await extractPostcssConfigPackages(packageDir, pkg);
+  const cssPackages = await extractCssImportPackages(scopedFiles);
+  const directlyUsed = new Set<string>([...usedPackages, ...scriptUsedBinaries, ...postcssPackages, ...cssPackages]);
+  for (const name of allDeclared) {
+    if (isImplicitlyUsed(name)) directlyUsed.add(name);
+  }
+  const requiredPeers = await collectRequiredPeerDependencies(
+    packageDir,
+    rootPath,
+    allDeclared,
+    directlyUsed,
+  );
   const locations = await findDependencyLines(packageDir);
   const locationFile = locationPrefix ? `${locationPrefix}/package.json` : 'package.json';
   const unused: Issue[] = [];
 
   for (const name of allDeclared) {
-    if (usedPackages.has(name)) continue;
-    if (isImplicitlyUsed(name)) continue;
-    if (scriptUsedBinaries.has(name)) continue;
+    if (directlyUsed.has(name)) continue;
+    if (requiredPeers.has(name)) continue;
 
     const isDev = name in devDependencies;
     const line = locations?.lineOfDependency.get(name);

@@ -64,10 +64,10 @@ describe('consoleCiReporter', () => {
     const issues = Array.from({ length: 20 }, (_, index) =>
       makeIssue({ id: `info-${index}`, severity: 'info' }),
     );
-    const out = await capturePlain(() => reportCi(issues, 70, 'warning'));
+    const out = await capturePlain(() => reportCi(issues, 90, 'warning'));
 
     expect(out).toContain('PASS');
-    expect(out).toContain('(threshold: 70, failOn: warning)');
+    expect(out).toContain('(threshold: 90, failOn: warning)');
     expect(out).toContain('score is below threshold, but no warning-or-higher findings were found');
   });
 

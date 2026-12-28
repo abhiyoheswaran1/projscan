@@ -31,6 +31,12 @@ function severityParts(breakdown: ScoreBreakdown): string[] {
     .map((severity) => {
       const item = breakdown.bySeverity[severity];
       if (!item || item.count === 0) return null;
+      if (item.cap !== undefined) {
+        return `${severity}: ${item.count} = -${item.penalty} (capped at -${item.cap})`;
+      }
+      if (item.penalty !== item.count * item.weight) {
+        return `${severity}: ${item.count} = -${item.penalty}`;
+      }
       return `${severity}: ${item.count} x ${item.weight} = -${item.penalty}`;
     })
     .filter((part): part is string => Boolean(part));

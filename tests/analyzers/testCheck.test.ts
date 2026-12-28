@@ -95,4 +95,49 @@ describe('testCheck', () => {
     const issues = await check('/proj', files);
     expect(issues.find((i) => i.id === 'missing-test-framework')).toBeDefined();
   });
+
+  it('recognizes a real test script in package.json', async () => {
+    mockPackageJson({ scripts: { test: 'node scripts/run-tests.mjs' } });
+    const issues = await check('/proj', [makeFile('src/index.ts')]);
+    expect(issues).toEqual([]);
+  });
+
+  it('recognizes test:* scripts in package.json (baseframelabs.com repro)', async () => {
+    mockPackageJson({
+      scripts: {
+        'test:products': 'node scripts/test-products.mjs',
+        'test:feltmark': 'node scripts/test-feltmark.mjs',
+        'test:feltmark-hero': 'node scripts/test-feltmark-hero.mjs',
+      },
+    });
+    const issues = await check('/proj', [makeFile('src/index.ts')]);
+    expect(issues).toEqual([]);
+  });
+
+  it('ignores npm default placeholder and blank test scripts', async () => {
+    mockPackageJson({
+      scripts: { test: 'echo "Error: no test specified" && exit 1' },
+    });
+    const placeholder = await check('/proj', [makeFile('src/index.ts')]);
+    expect(placeholder.find((i) => i.id === 'missing-test-framework')).toBeDefined();
+
+    mockPackageJson({ scripts: { test: '   ' } });
+    const blank = await check('/proj', [makeFile('src/index.ts')]);
+    expect(blank.find((i) => i.id === 'missing-test-framework')).toBeDefined();
+  });
+
+  it.each([
+    ["import test from 'node:test';", 'esm default'],
+    ['import { describe, it } from "node:test";', 'esm named'],
+    ["const test = require('node:test');", 'cjs require'],
+    ["const t = await import('node:test');", 'dynamic import'],
+  ])('recognizes node:test usage (%s - %s) without a framework dep', async (snippet) => {
+    vi.mocked(fs.readFile).mockImplementation(async (p) => {
+      if (String(p).endsWith('package.json')) return JSON.stringify({});
+      if (String(p).endsWith('check.mjs')) return snippet;
+      return '';
+    });
+    const issues = await check('/proj', [makeFile('src/index.ts'), makeFile('tests/check.mjs')]);
+    expect(issues).toEqual([]);
+  });
 });

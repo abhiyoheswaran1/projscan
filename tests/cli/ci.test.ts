@@ -23,8 +23,8 @@ describe('ci output', () => {
       makeIssue({ id: `info-${index}`, severity: 'info' }),
     );
 
-    expect(evaluateCiGate(infoFindings, 70, 'warning')).toMatchObject({
-      score: 40,
+    expect(evaluateCiGate(infoFindings, 90, 'warning')).toMatchObject({
+      score: 85,
       pass: true,
       scorePass: false,
       failOn: 'warning',
@@ -35,7 +35,7 @@ describe('ci output', () => {
       scorePass: false,
       severityFloorMet: true,
     });
-    expect(evaluateCiGate(infoFindings, 70, 'info')).toMatchObject({
+    expect(evaluateCiGate(infoFindings, 90, 'info')).toMatchObject({
       pass: false,
       scorePass: false,
       severityFloorMet: true,

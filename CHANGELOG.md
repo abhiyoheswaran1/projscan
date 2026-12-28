@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [5.3.0]
+
+2026-12-28 - "Balanced Health Scoring, node:test Script Detection, and Next.js/Tailwind Dependency Accuracy"
+
+### Changed
+
+- **Balanced health scoring (Option A) with capped non-error penalties:**
+  - `error`: `-20` points each (uncapped).
+  - `warning`: `-10` points each, **capped at `-25` total**.
+  - `info`: `-3` points for the first finding of a rule family, `-1` per repeat of the same rule family, **capped at `-15` total**.
+  - Because `warning` + `info` penalties cap at `40` total (`25 + 15`), error-free repositories always score **`>= 60` (Grade D or better)** — **Grade F (`< 60`) is strictly reserved for projects with at least one error**.
+  - `scoreBreakdown.bySeverity` now includes an optional `cap` field when a severity penalty is capped, and console breakdown output clearly shows repeat dampening and active caps.
+  - **CI Score Migration Note:** If your CI uses `projscan ci --min-score <threshold>`, scores on repositories with many warnings or repeated `info` findings will rise (for example, 0 errors / 5 warnings / 85 infos moves from `0/F` to `60/D`). Review your `--min-score` thresholds if you rely on them to block warning-heavy PRs, or combine with `--fail-on warning`.
+
+### Fixed
+
+- **Test detection recognizes `test`/`test:*` scripts and `node:test`:** `src/analyzers/testCheck.ts` now treats non-empty `test` and `test:*` scripts in `package.json` (ignoring npm's default `"Error: no test specified"` placeholder) and direct `node:test` imports (`import`, `require`, dynamic `import()`) as valid test setups instead of emitting `missing-test-framework` or `no-test-files`.
+- **Unused dependency detection recognizes PostCSS plugins, CSS `@import`/`@plugin`, and required peer dependencies:** Added `src/analyzers/unusedDependencyContext.ts` to read PostCSS config plugins (`package.json#postcss`, `.postcssrc`, `.postcssrc.json`, and JS/TS `postcss.config.*` parsed statically via `@babel/parser`), CSS/SCSS/SASS/LESS/PCSS `@import` and `@plugin` package names (ignoring comments, relative paths, and URLs), and required (non-optional) `peerDependencies` of used packages (resolving local/hoisted `node_modules` with `package-lock.json` fallback). Fixes false positives on `react-dom`, `@tailwindcss/postcss`, and `tailwindcss` in Next.js + Tailwind v4 projects.
+
 ## [5.2.3]
 
 2026-12-28 - "String-Aware tsconfig JSONC Parser and Path-Alias Fix"

@@ -1,6 +1,6 @@
 # Website Update Prompt
 
-Use this prompt after `projscan@5.2.3`, GitHub tag `v5.2.3`, and MCP Registry
+Use this prompt after `projscan@5.3.0`, GitHub tag `v5.3.0`, and MCP Registry
 metadata go live. Do not publish these website changes before that release
 exists.
 
@@ -16,7 +16,7 @@ Do not edit:
 The website pulls changelog content from release data.
 
 ```text
-Update the projscan website for projscan 5.2.3.
+Update the projscan website for projscan 5.3.0.
 
 Pages to update:
 - https://www.baseframelabs.com/apps/projscan
@@ -27,10 +27,10 @@ Do not edit:
 The website pulls changelog content from release data.
 
 Release headline:
-5.2.3: String-aware tsconfig JSONC parser and path-alias fix
+5.3.0: Balanced health scoring, node:test script detection, and Next.js/Tailwind dependency accuracy
 
 Primary story:
-projscan 5.2.3 replaces the regex JSONC stripper in `javascriptProjectConfig.ts` with a string-aware parser so valid `tsconfig.json` / `jsconfig.json` path aliases (`"@/*"` + `"**/*.ts"`), URLs, and strings with trailing-comma-like text are never corrupted — fixing false `unused-exports` findings and zero-reachable `impact` reports on Next.js/TypeScript repos — and adds deduplicated `stderr` warnings for unparseable configs plus array `extends` support. Prior 5.2.2 hardening (WASM leak fix, CSP/XSS reporter hardening, MCP safety), multi-PR `--replace-workflow` (5.2.1), zero telemetry (5.2.0), metadata-only merge-gate artifacts, partial-verdict visibility, the Baseframe Verify suite (four verification tools plus TokenTrace), 51 MCP tools, component-aware import analysis, and published Node.js >= 18 runtime support continue unchanged.
+projscan 5.3.0 introduces balanced health scoring (`error: -20` uncapped, `warning: -10` capped at `-25`, `info: -3` first of rule family / `-1` repeat capped at `-15` so Grade F strictly requires errors), recognizes real `test`/`test:*` scripts and `node:test` imports in `testCheck`, and detects PostCSS config plugins, CSS `@import`/`@plugin` packages, and required peer dependencies (fixing false positives for `react-dom`, `@tailwindcss/postcss`, and `tailwindcss` in Next.js + Tailwind v4 repos). Prior string-aware tsconfig JSONC parsing (5.2.3), 28-pass hardening (5.2.2), multi-PR `--replace-workflow` (5.2.1), zero telemetry (5.2.0), metadata-only merge-gate artifacts, partial-verdict visibility, the Baseframe Verify suite (four verification tools plus TokenTrace), 51 MCP tools, component-aware import analysis, and published Node.js >= 18 runtime support continue unchanged.
 
 Above the fold:
 - Lead with: "ProjScan tells reviewers when to bootstrap, prove, or stop."
@@ -49,7 +49,7 @@ Above the fold:
 - Receipt command: `npx projscan prove --changed --contract .projscan/proof-contract.json --format markdown`
 - Keep Proof Cards nearby: `npx projscan assess --goal "make this repo safer to ship this week"`
 - Keep simulator nearby: `npx projscan simulate --plan "split bugHunt.ts into ranking, evidence, and output modules"`
-- Version: `5.2.3`
+- Version: `5.3.0`
 - MCP tools: `51 MCP tools`
 - MCP Registry name: `io.github.abhiyoheswaran1/projscan`
 - MCP Registry description: `Agent-first MCP. 11 AST adapters, 12 named languages, 51 tools, mission outcomes. Local.`
@@ -116,7 +116,7 @@ Short product description:
 projscan is the local proof layer for AI-assisted software engineering. Review Gate combines contract, passport, broker, receipt, replay, sufficiency, and recipe evidence into one reviewer-readiness decision. It shows whether review can proceed, which proof debt remains, who must review, which command to run next, and whether the agent must stop and recontract. ProjScan keeps source local, users need no ProjScan account or API key, and MCP returns evidence without executing proof commands.
 
 Acceptance checks:
-- Every current-version label reads `5.2.3`.
+- Every current-version label reads `5.3.0`.
 - MCP count reads `51 MCP tools`.
 - Overview and docs show `projscan review-gate --intent`, `projscan review-gate --contract`, `projscan review-gate --ci`, `projscan proof-broker --contract`, `projscan passport --intent`, `projscan guard --contract`, `projscan prove --intent`, `projscan prove --run`, `projscan prove --changed`, `projscan assess --goal`, and `projscan simulate --plan`.
 - Show Review Gate status, allow-review decision, proof debt, recontract guidance, required reviewers, artifact path, proof replay, Proof Sufficiency, guard status, and MCP non-execution.
