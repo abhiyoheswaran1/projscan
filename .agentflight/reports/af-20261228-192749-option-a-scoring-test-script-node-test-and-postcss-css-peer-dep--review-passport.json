@@ -1,0 +1,640 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentflight-review-passport",
+  "producer": {
+    "name": "agentflight",
+    "version": "0.16.6"
+  },
+  "generatedAt": "2026-12-28T19:28:15.242Z",
+  "session": {
+    "id": "af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-",
+    "task": "Option A scoring, test script/node:test, and PostCSS/CSS/peer dep detection (v5.3.0)",
+    "startedAt": "2026-12-28T19:27:49.541Z",
+    "branch": "feat/scoring-tests-and-unused-deps-v5-3-0",
+    "commit": "650ce6d",
+    "packageManager": "npm"
+  },
+  "readiness": {
+    "state": "ready_for_review",
+    "label": "Ready for review",
+    "reason": "Verification evidence matches the observed review risk.",
+    "nextAction": "Share the Review Passport and handoff packet for scoped review."
+  },
+  "summary": "Ready for review. 17 changed file(s), risk high, 5 verification run(s) passed, 0 failed, 0 proof gap(s).",
+  "changedFiles": [
+    ".github/mcp-registry/server.json",
+    "CHANGELOG.md",
+    "docs/WEBSITE-UPDATE-PROMPT.md",
+    "package-lock.json",
+    "package.json",
+    "src/analyzers/testCheck.ts",
+    "src/analyzers/unusedDependencyCheck.ts",
+    "src/analyzers/unusedDependencyContext.ts",
+    "src/reporters/scoreBreakdownReporter.ts",
+    "src/types/analysis.ts",
+    "src/utils/scoreCalculator.ts",
+    "tests/analyzers/testCheck.test.ts",
+    "tests/analyzers/unusedDependencyCheck.test.ts",
+    "tests/cli/ci.test.ts",
+    "tests/docs/proveDocs.test.ts",
+    "tests/reporters/consoleCiReporter.test.ts",
+    "tests/utils/scoreCalculator.test.ts"
+  ],
+  "risk": {
+    "level": "high",
+    "reasons": [
+      "Configuration or CI files changed.",
+      "Dependency or package metadata changed.",
+      "Application source files changed."
+    ],
+    "categories": [
+      {
+        "category": "config",
+        "files": [
+          ".github/mcp-registry/server.json"
+        ]
+      },
+      {
+        "category": "docs",
+        "files": [
+          "CHANGELOG.md",
+          "docs/WEBSITE-UPDATE-PROMPT.md"
+        ]
+      },
+      {
+        "category": "dependencies",
+        "files": [
+          "package-lock.json",
+          "package.json"
+        ]
+      },
+      {
+        "category": "source",
+        "files": [
+          "src/analyzers/testCheck.ts",
+          "src/analyzers/unusedDependencyCheck.ts",
+          "src/analyzers/unusedDependencyContext.ts",
+          "src/reporters/scoreBreakdownReporter.ts",
+          "src/types/analysis.ts",
+          "src/utils/scoreCalculator.ts"
+        ]
+      },
+      {
+        "category": "tests",
+        "files": [
+          "tests/analyzers/testCheck.test.ts",
+          "tests/analyzers/unusedDependencyCheck.test.ts",
+          "tests/cli/ci.test.ts",
+          "tests/docs/proveDocs.test.ts",
+          "tests/reporters/consoleCiReporter.test.ts",
+          "tests/utils/scoreCalculator.test.ts"
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "passed": 5,
+    "failed": 0,
+    "unresolvedFailed": 0,
+    "resolvedFailed": 0,
+    "runs": [
+      {
+        "command": "npm run typecheck",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-28T19:27:49.671Z",
+        "finishedAt": "2026-12-28T19:27:52.755Z",
+        "durationMs": 3084
+      },
+      {
+        "command": "npm run lint",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-28T19:27:53.013Z",
+        "finishedAt": "2026-12-28T19:28:00.947Z",
+        "durationMs": 7934
+      },
+      {
+        "command": "npm run build",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-28T19:28:01.193Z",
+        "finishedAt": "2026-12-28T19:28:05.484Z",
+        "durationMs": 4291
+      },
+      {
+        "command": "npx vitest run tests/utils/scoreCalculator.test.ts tests/analyzers/testCheck.test.ts tests/analyzers/unusedDependencyCheck.test.ts tests/cli/ci.test.ts tests/reporters/consoleCiReporter.test.ts tests/docs/proveDocs.test.ts",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-28T19:28:05.949Z",
+        "finishedAt": "2026-12-28T19:28:09.344Z",
+        "durationMs": 3395
+      },
+      {
+        "command": "node dist/cli/index.js ci --min-score 90",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-28T19:28:09.855Z",
+        "finishedAt": "2026-12-28T19:28:14.991Z",
+        "durationMs": 5136
+      }
+    ]
+  },
+  "proofGaps": [],
+  "reviewFocus": [
+    {
+      "rank": 1,
+      "path": ".github/mcp-registry/server.json",
+      "category": "config",
+      "proofStatus": "current",
+      "reasons": [
+        "configuration or CI path",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check build, CI, and runtime configuration impact first."
+    },
+    {
+      "rank": 2,
+      "path": "package-lock.json",
+      "category": "dependencies",
+      "proofStatus": "current",
+      "reasons": [
+        "dependency metadata changed",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check install/build impact and dependency risk first."
+    },
+    {
+      "rank": 3,
+      "path": "package.json",
+      "category": "dependencies",
+      "proofStatus": "current",
+      "reasons": [
+        "dependency metadata changed",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check install/build impact and dependency risk first."
+    },
+    {
+      "rank": 4,
+      "path": "src/analyzers/testCheck.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 5,
+      "path": "src/analyzers/unusedDependencyCheck.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 6,
+      "path": "src/analyzers/unusedDependencyContext.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 7,
+      "path": "src/reporters/scoreBreakdownReporter.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 8,
+      "path": "src/types/analysis.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 9,
+      "path": "src/utils/scoreCalculator.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 10,
+      "path": "tests/analyzers/testCheck.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 11,
+      "path": "tests/analyzers/unusedDependencyCheck.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 12,
+      "path": "tests/cli/ci.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 13,
+      "path": "tests/docs/proveDocs.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 14,
+      "path": "tests/reporters/consoleCiReporter.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 15,
+      "path": "tests/utils/scoreCalculator.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 16,
+      "path": "CHANGELOG.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    },
+    {
+      "rank": 17,
+      "path": "docs/WEBSITE-UPDATE-PROMPT.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    }
+  ],
+  "reviewQueue": [
+    {
+      "rank": 1,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Dependency review.",
+      "relatedFiles": [
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "rank": 2,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Configuration and CI review.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json"
+      ]
+    },
+    {
+      "rank": 3,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Documentation review.",
+      "relatedFiles": [
+        "CHANGELOG.md",
+        "docs/WEBSITE-UPDATE-PROMPT.md"
+      ]
+    },
+    {
+      "rank": 4,
+      "action": "inspect_file",
+      "label": "Inspect .github/mcp-registry/server.json",
+      "detail": "Check build, CI, and runtime configuration impact first.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json"
+      ]
+    },
+    {
+      "rank": 5,
+      "action": "inspect_file",
+      "label": "Inspect package-lock.json",
+      "detail": "Check install/build impact and dependency risk first.",
+      "relatedFiles": [
+        "package-lock.json"
+      ]
+    },
+    {
+      "rank": 6,
+      "action": "inspect_file",
+      "label": "Inspect package.json",
+      "detail": "Check install/build impact and dependency risk first.",
+      "relatedFiles": [
+        "package.json"
+      ]
+    }
+  ],
+  "reviewRoutes": [
+    {
+      "role": "maintainer",
+      "label": "Maintainer",
+      "status": "needs_review",
+      "summary": "Start with the highest-signal changed files and trust-state summary.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "role": "verification",
+      "label": "Verification",
+      "status": "clear",
+      "summary": "Recorded proof is current for the proof-relevant change.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "role": "security",
+      "label": "Security",
+      "status": "needs_review",
+      "summary": "Security-sensitive paths need focused manual inspection.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "role": "docs_dx",
+      "label": "Docs/DX",
+      "status": "needs_review",
+      "summary": "User-facing docs, examples, or command/report copy changed.",
+      "relatedFiles": [
+        "CHANGELOG.md",
+        "docs/WEBSITE-UPDATE-PROMPT.md"
+      ]
+    },
+    {
+      "role": "release",
+      "label": "Release",
+      "status": "needs_review",
+      "summary": "Release-facing metadata or review acceptance needs manual signoff.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "CHANGELOG.md",
+        "package-lock.json",
+        "package.json"
+      ]
+    }
+  ],
+  "trustDelta": {
+    "summary": "Ready for review; manual review remains.",
+    "items": [
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Dependency review.",
+        "relatedFiles": [
+          "package-lock.json",
+          "package.json"
+        ]
+      },
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Configuration and CI review.",
+        "relatedFiles": [
+          ".github/mcp-registry/server.json"
+        ]
+      },
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Documentation review.",
+        "relatedFiles": [
+          "CHANGELOG.md",
+          "docs/WEBSITE-UPDATE-PROMPT.md"
+        ]
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "kind": "passport-json",
+      "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--review-passport.json"
+    },
+    {
+      "kind": "passport-markdown",
+      "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--review-passport.md"
+    },
+    {
+      "kind": "handoff",
+      "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--handoff.md"
+    },
+    {
+      "kind": "report",
+      "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--proof.md"
+    },
+    {
+      "kind": "replay",
+      "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--replay.html"
+    },
+    {
+      "kind": "resume",
+      "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--resume.md"
+    },
+    {
+      "kind": "baseframe-result",
+      "path": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/agentflight-result.json"
+    }
+  ],
+  "integrity": {
+    "hashAlgorithm": "sha256",
+    "inputs": [
+      {
+        "kind": "session",
+        "sha256": "02a3e536bafd27463d34b3837d9e1c92f0e0c5aa2cdf80a535880068f49d540a"
+      },
+      {
+        "kind": "changed-files",
+        "sha256": "45f63f94ce45b1b0d3452da6f0c617fd039885b08790a69e83335babf4cba7b8"
+      },
+      {
+        "kind": "verification",
+        "sha256": "9420c92fe28432444db628c5449bfa11a34e13f34983e4db16adad74e478d342"
+      },
+      {
+        "kind": "review",
+        "sha256": "8cf51250defa8279f68a7a6d6e1edf7efd411f808a5f9625b282c19b43532beb"
+      },
+      {
+        "kind": "baseframe",
+        "sha256": "3764fc6b839c2711cc2ef0f0f221de705be85a391d3f1fd1c3b31275499fb90a"
+      },
+      {
+        "kind": "artifacts",
+        "sha256": "a4f7fbcd06e5142d50c366ff62b292019ca54d414e3c0e45f69db1beb99c54fc"
+      }
+    ],
+    "fingerprintHash": "93ae3ce7d85658bbcb241386e7dbe2520416ae78e40942d1321b4b4e0f043939"
+  },
+  "baseframe": {
+    "taskId": "projscan-scoring-tests-deps-5-3-0",
+    "readiness": "ready_for_review",
+    "resultPath": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/agentflight-result.json",
+    "gates": [
+      {
+        "gateId": "VG-1",
+        "command": "npm run typecheck",
+        "status": "passed",
+        "verificationRunId": "verification-1"
+      },
+      {
+        "gateId": "VG-2",
+        "command": "npm run lint",
+        "status": "passed",
+        "verificationRunId": "verification-2"
+      },
+      {
+        "gateId": "VG-3",
+        "command": "npm run build",
+        "status": "passed",
+        "verificationRunId": "verification-3"
+      },
+      {
+        "gateId": "VG-4",
+        "command": "npx vitest run tests/utils/scoreCalculator.test.ts tests/analyzers/testCheck.test.ts tests/analyzers/unusedDependencyCheck.test.ts tests/cli/ci.test.ts tests/reporters/consoleCiReporter.test.ts tests/docs/proveDocs.test.ts",
+        "status": "passed",
+        "verificationRunId": "verification-4"
+      },
+      {
+        "gateId": "VG-5",
+        "command": "node dist/cli/index.js ci --min-score 90",
+        "status": "passed",
+        "verificationRunId": "verification-5"
+      },
+      {
+        "gateId": "VG-6",
+        "command": "projscan file src/core/prove.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-7",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/prove.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-8",
+        "command": "projscan quality-scorecard --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-9",
+        "command": "projscan file src/core/feedback.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-10",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/feedback.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-11",
+        "command": "projscan file src/core/issueEngine.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-12",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/issueEngine.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-13",
+        "command": "projscan file src/cli/index.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-14",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/index.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-15",
+        "command": "projscan file src/cli/_shared.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-16",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-17",
+        "command": "projscan assess --mode fix-first --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-18",
+        "command": "projscan preflight --mode before_commit --format json",
+        "status": "skipped"
+      }
+    ],
+    "scopeDrift": []
+  }
+}
