@@ -1,17 +1,17 @@
 {
-  "id": "af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3",
+  "id": "af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-",
   "task": {
-    "title": "Fix string-aware JSONC tsconfig parser (v5.2.3)"
+    "title": "Option A scoring, test script/node:test, and PostCSS/CSS/peer dep detection (v5.3.0)"
   },
-  "startedAt": "2026-12-28T11:35:23.368Z",
+  "startedAt": "2026-12-28T19:27:49.541Z",
   "repoRoot": "/Users/abhi/Local dev folder/dev tools/projscan",
   "git": {
-    "branch": "fix/tsconfig-jsonc-parser",
-    "commit": "59300e5",
+    "branch": "feat/scoring-tests-and-unused-deps-v5-3-0",
+    "commit": "650ce6d",
     "dirty": true,
     "changedFiles": [
-      ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/agentloopkit-task.json",
-      ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/projscan-assessment.json"
+      ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/agentloopkit-task.json",
+      ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/projscan-assessment.json"
     ]
   },
   "packageManager": "npm",
@@ -19,24 +19,24 @@
     "npm run typecheck",
     "npm run lint",
     "npm run build",
-    "npx vitest run tests/core/javascriptProjectConfig.test.ts tests/cli/impact.test.ts tests/docs/proveDocs.test.ts",
+    "npx vitest run tests/utils/scoreCalculator.test.ts tests/analyzers/testCheck.test.ts tests/analyzers/unusedDependencyCheck.test.ts tests/cli/ci.test.ts tests/reporters/consoleCiReporter.test.ts tests/docs/proveDocs.test.ts",
     "node dist/cli/index.js ci --min-score 90"
   ],
   "verificationRuns": [
     {
       "command": "npm run typecheck",
-      "startedAt": "2026-12-28T11:35:31.947Z",
-      "finishedAt": "2026-12-28T11:35:34.818Z",
-      "durationMs": 2871,
+      "startedAt": "2026-12-28T19:27:49.671Z",
+      "finishedAt": "2026-12-28T19:27:52.755Z",
+      "durationMs": 3084,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-1.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-1.stderr.txt",
-      "outputExcerpt": "> projscan@5.2.3 typecheck\n> tsc --noEmit",
+      "stdoutPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-1.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-1.stderr.txt",
+      "outputExcerpt": "> projscan@5.3.0 typecheck\n> tsc --noEmit",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-28T11:35:34.818Z",
-        "gitCommit": "59300e5",
+        "capturedAt": "2026-12-28T19:27:52.755Z",
+        "gitCommit": "650ce6d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -44,10 +44,18 @@
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "package-lock.json",
           "package.json",
-          "src/core/languages/javascriptProjectConfig.ts",
-          "tests/cli/impact.test.ts",
-          "tests/core/javascriptProjectConfig.test.ts",
-          "tests/docs/proveDocs.test.ts"
+          "src/analyzers/testCheck.ts",
+          "src/analyzers/unusedDependencyCheck.ts",
+          "src/analyzers/unusedDependencyContext.ts",
+          "src/reporters/scoreBreakdownReporter.ts",
+          "src/types/analysis.ts",
+          "src/utils/scoreCalculator.ts",
+          "tests/analyzers/testCheck.test.ts",
+          "tests/analyzers/unusedDependencyCheck.test.ts",
+          "tests/cli/ci.test.ts",
+          "tests/docs/proveDocs.test.ts",
+          "tests/reporters/consoleCiReporter.test.ts",
+          "tests/utils/scoreCalculator.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -55,74 +63,122 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "98ebff6a3bbe6403a033b4059b9db623062eeb070241da6c28a90eb9e3bb7e00"
+            "sha256": "d1a6ce72110ad06d682d4c0f075862325757b3edccdf5185128fb1f8a0e706d6"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 174847,
-            "sha256": "0ae71dcc8940544ceed5312598fd6cd6f2044e100baa4dc97b60a0f2d467faf5"
+            "size": 177161,
+            "sha256": "bb861259e589b243102a8e20d5a8078316e045bbd42fe50604229f99a9b0729a"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10981,
-            "sha256": "288e3722b4957c63f9f9103cc64a66aedc83e5bb0e2f0d78ef28a1e8a787b38f"
+            "size": 11061,
+            "sha256": "91f2f77e4e2fc9b19d085551654dcdbc4d9a28c4b17654d575135713cbb4dfc1"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "7ada2de593e2c68496bd6fa612ae6029760c159a8b503a2c1600b8382ffac2c0"
+            "sha256": "10319ff979d976cee6ee3ebdba19c26082abdd4e2c1a168e0867860216392b2f"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "9fc6c2f34d754821f706040b7d9548a225d7cdc16cc87854c96024e2668965f5"
+            "sha256": "59d0f3e58b279149c6044ed146a696ac2f73ab7915b6fd5c4411280731d00eb0"
           },
           {
-            "path": "src/core/languages/javascriptProjectConfig.ts",
+            "path": "src/analyzers/testCheck.ts",
             "state": "present",
-            "size": 21454,
-            "sha256": "dbe17f9a92045bce9fa489c7b0c84934d39093a65d00fed864a83227464e2226"
+            "size": 4324,
+            "sha256": "2bf1ed880ed045d3b8d5d92458cec3342504a99f26ad83deeec438f73c581a74"
           },
           {
-            "path": "tests/cli/impact.test.ts",
+            "path": "src/analyzers/unusedDependencyCheck.ts",
             "state": "present",
-            "size": 7528,
-            "sha256": "1bf65ee48d23085b230aa0899e3351ddb12e40f2bed3cf3cd160db78b1a9e3f2"
+            "size": 8816,
+            "sha256": "4ade3a838fcc871fe395a7da587248b35201f784abbdb7836e8b60d6cfd97ff0"
           },
           {
-            "path": "tests/core/javascriptProjectConfig.test.ts",
+            "path": "src/analyzers/unusedDependencyContext.ts",
             "state": "present",
-            "size": 12066,
-            "sha256": "53b59275516f3e442c73844cbcdb12457a7a796fd02507747ef1f1383667c77e"
+            "size": 11569,
+            "sha256": "5b35b85c9e064f575a0ddc8f4c100485b25f38bb7667fbbf0784112ab82e8c83"
+          },
+          {
+            "path": "src/reporters/scoreBreakdownReporter.ts",
+            "state": "present",
+            "size": 1461,
+            "sha256": "2fd1580042a1224284783fc1e77e91ae1da8ad057f5c7d8cd7a0d70fd4e59bb0"
+          },
+          {
+            "path": "src/types/analysis.ts",
+            "state": "present",
+            "size": 1379,
+            "sha256": "4a4a1b52ac5aa79fa9e48debb1200bdd6a6678c2c1c882606056c185d2a3bc39"
+          },
+          {
+            "path": "src/utils/scoreCalculator.ts",
+            "state": "present",
+            "size": 5536,
+            "sha256": "2a497e5edc5d6a518040f2f5b9c062633e0dd588f8b975b749ed144c43efd29b"
+          },
+          {
+            "path": "tests/analyzers/testCheck.test.ts",
+            "state": "present",
+            "size": 5767,
+            "sha256": "f1422b81cb1976abbbc3acbf32f33b6c13eeca57a5e3561fa661b5db58df6da8"
+          },
+          {
+            "path": "tests/analyzers/unusedDependencyCheck.test.ts",
+            "state": "present",
+            "size": 13811,
+            "sha256": "17efdc1ba3434db62bad4e0c4eaea3dda6dc14a74473e651e175751e3030ff4e"
+          },
+          {
+            "path": "tests/cli/ci.test.ts",
+            "state": "present",
+            "size": 9004,
+            "sha256": "1359ab1369b0d3c9cc9bca3d679119d4626ca1ef89be9b96e40b81385cdbacd4"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7749,
-            "sha256": "ac1c9ea3703f67174cf3612a487f37fd8ac840256c7963e78acf5e3120505001"
+            "size": 7789,
+            "sha256": "7b3d493e054c27414de59df36e97b86d3448fdaec14cdc4659e6823aeb166166"
+          },
+          {
+            "path": "tests/reporters/consoleCiReporter.test.ts",
+            "state": "present",
+            "size": 5790,
+            "sha256": "5eacc64ee4a73c8adb22668dbbc6d27c5f2c8766c731af2bc8787323a04804d9"
+          },
+          {
+            "path": "tests/utils/scoreCalculator.test.ts",
+            "state": "present",
+            "size": 10782,
+            "sha256": "551bc7ed45798d6a3e630cdd84f9a554c27fa1ae27c9ab756930febcd3ccb9bb"
           }
         ],
-        "fingerprintHash": "7eba033a9caf31abe8a009844e106b0c7af8aae5d7ea2fa5fb69a17a3b89d33d"
+        "fingerprintHash": "e5bc449c8ceaa20d3e5f0313ec0c5bbef5314d16c921c4489277ac27bb4d0806"
       }
     },
     {
       "command": "npm run lint",
-      "startedAt": "2026-12-28T11:35:35.054Z",
-      "finishedAt": "2026-12-28T11:35:38.617Z",
-      "durationMs": 3563,
+      "startedAt": "2026-12-28T19:27:53.013Z",
+      "finishedAt": "2026-12-28T19:28:00.947Z",
+      "durationMs": 7934,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-2.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-2.stderr.txt",
-      "outputExcerpt": "> projscan@5.2.3 lint\n> eslint src/",
+      "stdoutPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-2.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-2.stderr.txt",
+      "outputExcerpt": "> projscan@5.3.0 lint\n> eslint src/",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-28T11:35:38.617Z",
-        "gitCommit": "59300e5",
+        "capturedAt": "2026-12-28T19:28:00.947Z",
+        "gitCommit": "650ce6d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -130,10 +186,18 @@
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "package-lock.json",
           "package.json",
-          "src/core/languages/javascriptProjectConfig.ts",
-          "tests/cli/impact.test.ts",
-          "tests/core/javascriptProjectConfig.test.ts",
-          "tests/docs/proveDocs.test.ts"
+          "src/analyzers/testCheck.ts",
+          "src/analyzers/unusedDependencyCheck.ts",
+          "src/analyzers/unusedDependencyContext.ts",
+          "src/reporters/scoreBreakdownReporter.ts",
+          "src/types/analysis.ts",
+          "src/utils/scoreCalculator.ts",
+          "tests/analyzers/testCheck.test.ts",
+          "tests/analyzers/unusedDependencyCheck.test.ts",
+          "tests/cli/ci.test.ts",
+          "tests/docs/proveDocs.test.ts",
+          "tests/reporters/consoleCiReporter.test.ts",
+          "tests/utils/scoreCalculator.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -141,74 +205,122 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "98ebff6a3bbe6403a033b4059b9db623062eeb070241da6c28a90eb9e3bb7e00"
+            "sha256": "d1a6ce72110ad06d682d4c0f075862325757b3edccdf5185128fb1f8a0e706d6"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 174847,
-            "sha256": "0ae71dcc8940544ceed5312598fd6cd6f2044e100baa4dc97b60a0f2d467faf5"
+            "size": 177161,
+            "sha256": "bb861259e589b243102a8e20d5a8078316e045bbd42fe50604229f99a9b0729a"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10981,
-            "sha256": "288e3722b4957c63f9f9103cc64a66aedc83e5bb0e2f0d78ef28a1e8a787b38f"
+            "size": 11061,
+            "sha256": "91f2f77e4e2fc9b19d085551654dcdbc4d9a28c4b17654d575135713cbb4dfc1"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "7ada2de593e2c68496bd6fa612ae6029760c159a8b503a2c1600b8382ffac2c0"
+            "sha256": "10319ff979d976cee6ee3ebdba19c26082abdd4e2c1a168e0867860216392b2f"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "9fc6c2f34d754821f706040b7d9548a225d7cdc16cc87854c96024e2668965f5"
+            "sha256": "59d0f3e58b279149c6044ed146a696ac2f73ab7915b6fd5c4411280731d00eb0"
           },
           {
-            "path": "src/core/languages/javascriptProjectConfig.ts",
+            "path": "src/analyzers/testCheck.ts",
             "state": "present",
-            "size": 21454,
-            "sha256": "dbe17f9a92045bce9fa489c7b0c84934d39093a65d00fed864a83227464e2226"
+            "size": 4324,
+            "sha256": "2bf1ed880ed045d3b8d5d92458cec3342504a99f26ad83deeec438f73c581a74"
           },
           {
-            "path": "tests/cli/impact.test.ts",
+            "path": "src/analyzers/unusedDependencyCheck.ts",
             "state": "present",
-            "size": 7528,
-            "sha256": "1bf65ee48d23085b230aa0899e3351ddb12e40f2bed3cf3cd160db78b1a9e3f2"
+            "size": 8816,
+            "sha256": "4ade3a838fcc871fe395a7da587248b35201f784abbdb7836e8b60d6cfd97ff0"
           },
           {
-            "path": "tests/core/javascriptProjectConfig.test.ts",
+            "path": "src/analyzers/unusedDependencyContext.ts",
             "state": "present",
-            "size": 12066,
-            "sha256": "53b59275516f3e442c73844cbcdb12457a7a796fd02507747ef1f1383667c77e"
+            "size": 11569,
+            "sha256": "5b35b85c9e064f575a0ddc8f4c100485b25f38bb7667fbbf0784112ab82e8c83"
+          },
+          {
+            "path": "src/reporters/scoreBreakdownReporter.ts",
+            "state": "present",
+            "size": 1461,
+            "sha256": "2fd1580042a1224284783fc1e77e91ae1da8ad057f5c7d8cd7a0d70fd4e59bb0"
+          },
+          {
+            "path": "src/types/analysis.ts",
+            "state": "present",
+            "size": 1379,
+            "sha256": "4a4a1b52ac5aa79fa9e48debb1200bdd6a6678c2c1c882606056c185d2a3bc39"
+          },
+          {
+            "path": "src/utils/scoreCalculator.ts",
+            "state": "present",
+            "size": 5536,
+            "sha256": "2a497e5edc5d6a518040f2f5b9c062633e0dd588f8b975b749ed144c43efd29b"
+          },
+          {
+            "path": "tests/analyzers/testCheck.test.ts",
+            "state": "present",
+            "size": 5767,
+            "sha256": "f1422b81cb1976abbbc3acbf32f33b6c13eeca57a5e3561fa661b5db58df6da8"
+          },
+          {
+            "path": "tests/analyzers/unusedDependencyCheck.test.ts",
+            "state": "present",
+            "size": 13811,
+            "sha256": "17efdc1ba3434db62bad4e0c4eaea3dda6dc14a74473e651e175751e3030ff4e"
+          },
+          {
+            "path": "tests/cli/ci.test.ts",
+            "state": "present",
+            "size": 9004,
+            "sha256": "1359ab1369b0d3c9cc9bca3d679119d4626ca1ef89be9b96e40b81385cdbacd4"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7749,
-            "sha256": "ac1c9ea3703f67174cf3612a487f37fd8ac840256c7963e78acf5e3120505001"
+            "size": 7789,
+            "sha256": "7b3d493e054c27414de59df36e97b86d3448fdaec14cdc4659e6823aeb166166"
+          },
+          {
+            "path": "tests/reporters/consoleCiReporter.test.ts",
+            "state": "present",
+            "size": 5790,
+            "sha256": "5eacc64ee4a73c8adb22668dbbc6d27c5f2c8766c731af2bc8787323a04804d9"
+          },
+          {
+            "path": "tests/utils/scoreCalculator.test.ts",
+            "state": "present",
+            "size": 10782,
+            "sha256": "551bc7ed45798d6a3e630cdd84f9a554c27fa1ae27c9ab756930febcd3ccb9bb"
           }
         ],
-        "fingerprintHash": "7eba033a9caf31abe8a009844e106b0c7af8aae5d7ea2fa5fb69a17a3b89d33d"
+        "fingerprintHash": "e5bc449c8ceaa20d3e5f0313ec0c5bbef5314d16c921c4489277ac27bb4d0806"
       }
     },
     {
       "command": "npm run build",
-      "startedAt": "2026-12-28T11:35:38.862Z",
-      "finishedAt": "2026-12-28T11:35:43.001Z",
-      "durationMs": 4139,
+      "startedAt": "2026-12-28T19:28:01.193Z",
+      "finishedAt": "2026-12-28T19:28:05.484Z",
+      "durationMs": 4291,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-3.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-3.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-3.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-3.stderr.txt",
       "outputExcerpt": "copied web-tree-sitter.wasm (192.2 KB)\ncopied tree-sitter-python.wasm (447.2 KB)\ncopied tree-sitter-go.wasm (212.1 KB)\ncopied tree-sitter-java.wasm (404.9 KB)\ncopied tree-sitter-ruby.wasm (2057.0 KB)\ncopied tree-sitter-rust.wasm (1076.7 KB)\ncopied tree-sitter-php.wasm (785.2 KB)\ncopied tree-sitter-c_sharp.wasm (5225.2 KB)\ncopied tree-sitter-kotlin.wasm (3958.3 KB)\ncopied tree-sitter-swift.wasm (3660.8 KB)\ncopied tree-sitter-cpp.wasm (3354.4 KB)\ngenerated tool-manifest.json (51 tools, 65.9 KB)",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-28T11:35:43.001Z",
-        "gitCommit": "59300e5",
+        "capturedAt": "2026-12-28T19:28:05.484Z",
+        "gitCommit": "650ce6d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -216,10 +328,18 @@
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "package-lock.json",
           "package.json",
-          "src/core/languages/javascriptProjectConfig.ts",
-          "tests/cli/impact.test.ts",
-          "tests/core/javascriptProjectConfig.test.ts",
-          "tests/docs/proveDocs.test.ts"
+          "src/analyzers/testCheck.ts",
+          "src/analyzers/unusedDependencyCheck.ts",
+          "src/analyzers/unusedDependencyContext.ts",
+          "src/reporters/scoreBreakdownReporter.ts",
+          "src/types/analysis.ts",
+          "src/utils/scoreCalculator.ts",
+          "tests/analyzers/testCheck.test.ts",
+          "tests/analyzers/unusedDependencyCheck.test.ts",
+          "tests/cli/ci.test.ts",
+          "tests/docs/proveDocs.test.ts",
+          "tests/reporters/consoleCiReporter.test.ts",
+          "tests/utils/scoreCalculator.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -227,74 +347,122 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "98ebff6a3bbe6403a033b4059b9db623062eeb070241da6c28a90eb9e3bb7e00"
+            "sha256": "d1a6ce72110ad06d682d4c0f075862325757b3edccdf5185128fb1f8a0e706d6"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 174847,
-            "sha256": "0ae71dcc8940544ceed5312598fd6cd6f2044e100baa4dc97b60a0f2d467faf5"
+            "size": 177161,
+            "sha256": "bb861259e589b243102a8e20d5a8078316e045bbd42fe50604229f99a9b0729a"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10981,
-            "sha256": "288e3722b4957c63f9f9103cc64a66aedc83e5bb0e2f0d78ef28a1e8a787b38f"
+            "size": 11061,
+            "sha256": "91f2f77e4e2fc9b19d085551654dcdbc4d9a28c4b17654d575135713cbb4dfc1"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "7ada2de593e2c68496bd6fa612ae6029760c159a8b503a2c1600b8382ffac2c0"
+            "sha256": "10319ff979d976cee6ee3ebdba19c26082abdd4e2c1a168e0867860216392b2f"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "9fc6c2f34d754821f706040b7d9548a225d7cdc16cc87854c96024e2668965f5"
+            "sha256": "59d0f3e58b279149c6044ed146a696ac2f73ab7915b6fd5c4411280731d00eb0"
           },
           {
-            "path": "src/core/languages/javascriptProjectConfig.ts",
+            "path": "src/analyzers/testCheck.ts",
             "state": "present",
-            "size": 21454,
-            "sha256": "dbe17f9a92045bce9fa489c7b0c84934d39093a65d00fed864a83227464e2226"
+            "size": 4324,
+            "sha256": "2bf1ed880ed045d3b8d5d92458cec3342504a99f26ad83deeec438f73c581a74"
           },
           {
-            "path": "tests/cli/impact.test.ts",
+            "path": "src/analyzers/unusedDependencyCheck.ts",
             "state": "present",
-            "size": 7528,
-            "sha256": "1bf65ee48d23085b230aa0899e3351ddb12e40f2bed3cf3cd160db78b1a9e3f2"
+            "size": 8816,
+            "sha256": "4ade3a838fcc871fe395a7da587248b35201f784abbdb7836e8b60d6cfd97ff0"
           },
           {
-            "path": "tests/core/javascriptProjectConfig.test.ts",
+            "path": "src/analyzers/unusedDependencyContext.ts",
             "state": "present",
-            "size": 12066,
-            "sha256": "53b59275516f3e442c73844cbcdb12457a7a796fd02507747ef1f1383667c77e"
+            "size": 11569,
+            "sha256": "5b35b85c9e064f575a0ddc8f4c100485b25f38bb7667fbbf0784112ab82e8c83"
+          },
+          {
+            "path": "src/reporters/scoreBreakdownReporter.ts",
+            "state": "present",
+            "size": 1461,
+            "sha256": "2fd1580042a1224284783fc1e77e91ae1da8ad057f5c7d8cd7a0d70fd4e59bb0"
+          },
+          {
+            "path": "src/types/analysis.ts",
+            "state": "present",
+            "size": 1379,
+            "sha256": "4a4a1b52ac5aa79fa9e48debb1200bdd6a6678c2c1c882606056c185d2a3bc39"
+          },
+          {
+            "path": "src/utils/scoreCalculator.ts",
+            "state": "present",
+            "size": 5536,
+            "sha256": "2a497e5edc5d6a518040f2f5b9c062633e0dd588f8b975b749ed144c43efd29b"
+          },
+          {
+            "path": "tests/analyzers/testCheck.test.ts",
+            "state": "present",
+            "size": 5767,
+            "sha256": "f1422b81cb1976abbbc3acbf32f33b6c13eeca57a5e3561fa661b5db58df6da8"
+          },
+          {
+            "path": "tests/analyzers/unusedDependencyCheck.test.ts",
+            "state": "present",
+            "size": 13811,
+            "sha256": "17efdc1ba3434db62bad4e0c4eaea3dda6dc14a74473e651e175751e3030ff4e"
+          },
+          {
+            "path": "tests/cli/ci.test.ts",
+            "state": "present",
+            "size": 9004,
+            "sha256": "1359ab1369b0d3c9cc9bca3d679119d4626ca1ef89be9b96e40b81385cdbacd4"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7749,
-            "sha256": "ac1c9ea3703f67174cf3612a487f37fd8ac840256c7963e78acf5e3120505001"
+            "size": 7789,
+            "sha256": "7b3d493e054c27414de59df36e97b86d3448fdaec14cdc4659e6823aeb166166"
+          },
+          {
+            "path": "tests/reporters/consoleCiReporter.test.ts",
+            "state": "present",
+            "size": 5790,
+            "sha256": "5eacc64ee4a73c8adb22668dbbc6d27c5f2c8766c731af2bc8787323a04804d9"
+          },
+          {
+            "path": "tests/utils/scoreCalculator.test.ts",
+            "state": "present",
+            "size": 10782,
+            "sha256": "551bc7ed45798d6a3e630cdd84f9a554c27fa1ae27c9ab756930febcd3ccb9bb"
           }
         ],
-        "fingerprintHash": "7eba033a9caf31abe8a009844e106b0c7af8aae5d7ea2fa5fb69a17a3b89d33d"
+        "fingerprintHash": "e5bc449c8ceaa20d3e5f0313ec0c5bbef5314d16c921c4489277ac27bb4d0806"
       }
     },
     {
-      "command": "npx vitest run tests/core/javascriptProjectConfig.test.ts tests/cli/impact.test.ts tests/docs/proveDocs.test.ts",
-      "startedAt": "2026-12-28T11:35:43.238Z",
-      "finishedAt": "2026-12-28T11:35:50.230Z",
-      "durationMs": 6992,
+      "command": "npx vitest run tests/utils/scoreCalculator.test.ts tests/analyzers/testCheck.test.ts tests/analyzers/unusedDependencyCheck.test.ts tests/cli/ci.test.ts tests/reporters/consoleCiReporter.test.ts tests/docs/proveDocs.test.ts",
+      "startedAt": "2026-12-28T19:28:05.949Z",
+      "finishedAt": "2026-12-28T19:28:09.344Z",
+      "durationMs": 3395,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-4.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-4.stderr.txt",
-      "outputExcerpt": " ✓ tests/cli/impact.test.ts (13 tests) 5932ms\n   ✓ impact reports file target across json, markdown, html, and console formats  1366ms\n   ✓ impact normalizes ./-prefixed repo-relative file paths  324ms\n   ✓ impact reports symbol target and honors --max-distance  656ms\n   ✓ impact returns unavailable json with exit code 1 for missing.ts  350ms\n   ✓ impact returns unavailable json with exit code 1 for ../outside.ts  413ms\n   ✓ impact returns unavailable json with exit code 1 for /etc/passwd  340ms\n   ✓ impact finds importers through tsconfig @/* path aliases when include globs are present  701ms\n   ✓ doctor keeps stdout valid JSON and warns on stderr for malformed tsconfig.json  354ms\n\n Test Files  3 passed (3)\n      Tests  28 passed (28)\n   Start at  12:35:44\n   Duration  6.10s (transform 263ms, setup 0ms, import 362ms, tests 6.00s, environment 0ms)",
+      "stdoutPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-4.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-4.stderr.txt",
+      "outputExcerpt": "\n ✓ tests/analyzers/unusedDependencyCheck.test.ts (18 tests) 112ms\n ✓ tests/utils/scoreCalculator.test.ts (13 tests) 13ms\n ✓ tests/docs/proveDocs.test.ts (1 test) 8ms\n ✓ tests/analyzers/testCheck.test.ts (14 tests) 5ms\n ✓ tests/reporters/consoleCiReporter.test.ts (9 tests) 5ms\n ✓ tests/cli/ci.test.ts (8 tests) 2515ms\n     ✓ enforces --min-score 0 without falling back to 70 and rejects non-numeric values  1512ms\n     ✓ handles --fail-on normalization and exact score boundary in CLI  998ms\n\n Test Files  6 passed (6)\n      Tests  63 passed (63)\n   Start at  20:28:06\n   Duration  2.76s (transform 415ms, setup 0ms, import 608ms, tests 2.66s, environment 0ms)",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-28T11:35:50.230Z",
-        "gitCommit": "59300e5",
+        "capturedAt": "2026-12-28T19:28:09.344Z",
+        "gitCommit": "650ce6d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -302,10 +470,18 @@
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "package-lock.json",
           "package.json",
-          "src/core/languages/javascriptProjectConfig.ts",
-          "tests/cli/impact.test.ts",
-          "tests/core/javascriptProjectConfig.test.ts",
-          "tests/docs/proveDocs.test.ts"
+          "src/analyzers/testCheck.ts",
+          "src/analyzers/unusedDependencyCheck.ts",
+          "src/analyzers/unusedDependencyContext.ts",
+          "src/reporters/scoreBreakdownReporter.ts",
+          "src/types/analysis.ts",
+          "src/utils/scoreCalculator.ts",
+          "tests/analyzers/testCheck.test.ts",
+          "tests/analyzers/unusedDependencyCheck.test.ts",
+          "tests/cli/ci.test.ts",
+          "tests/docs/proveDocs.test.ts",
+          "tests/reporters/consoleCiReporter.test.ts",
+          "tests/utils/scoreCalculator.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -313,74 +489,122 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "98ebff6a3bbe6403a033b4059b9db623062eeb070241da6c28a90eb9e3bb7e00"
+            "sha256": "d1a6ce72110ad06d682d4c0f075862325757b3edccdf5185128fb1f8a0e706d6"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 174847,
-            "sha256": "0ae71dcc8940544ceed5312598fd6cd6f2044e100baa4dc97b60a0f2d467faf5"
+            "size": 177161,
+            "sha256": "bb861259e589b243102a8e20d5a8078316e045bbd42fe50604229f99a9b0729a"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10981,
-            "sha256": "288e3722b4957c63f9f9103cc64a66aedc83e5bb0e2f0d78ef28a1e8a787b38f"
+            "size": 11061,
+            "sha256": "91f2f77e4e2fc9b19d085551654dcdbc4d9a28c4b17654d575135713cbb4dfc1"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "7ada2de593e2c68496bd6fa612ae6029760c159a8b503a2c1600b8382ffac2c0"
+            "sha256": "10319ff979d976cee6ee3ebdba19c26082abdd4e2c1a168e0867860216392b2f"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "9fc6c2f34d754821f706040b7d9548a225d7cdc16cc87854c96024e2668965f5"
+            "sha256": "59d0f3e58b279149c6044ed146a696ac2f73ab7915b6fd5c4411280731d00eb0"
           },
           {
-            "path": "src/core/languages/javascriptProjectConfig.ts",
+            "path": "src/analyzers/testCheck.ts",
             "state": "present",
-            "size": 21454,
-            "sha256": "dbe17f9a92045bce9fa489c7b0c84934d39093a65d00fed864a83227464e2226"
+            "size": 4324,
+            "sha256": "2bf1ed880ed045d3b8d5d92458cec3342504a99f26ad83deeec438f73c581a74"
           },
           {
-            "path": "tests/cli/impact.test.ts",
+            "path": "src/analyzers/unusedDependencyCheck.ts",
             "state": "present",
-            "size": 7528,
-            "sha256": "1bf65ee48d23085b230aa0899e3351ddb12e40f2bed3cf3cd160db78b1a9e3f2"
+            "size": 8816,
+            "sha256": "4ade3a838fcc871fe395a7da587248b35201f784abbdb7836e8b60d6cfd97ff0"
           },
           {
-            "path": "tests/core/javascriptProjectConfig.test.ts",
+            "path": "src/analyzers/unusedDependencyContext.ts",
             "state": "present",
-            "size": 12066,
-            "sha256": "53b59275516f3e442c73844cbcdb12457a7a796fd02507747ef1f1383667c77e"
+            "size": 11569,
+            "sha256": "5b35b85c9e064f575a0ddc8f4c100485b25f38bb7667fbbf0784112ab82e8c83"
+          },
+          {
+            "path": "src/reporters/scoreBreakdownReporter.ts",
+            "state": "present",
+            "size": 1461,
+            "sha256": "2fd1580042a1224284783fc1e77e91ae1da8ad057f5c7d8cd7a0d70fd4e59bb0"
+          },
+          {
+            "path": "src/types/analysis.ts",
+            "state": "present",
+            "size": 1379,
+            "sha256": "4a4a1b52ac5aa79fa9e48debb1200bdd6a6678c2c1c882606056c185d2a3bc39"
+          },
+          {
+            "path": "src/utils/scoreCalculator.ts",
+            "state": "present",
+            "size": 5536,
+            "sha256": "2a497e5edc5d6a518040f2f5b9c062633e0dd588f8b975b749ed144c43efd29b"
+          },
+          {
+            "path": "tests/analyzers/testCheck.test.ts",
+            "state": "present",
+            "size": 5767,
+            "sha256": "f1422b81cb1976abbbc3acbf32f33b6c13eeca57a5e3561fa661b5db58df6da8"
+          },
+          {
+            "path": "tests/analyzers/unusedDependencyCheck.test.ts",
+            "state": "present",
+            "size": 13811,
+            "sha256": "17efdc1ba3434db62bad4e0c4eaea3dda6dc14a74473e651e175751e3030ff4e"
+          },
+          {
+            "path": "tests/cli/ci.test.ts",
+            "state": "present",
+            "size": 9004,
+            "sha256": "1359ab1369b0d3c9cc9bca3d679119d4626ca1ef89be9b96e40b81385cdbacd4"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7749,
-            "sha256": "ac1c9ea3703f67174cf3612a487f37fd8ac840256c7963e78acf5e3120505001"
+            "size": 7789,
+            "sha256": "7b3d493e054c27414de59df36e97b86d3448fdaec14cdc4659e6823aeb166166"
+          },
+          {
+            "path": "tests/reporters/consoleCiReporter.test.ts",
+            "state": "present",
+            "size": 5790,
+            "sha256": "5eacc64ee4a73c8adb22668dbbc6d27c5f2c8766c731af2bc8787323a04804d9"
+          },
+          {
+            "path": "tests/utils/scoreCalculator.test.ts",
+            "state": "present",
+            "size": 10782,
+            "sha256": "551bc7ed45798d6a3e630cdd84f9a554c27fa1ae27c9ab756930febcd3ccb9bb"
           }
         ],
-        "fingerprintHash": "7eba033a9caf31abe8a009844e106b0c7af8aae5d7ea2fa5fb69a17a3b89d33d"
+        "fingerprintHash": "e5bc449c8ceaa20d3e5f0313ec0c5bbef5314d16c921c4489277ac27bb4d0806"
       }
     },
     {
       "command": "node dist/cli/index.js ci --min-score 90",
-      "startedAt": "2026-12-28T11:35:50.473Z",
-      "finishedAt": "2026-12-28T11:35:55.165Z",
-      "durationMs": 4692,
+      "startedAt": "2026-12-28T19:28:09.855Z",
+      "finishedAt": "2026-12-28T19:28:14.991Z",
+      "durationMs": 5136,
       "exitCode": 0,
       "status": "passed",
-      "stdoutPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-5.stdout.txt",
-      "stderrPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-5.stderr.txt",
+      "stdoutPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-5.stdout.txt",
+      "stderrPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-5.stderr.txt",
       "outputExcerpt": "  [config: .projscanrc.json]",
       "proofSnapshot": {
         "schemaVersion": 1,
-        "capturedAt": "2026-12-28T11:35:55.165Z",
-        "gitCommit": "59300e5",
+        "capturedAt": "2026-12-28T19:28:14.991Z",
+        "gitCommit": "650ce6d",
         "source": "git_status",
         "changedFiles": [
           ".github/mcp-registry/server.json",
@@ -388,10 +612,18 @@
           "docs/WEBSITE-UPDATE-PROMPT.md",
           "package-lock.json",
           "package.json",
-          "src/core/languages/javascriptProjectConfig.ts",
-          "tests/cli/impact.test.ts",
-          "tests/core/javascriptProjectConfig.test.ts",
-          "tests/docs/proveDocs.test.ts"
+          "src/analyzers/testCheck.ts",
+          "src/analyzers/unusedDependencyCheck.ts",
+          "src/analyzers/unusedDependencyContext.ts",
+          "src/reporters/scoreBreakdownReporter.ts",
+          "src/types/analysis.ts",
+          "src/utils/scoreCalculator.ts",
+          "tests/analyzers/testCheck.test.ts",
+          "tests/analyzers/unusedDependencyCheck.test.ts",
+          "tests/cli/ci.test.ts",
+          "tests/docs/proveDocs.test.ts",
+          "tests/reporters/consoleCiReporter.test.ts",
+          "tests/utils/scoreCalculator.test.ts"
         ],
         "hashAlgorithm": "sha256",
         "files": [
@@ -399,247 +631,295 @@
             "path": ".github/mcp-registry/server.json",
             "state": "present",
             "size": 696,
-            "sha256": "98ebff6a3bbe6403a033b4059b9db623062eeb070241da6c28a90eb9e3bb7e00"
+            "sha256": "d1a6ce72110ad06d682d4c0f075862325757b3edccdf5185128fb1f8a0e706d6"
           },
           {
             "path": "CHANGELOG.md",
             "state": "present",
-            "size": 174847,
-            "sha256": "0ae71dcc8940544ceed5312598fd6cd6f2044e100baa4dc97b60a0f2d467faf5"
+            "size": 177161,
+            "sha256": "bb861259e589b243102a8e20d5a8078316e045bbd42fe50604229f99a9b0729a"
           },
           {
             "path": "docs/WEBSITE-UPDATE-PROMPT.md",
             "state": "present",
-            "size": 10981,
-            "sha256": "288e3722b4957c63f9f9103cc64a66aedc83e5bb0e2f0d78ef28a1e8a787b38f"
+            "size": 11061,
+            "sha256": "91f2f77e4e2fc9b19d085551654dcdbc4d9a28c4b17654d575135713cbb4dfc1"
           },
           {
             "path": "package-lock.json",
             "state": "present",
             "size": 199077,
-            "sha256": "7ada2de593e2c68496bd6fa612ae6029760c159a8b503a2c1600b8382ffac2c0"
+            "sha256": "10319ff979d976cee6ee3ebdba19c26082abdd4e2c1a168e0867860216392b2f"
           },
           {
             "path": "package.json",
             "state": "present",
             "size": 5403,
-            "sha256": "9fc6c2f34d754821f706040b7d9548a225d7cdc16cc87854c96024e2668965f5"
+            "sha256": "59d0f3e58b279149c6044ed146a696ac2f73ab7915b6fd5c4411280731d00eb0"
           },
           {
-            "path": "src/core/languages/javascriptProjectConfig.ts",
+            "path": "src/analyzers/testCheck.ts",
             "state": "present",
-            "size": 21454,
-            "sha256": "dbe17f9a92045bce9fa489c7b0c84934d39093a65d00fed864a83227464e2226"
+            "size": 4324,
+            "sha256": "2bf1ed880ed045d3b8d5d92458cec3342504a99f26ad83deeec438f73c581a74"
           },
           {
-            "path": "tests/cli/impact.test.ts",
+            "path": "src/analyzers/unusedDependencyCheck.ts",
             "state": "present",
-            "size": 7528,
-            "sha256": "1bf65ee48d23085b230aa0899e3351ddb12e40f2bed3cf3cd160db78b1a9e3f2"
+            "size": 8816,
+            "sha256": "4ade3a838fcc871fe395a7da587248b35201f784abbdb7836e8b60d6cfd97ff0"
           },
           {
-            "path": "tests/core/javascriptProjectConfig.test.ts",
+            "path": "src/analyzers/unusedDependencyContext.ts",
             "state": "present",
-            "size": 12066,
-            "sha256": "53b59275516f3e442c73844cbcdb12457a7a796fd02507747ef1f1383667c77e"
+            "size": 11569,
+            "sha256": "5b35b85c9e064f575a0ddc8f4c100485b25f38bb7667fbbf0784112ab82e8c83"
+          },
+          {
+            "path": "src/reporters/scoreBreakdownReporter.ts",
+            "state": "present",
+            "size": 1461,
+            "sha256": "2fd1580042a1224284783fc1e77e91ae1da8ad057f5c7d8cd7a0d70fd4e59bb0"
+          },
+          {
+            "path": "src/types/analysis.ts",
+            "state": "present",
+            "size": 1379,
+            "sha256": "4a4a1b52ac5aa79fa9e48debb1200bdd6a6678c2c1c882606056c185d2a3bc39"
+          },
+          {
+            "path": "src/utils/scoreCalculator.ts",
+            "state": "present",
+            "size": 5536,
+            "sha256": "2a497e5edc5d6a518040f2f5b9c062633e0dd588f8b975b749ed144c43efd29b"
+          },
+          {
+            "path": "tests/analyzers/testCheck.test.ts",
+            "state": "present",
+            "size": 5767,
+            "sha256": "f1422b81cb1976abbbc3acbf32f33b6c13eeca57a5e3561fa661b5db58df6da8"
+          },
+          {
+            "path": "tests/analyzers/unusedDependencyCheck.test.ts",
+            "state": "present",
+            "size": 13811,
+            "sha256": "17efdc1ba3434db62bad4e0c4eaea3dda6dc14a74473e651e175751e3030ff4e"
+          },
+          {
+            "path": "tests/cli/ci.test.ts",
+            "state": "present",
+            "size": 9004,
+            "sha256": "1359ab1369b0d3c9cc9bca3d679119d4626ca1ef89be9b96e40b81385cdbacd4"
           },
           {
             "path": "tests/docs/proveDocs.test.ts",
             "state": "present",
-            "size": 7749,
-            "sha256": "ac1c9ea3703f67174cf3612a487f37fd8ac840256c7963e78acf5e3120505001"
+            "size": 7789,
+            "sha256": "7b3d493e054c27414de59df36e97b86d3448fdaec14cdc4659e6823aeb166166"
+          },
+          {
+            "path": "tests/reporters/consoleCiReporter.test.ts",
+            "state": "present",
+            "size": 5790,
+            "sha256": "5eacc64ee4a73c8adb22668dbbc6d27c5f2c8766c731af2bc8787323a04804d9"
+          },
+          {
+            "path": "tests/utils/scoreCalculator.test.ts",
+            "state": "present",
+            "size": 10782,
+            "sha256": "551bc7ed45798d6a3e630cdd84f9a554c27fa1ae27c9ab756930febcd3ccb9bb"
           }
         ],
-        "fingerprintHash": "7eba033a9caf31abe8a009844e106b0c7af8aae5d7ea2fa5fb69a17a3b89d33d"
+        "fingerprintHash": "e5bc449c8ceaa20d3e5f0313ec0c5bbef5314d16c921c4489277ac27bb4d0806"
       }
     }
   ],
   "events": [
     {
-      "id": "evt-20261228-113523-session-started-001",
+      "id": "evt-20261228-192749-session-started-001",
       "type": "session_started",
-      "timestamp": "2026-12-28T11:35:23.368Z",
+      "timestamp": "2026-12-28T19:27:49.541Z",
       "title": "Session started",
       "metadata": {
         "git": {
-          "branch": "fix/tsconfig-jsonc-parser",
-          "commit": "59300e5",
+          "branch": "feat/scoring-tests-and-unused-deps-v5-3-0",
+          "commit": "650ce6d",
           "dirty": true,
           "changedFiles": [
-            ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/agentloopkit-task.json",
-            ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/projscan-assessment.json"
+            ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/agentloopkit-task.json",
+            ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/projscan-assessment.json"
           ]
         },
         "packageManager": "npm"
       }
     },
     {
-      "id": "evt-20261228-113531-verification-started-002",
+      "id": "evt-20261228-192749-verification-started-002",
       "type": "verification_started",
-      "timestamp": "2026-12-28T11:35:31.943Z",
+      "timestamp": "2026-12-28T19:27:49.667Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run typecheck"
       }
     },
     {
-      "id": "evt-20261228-113534-verification-passed-003",
+      "id": "evt-20261228-192752-verification-passed-003",
       "type": "verification_passed",
-      "timestamp": "2026-12-28T11:35:34.818Z",
+      "timestamp": "2026-12-28T19:27:52.755Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run typecheck",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-1.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-1.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-1.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-1.stderr.txt"
       }
     },
     {
-      "id": "evt-20261228-113535-verification-started-004",
+      "id": "evt-20261228-192753-verification-started-004",
       "type": "verification_started",
-      "timestamp": "2026-12-28T11:35:35.050Z",
+      "timestamp": "2026-12-28T19:27:53.009Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run lint"
       }
     },
     {
-      "id": "evt-20261228-113538-verification-passed-005",
+      "id": "evt-20261228-192800-verification-passed-005",
       "type": "verification_passed",
-      "timestamp": "2026-12-28T11:35:38.617Z",
+      "timestamp": "2026-12-28T19:28:00.947Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run lint",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-2.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-2.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-2.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-2.stderr.txt"
       }
     },
     {
-      "id": "evt-20261228-113538-verification-started-006",
+      "id": "evt-20261228-192801-verification-started-006",
       "type": "verification_started",
-      "timestamp": "2026-12-28T11:35:38.858Z",
+      "timestamp": "2026-12-28T19:28:01.189Z",
       "title": "Verification started",
       "metadata": {
         "command": "npm run build"
       }
     },
     {
-      "id": "evt-20261228-113543-verification-passed-007",
+      "id": "evt-20261228-192805-verification-passed-007",
       "type": "verification_passed",
-      "timestamp": "2026-12-28T11:35:43.001Z",
+      "timestamp": "2026-12-28T19:28:05.484Z",
       "title": "Verification passed",
       "metadata": {
         "command": "npm run build",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-3.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-3.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-3.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-3.stderr.txt"
       }
     },
     {
-      "id": "evt-20261228-113543-verification-started-008",
+      "id": "evt-20261228-192805-verification-started-008",
       "type": "verification_started",
-      "timestamp": "2026-12-28T11:35:43.234Z",
+      "timestamp": "2026-12-28T19:28:05.934Z",
       "title": "Verification started",
       "metadata": {
-        "command": "npx vitest run tests/core/javascriptProjectConfig.test.ts tests/cli/impact.test.ts tests/docs/proveDocs.test.ts"
+        "command": "npx vitest run tests/utils/scoreCalculator.test.ts tests/analyzers/testCheck.test.ts tests/analyzers/unusedDependencyCheck.test.ts tests/cli/ci.test.ts tests/reporters/consoleCiReporter.test.ts tests/docs/proveDocs.test.ts"
       }
     },
     {
-      "id": "evt-20261228-113550-verification-passed-009",
+      "id": "evt-20261228-192809-verification-passed-009",
       "type": "verification_passed",
-      "timestamp": "2026-12-28T11:35:50.230Z",
+      "timestamp": "2026-12-28T19:28:09.344Z",
       "title": "Verification passed",
       "metadata": {
-        "command": "npx vitest run tests/core/javascriptProjectConfig.test.ts tests/cli/impact.test.ts tests/docs/proveDocs.test.ts",
+        "command": "npx vitest run tests/utils/scoreCalculator.test.ts tests/analyzers/testCheck.test.ts tests/analyzers/unusedDependencyCheck.test.ts tests/cli/ci.test.ts tests/reporters/consoleCiReporter.test.ts tests/docs/proveDocs.test.ts",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-4.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-4.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-4.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-4.stderr.txt"
       }
     },
     {
-      "id": "evt-20261228-113550-verification-started-010",
+      "id": "evt-20261228-192809-verification-started-010",
       "type": "verification_started",
-      "timestamp": "2026-12-28T11:35:50.469Z",
+      "timestamp": "2026-12-28T19:28:09.850Z",
       "title": "Verification started",
       "metadata": {
         "command": "node dist/cli/index.js ci --min-score 90"
       }
     },
     {
-      "id": "evt-20261228-113555-verification-passed-011",
+      "id": "evt-20261228-192814-verification-passed-011",
       "type": "verification_passed",
-      "timestamp": "2026-12-28T11:35:55.165Z",
+      "timestamp": "2026-12-28T19:28:14.991Z",
       "title": "Verification passed",
       "metadata": {
         "command": "node dist/cli/index.js ci --min-score 90",
         "exitCode": 0,
-        "stdoutPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-5.stdout.txt",
-        "stderrPath": ".agentflight/evidence/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3/verification-5.stderr.txt"
+        "stdoutPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-5.stdout.txt",
+        "stderrPath": ".agentflight/evidence/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-/verification-5.stderr.txt"
       }
     },
     {
-      "id": "evt-20261228-113555-report-generated-012",
+      "id": "evt-20261228-192815-report-generated-012",
       "type": "report_generated",
-      "timestamp": "2026-12-28T11:35:55.408Z",
+      "timestamp": "2026-12-28T19:28:15.242Z",
       "title": "Report generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3-proof.md",
+        "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--proof.md",
         "readiness": {
           "state": "ready_for_review",
           "label": "Ready for review",
           "riskLevel": "high",
-          "changedFiles": 9,
+          "changedFiles": 17,
           "verificationPassed": 5,
           "verificationFailed": 0
         }
       }
     },
     {
-      "id": "evt-20261228-113555-replay-generated-013",
+      "id": "evt-20261228-192815-replay-generated-013",
       "type": "replay_generated",
-      "timestamp": "2026-12-28T11:35:55.408Z",
+      "timestamp": "2026-12-28T19:28:15.242Z",
       "title": "Replay generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3-replay.html",
+        "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--replay.html",
         "readiness": {
           "state": "ready_for_review",
           "label": "Ready for review",
           "riskLevel": "high",
-          "changedFiles": 9,
+          "changedFiles": 17,
           "verificationPassed": 5,
           "verificationFailed": 0
         }
       }
     },
     {
-      "id": "evt-20261228-113555-resume-generated-014",
+      "id": "evt-20261228-192815-resume-generated-014",
       "type": "resume_generated",
-      "timestamp": "2026-12-28T11:35:55.408Z",
+      "timestamp": "2026-12-28T19:28:15.242Z",
       "title": "Resume prompt generated",
       "metadata": {
         "path": ".agentflight/current/resume-prompt.md"
       }
     },
     {
-      "id": "evt-20261228-113555-baseframe-result-generated-015",
+      "id": "evt-20261228-192815-baseframe-result-generated-015",
       "type": "baseframe_result_generated",
-      "timestamp": "2026-12-28T11:35:55.408Z",
+      "timestamp": "2026-12-28T19:28:15.242Z",
       "title": "Baseframe result generated",
       "metadata": {
-        "path": ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/agentflight-result.json",
+        "path": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/agentflight-result.json",
         "readiness": "ready_for_review",
-        "taskId": "projscan-fix-tsconfig-jsonc-5-2-3"
+        "taskId": "projscan-scoring-tests-deps-5-3-0"
       }
     },
     {
-      "id": "evt-20261228-113555-review-passport-generated-016",
+      "id": "evt-20261228-192815-review-passport-generated-016",
       "type": "review_passport_generated",
-      "timestamp": "2026-12-28T11:35:55.408Z",
+      "timestamp": "2026-12-28T19:28:15.242Z",
       "title": "Review Passport generated",
       "metadata": {
-        "path": ".agentflight/reports/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3-review-passport.json",
-        "markdownPath": ".agentflight/reports/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3-review-passport.md",
+        "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--review-passport.json",
+        "markdownPath": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--review-passport.md",
         "readiness": "ready_for_review"
       }
     }
@@ -647,14 +927,14 @@
   "tools": {
     "projscan": {
       "available": true,
-      "version": "5.2.2",
+      "version": "5.2.3",
       "summary": "ProjScan available for repo intelligence and risk analysis.",
       "warnings": []
     },
     "agentloopkit": {
       "available": true,
       "version": "0.47.1",
-      "summary": "Using active AgentLoopKit task. Active task: .agentloop/tasks/2026-12-28-fix-string-aware-jsonc-tsconfig-parser-v5-2-3.md",
+      "summary": "Using active AgentLoopKit task. Active task: .agentloop/tasks/2026-12-28-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-detection-v5-3-0.md",
       "taskLinked": true,
       "warnings": []
     }
@@ -662,9 +942,9 @@
   "baseRef": "main",
   "baseframeIntegration": {
     "schemaVersion": "1.0",
-    "taskId": "projscan-fix-tsconfig-jsonc-5-2-3",
-    "projscanAssessmentPath": ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/projscan-assessment.json",
-    "agentloopkitTaskPath": ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/agentloopkit-task.json",
+    "taskId": "projscan-scoring-tests-deps-5-3-0",
+    "projscanAssessmentPath": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/projscan-assessment.json",
+    "agentloopkitTaskPath": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/agentloopkit-task.json",
     "expectedScope": {
       "allowedPaths": [
         "src/cli/_shared.ts",
@@ -672,9 +952,17 @@
         "src/core/feedback.ts",
         "src/core/issueEngine.ts",
         "src/core/prove.ts",
-        "src/core/languages/javascriptProjectConfig.ts",
-        "tests/core/javascriptProjectConfig.test.ts",
-        "tests/cli/impact.test.ts",
+        "src/types/analysis.ts",
+        "src/utils/scoreCalculator.ts",
+        "src/reporters/scoreBreakdownReporter.ts",
+        "src/analyzers/testCheck.ts",
+        "src/analyzers/unusedDependencyCheck.ts",
+        "src/analyzers/unusedDependencyContext.ts",
+        "tests/utils/scoreCalculator.test.ts",
+        "tests/cli/ci.test.ts",
+        "tests/reporters/consoleCiReporter.test.ts",
+        "tests/analyzers/testCheck.test.ts",
+        "tests/analyzers/unusedDependencyCheck.test.ts",
         "tests/docs/proveDocs.test.ts",
         "package.json",
         "package-lock.json",
@@ -705,7 +993,7 @@
       },
       {
         "id": "VG-4",
-        "command": "npx vitest run tests/core/javascriptProjectConfig.test.ts tests/cli/impact.test.ts tests/docs/proveDocs.test.ts",
+        "command": "npx vitest run tests/utils/scoreCalculator.test.ts tests/analyzers/testCheck.test.ts tests/analyzers/unusedDependencyCheck.test.ts tests/cli/ci.test.ts tests/reporters/consoleCiReporter.test.ts tests/docs/proveDocs.test.ts",
         "reason": "Explicit task verification command.",
         "required": true
       },

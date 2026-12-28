@@ -1,23 +1,23 @@
 {
   "schemaVersion": "1.0",
-  "taskId": "projscan-fix-tsconfig-jsonc-5-2-3",
-  "intent": "Fix string-aware JSONC tsconfig parser and release projscan v5.2.3",
-  "createdAt": "2026-12-28T11:33:59.726Z",
-  "updatedAt": "2026-12-28T11:35:55.408Z",
+  "taskId": "projscan-scoring-tests-deps-5-3-0",
+  "intent": "Implement Option A scoring, test script/node:test detection, and PostCSS/CSS/peer unused-dependency detection (v5.3.0)",
+  "createdAt": "2026-12-28T19:27:12.406Z",
+  "updatedAt": "2026-12-28T19:28:15.242Z",
   "tools": {
     "projscan": {
       "status": "completed",
-      "assessmentPath": ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/projscan-assessment.json",
-      "version": "5.2.3"
+      "assessmentPath": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/projscan-assessment.json",
+      "version": "5.3.0"
     },
     "agentloopkit": {
       "status": "created",
-      "taskPath": ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/agentloopkit-task.json",
+      "taskPath": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/agentloopkit-task.json",
       "version": "1.2.4"
     },
     "agentflight": {
       "status": "completed",
-      "resultPath": ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/agentflight-result.json",
+      "resultPath": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/agentflight-result.json",
       "version": "0.16.6"
     }
   }

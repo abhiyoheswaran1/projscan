@@ -1,0 +1,416 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentflight-result",
+  "producer": {
+    "name": "agentflight",
+    "version": "0.16.6"
+  },
+  "taskId": "projscan-scoring-tests-deps-5-3-0",
+  "generatedAt": "2026-12-28T19:28:15.242Z",
+  "source": {
+    "projscanAssessmentPath": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/projscan-assessment.json",
+    "agentloopkitTaskPath": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/agentloopkit-task.json"
+  },
+  "readiness": "ready_for_review",
+  "summary": "Readiness: ready_for_review. Repository assessment: caution. Task contract: 5 required verification gates. Execution: 17 files changed.",
+  "changedFiles": [
+    ".github/mcp-registry/server.json",
+    "CHANGELOG.md",
+    "docs/WEBSITE-UPDATE-PROMPT.md",
+    "package-lock.json",
+    "package.json",
+    "src/analyzers/testCheck.ts",
+    "src/analyzers/unusedDependencyCheck.ts",
+    "src/analyzers/unusedDependencyContext.ts",
+    "src/reporters/scoreBreakdownReporter.ts",
+    "src/types/analysis.ts",
+    "src/utils/scoreCalculator.ts",
+    "tests/analyzers/testCheck.test.ts",
+    "tests/analyzers/unusedDependencyCheck.test.ts",
+    "tests/cli/ci.test.ts",
+    "tests/docs/proveDocs.test.ts",
+    "tests/reporters/consoleCiReporter.test.ts",
+    "tests/utils/scoreCalculator.test.ts"
+  ],
+  "scopeDrift": [],
+  "verification": [
+    {
+      "command": "npm run typecheck",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run lint",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npx vitest run tests/utils/scoreCalculator.test.ts tests/analyzers/testCheck.test.ts tests/analyzers/unusedDependencyCheck.test.ts tests/cli/ci.test.ts tests/reporters/consoleCiReporter.test.ts tests/docs/proveDocs.test.ts",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "node dist/cli/index.js ci --min-score 90",
+      "status": "passed",
+      "exitCode": 0
+    }
+  ],
+  "gates": [
+    {
+      "gateId": "VG-1",
+      "command": "npm run typecheck",
+      "status": "passed",
+      "verificationRunId": "verification-1"
+    },
+    {
+      "gateId": "VG-2",
+      "command": "npm run lint",
+      "status": "passed",
+      "verificationRunId": "verification-2"
+    },
+    {
+      "gateId": "VG-3",
+      "command": "npm run build",
+      "status": "passed",
+      "verificationRunId": "verification-3"
+    },
+    {
+      "gateId": "VG-4",
+      "command": "npx vitest run tests/utils/scoreCalculator.test.ts tests/analyzers/testCheck.test.ts tests/analyzers/unusedDependencyCheck.test.ts tests/cli/ci.test.ts tests/reporters/consoleCiReporter.test.ts tests/docs/proveDocs.test.ts",
+      "status": "passed",
+      "verificationRunId": "verification-4"
+    },
+    {
+      "gateId": "VG-5",
+      "command": "node dist/cli/index.js ci --min-score 90",
+      "status": "passed",
+      "verificationRunId": "verification-5"
+    },
+    {
+      "gateId": "VG-6",
+      "command": "projscan file src/core/prove.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-7",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/prove.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-8",
+      "command": "projscan quality-scorecard --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-9",
+      "command": "projscan file src/core/feedback.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-10",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/feedback.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-11",
+      "command": "projscan file src/core/issueEngine.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-12",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/issueEngine.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-13",
+      "command": "projscan file src/cli/index.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-14",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/index.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-15",
+      "command": "projscan file src/cli/_shared.ts --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-16",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-17",
+      "command": "projscan assess --mode fix-first --format json",
+      "status": "skipped"
+    },
+    {
+      "gateId": "VG-18",
+      "command": "projscan preflight --mode before_commit --format json",
+      "status": "skipped"
+    }
+  ],
+  "proofGaps": [
+    {
+      "severity": "warning",
+      "message": "ProjScan caution: caution: watch: 5 proof-backed action(s), projected risk delta +12"
+    },
+    {
+      "severity": "warning",
+      "message": "Acceptance criterion \"Human must define task-specific acceptance criteria before implementation is marked ready.\" is still unknown."
+    }
+  ],
+  "reviewFocus": [
+    {
+      "path": ".github/mcp-registry/server.json",
+      "priority": "high",
+      "reasons": [
+        "changed config file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/cli/_shared.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/cli/_shared.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/cli/index.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/cli/index.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/core/feedback.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/core/feedback.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/core/issueEngine.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/core/issueEngine.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "src/core/prove.ts",
+      "priority": "high",
+      "reasons": [
+        "Hotspot src/core/prove.ts",
+        "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+      ],
+      "sources": [
+        "projscan",
+        "agentloopkit"
+      ]
+    },
+    {
+      "path": "package-lock.json",
+      "priority": "medium",
+      "reasons": [
+        "changed dependencies file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "package.json",
+      "priority": "medium",
+      "reasons": [
+        "changed dependencies file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/analyzers/testCheck.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/analyzers/unusedDependencyCheck.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/analyzers/unusedDependencyContext.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/reporters/scoreBreakdownReporter.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/types/analysis.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "src/utils/scoreCalculator.ts",
+      "priority": "medium",
+      "reasons": [
+        "changed source file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "CHANGELOG.md",
+      "priority": "low",
+      "reasons": [
+        "changed docs file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "docs/WEBSITE-UPDATE-PROMPT.md",
+      "priority": "low",
+      "reasons": [
+        "changed docs file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/analyzers/testCheck.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/analyzers/unusedDependencyCheck.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/cli/ci.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/docs/proveDocs.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/reporters/consoleCiReporter.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    },
+    {
+      "path": "tests/utils/scoreCalculator.test.ts",
+      "priority": "low",
+      "reasons": [
+        "changed tests file"
+      ],
+      "sources": [
+        "agentflight"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "report",
+      "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--proof.md"
+    },
+    {
+      "kind": "replay",
+      "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--replay.html"
+    },
+    {
+      "kind": "resume",
+      "path": ".agentflight/reports/af-20261228-192749-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep--resume.md"
+    }
+  ]
+}

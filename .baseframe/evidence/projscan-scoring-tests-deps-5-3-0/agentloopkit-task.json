@@ -1,0 +1,260 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentloopkit-task",
+  "producer": {
+    "name": "agentloopkit",
+    "version": "1.2.4"
+  },
+  "taskId": "projscan-scoring-tests-deps-5-3-0",
+  "intent": "Implement Option A scoring, test script/node:test detection, and PostCSS/CSS/peer unused-dependency detection (v5.3.0)",
+  "title": "Option A scoring, test script/node:test, and PostCSS/CSS/peer dep detection (v5.3.0)",
+  "createdAt": "2026-12-28T19:27:48.765Z",
+  "sourceAssessment": {
+    "path": ".baseframe/evidence/projscan-scoring-tests-deps-5-3-0/projscan-assessment.json",
+    "producerVersion": "5.3.0",
+    "verdict": "caution"
+  },
+  "scope": {
+    "allowedPaths": [
+      "src/cli/_shared.ts",
+      "src/cli/index.ts",
+      "src/core/feedback.ts",
+      "src/core/issueEngine.ts",
+      "src/core/prove.ts",
+      "src/types/analysis.ts",
+      "src/utils/scoreCalculator.ts",
+      "src/reporters/scoreBreakdownReporter.ts",
+      "src/analyzers/testCheck.ts",
+      "src/analyzers/unusedDependencyCheck.ts",
+      "src/analyzers/unusedDependencyContext.ts",
+      "tests/utils/scoreCalculator.test.ts",
+      "tests/cli/ci.test.ts",
+      "tests/reporters/consoleCiReporter.test.ts",
+      "tests/analyzers/testCheck.test.ts",
+      "tests/analyzers/unusedDependencyCheck.test.ts",
+      "tests/docs/proveDocs.test.ts",
+      "package.json",
+      "package-lock.json",
+      ".github/mcp-registry/server.json",
+      "CHANGELOG.md",
+      "docs/WEBSITE-UPDATE-PROMPT.md"
+    ],
+    "reviewFirst": [
+      {
+        "path": "src/cli/_shared.ts",
+        "reasons": [
+          "Hotspot src/cli/_shared.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ]
+      },
+      {
+        "path": "src/cli/index.ts",
+        "reasons": [
+          "Hotspot src/cli/index.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ]
+      },
+      {
+        "path": "src/core/feedback.ts",
+        "reasons": [
+          "Hotspot src/core/feedback.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ]
+      },
+      {
+        "path": "src/core/issueEngine.ts",
+        "reasons": [
+          "Hotspot src/core/issueEngine.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ]
+      },
+      {
+        "path": "src/core/prove.ts",
+        "reasons": [
+          "Hotspot src/core/prove.ts",
+          "This file concentrates churn, complexity, issue, or ownership risk and deserves a bounded review before broad changes."
+        ]
+      }
+    ],
+    "excludedPaths": []
+  },
+  "acceptanceCriteria": [
+    {
+      "id": "AC-1",
+      "text": "Human must define task-specific acceptance criteria before implementation is marked ready.",
+      "status": "unknown"
+    }
+  ],
+  "verificationGates": [
+    {
+      "id": "VG-1",
+      "command": "npm run typecheck",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "pending"
+    },
+    {
+      "id": "VG-2",
+      "command": "npm run lint",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "pending"
+    },
+    {
+      "id": "VG-3",
+      "command": "npm run build",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "pending"
+    },
+    {
+      "id": "VG-4",
+      "command": "npx vitest run tests/utils/scoreCalculator.test.ts tests/analyzers/testCheck.test.ts tests/analyzers/unusedDependencyCheck.test.ts tests/cli/ci.test.ts tests/reporters/consoleCiReporter.test.ts tests/docs/proveDocs.test.ts",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "pending"
+    },
+    {
+      "id": "VG-5",
+      "command": "node dist/cli/index.js ci --min-score 90",
+      "reason": "Explicit task verification command.",
+      "required": true,
+      "status": "pending"
+    },
+    {
+      "id": "VG-6",
+      "command": "projscan file src/core/prove.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/core/prove.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-7",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/prove.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/core/prove.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-8",
+      "command": "projscan quality-scorecard --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-9",
+      "command": "projscan file src/core/feedback.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/core/feedback.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-10",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/feedback.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/core/feedback.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-11",
+      "command": "projscan file src/core/issueEngine.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/core/issueEngine.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-12",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/issueEngine.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/core/issueEngine.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-13",
+      "command": "projscan file src/cli/index.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/index.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-14",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/index.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/index.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-15",
+      "command": "projscan file src/cli/_shared.ts --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-16",
+      "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+      "reason": "Proof-card verification for Hotspot src/cli/_shared.ts.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-17",
+      "command": "projscan assess --mode fix-first --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false,
+      "status": "pending"
+    },
+    {
+      "id": "VG-18",
+      "command": "projscan preflight --mode before_commit --format json",
+      "reason": "ProjScan assessment follow-up.",
+      "required": false,
+      "status": "pending"
+    }
+  ],
+  "risks": [
+    {
+      "id": "proof-qs-hotspot-src-core-prove-ts",
+      "severity": "warning",
+      "message": "Hotspot src/core/prove.ts",
+      "files": [
+        "src/core/prove.ts"
+      ]
+    },
+    {
+      "id": "proof-qs-hotspot-src-core-feedback-ts",
+      "severity": "warning",
+      "message": "Hotspot src/core/feedback.ts",
+      "files": [
+        "src/core/feedback.ts"
+      ]
+    },
+    {
+      "id": "proof-qs-hotspot-src-core-issueengine-ts",
+      "severity": "warning",
+      "message": "Hotspot src/core/issueEngine.ts",
+      "files": [
+        "src/core/issueEngine.ts"
+      ]
+    },
+    {
+      "id": "proof-qs-hotspot-src-cli-index-ts",
+      "severity": "warning",
+      "message": "Hotspot src/cli/index.ts",
+      "files": [
+        "src/cli/index.ts"
+      ]
+    },
+    {
+      "id": "proof-qs-hotspot-src-cli-shared-ts",
+      "severity": "warning",
+      "message": "Hotspot src/cli/_shared.ts",
+      "files": [
+        "src/cli/_shared.ts"
+      ]
+    }
+  ],
+  "status": "draft",
+  "nativeTaskPath": ".agentloop/tasks/2026-12-28-option-a-scoring-test-script-node-test-and-postcss-css-peer-dep-detection-v5-3-0.md"
+}
