@@ -1,10 +1,26 @@
 name: Baseframe Verify Gate
 
-# Dogfood: every pull request to projscan runs the Baseframe Verify merge gate
+# Dogfood: pull requests to projscan run the single Baseframe Verify merge gate
 # (VerisKit + AgentFlight Guard + Review Passport artifact) using this repo's ./gate Action.
+# Heavy multi-version matrices run locally before pushing or manually via ci.yml.
 on:
   pull_request:
     branches: [main, next]
+    paths-ignore:
+      - 'CHANGELOG.md'
+      - 'LICENSE'
+      - 'CONTRIBUTING.md'
+      - 'SECURITY.md'
+      - 'PRIVACY.md'
+      - 'TELEMETRY.md'
+      - 'DISCLAIMER.md'
+      - 'TRADEMARKS.md'
+      - 'THIRD-PARTY-NOTICES.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -13,6 +29,7 @@ permissions:
 
 jobs:
   verify-gate:
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,3 +58,20 @@ jobs:
           upload-artifact: 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependabot-check:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint

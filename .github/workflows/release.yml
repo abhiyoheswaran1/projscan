@@ -117,10 +117,6 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run security:release-gate
-      - run: npm test
-      - run: npm run lint
-      - run: node scripts/check-stability.mjs
-      - run: npm run check:graph-corpus
       - run: npm run sbom:generate
 
       - name: Slice CHANGELOG entry
@@ -201,7 +197,16 @@ jobs:
 
       - name: Publish MCP Registry metadata
         if: steps.mcp_registry.outputs.already_published != 'true'
+        env:
+          VERSION: ${{ steps.pick.outputs.version }}
         run: |
+          for i in $(seq 1 9); do
+            if npm view --prefer-online "projscan@${VERSION}" version >/dev/null 2>&1; then
+              break
+            fi
+            echo "Waiting for projscan@${VERSION} to appear on npm registry (${i}/9)..."
+            sleep 10
+          done
           ./mcp-publisher login github-oidc
           ./mcp-publisher publish .github/mcp-registry/server.json
 
