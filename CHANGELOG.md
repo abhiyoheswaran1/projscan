@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [5.2.3]
+
+2026-12-28 - "String-Aware tsconfig JSONC Parser and Path-Alias Fix"
+
+### Fixed
+
+- **Fixed string-aware JSONC comment and trailing-comma stripping in `javascriptProjectConfig.ts`:** Replaced the regex-based `stripJsonCommentsAndTrailingCommas()` helper with a string-aware tokenizer so glob patterns such as `"@/*"` and `"**/*.ts"` in `tsconfig.json` / `jsconfig.json`, URLs (`"https://..."`, `"http://..."`), escaped quotes, and comma-brace sequences inside strings are no longer corrupted. Previously, `/*` inside `"@/*"` paired with `*/` inside `"**/*.ts"` silently deleted `paths` aliases across `doctor`, `impact`, dead-code checks, and every other import-graph command.
+- **Unparseable config warnings and `extends` arrays:** Added deduplicated `stderr` warnings when a `tsconfig.json`, `jsconfig.json`, or extended config cannot be read or parsed (keeping JSON `stdout` clean), rejected non-object JSON roots and unterminated block comments, and added support for TypeScript 5+ array `extends` entries.
+- **Regression tests:** Added `tests/core/javascriptProjectConfig.test.ts` and CLI integration tests in `tests/cli/impact.test.ts` covering the minimal reproduction, default `create-next-app` tsconfigs, real line/block comments, trailing commas, URLs, escaped quotes, `extends`, workspace `package.json` URLs, parse-error warnings, `doctor` unused-exports accuracy, and `impact` alias resolution.
+
 ## [5.2.2]
 
 2026-12-26 - "28-Pass Hardening, Tree-Sitter WASM Leak Fix, and MCP/Reporter Security"

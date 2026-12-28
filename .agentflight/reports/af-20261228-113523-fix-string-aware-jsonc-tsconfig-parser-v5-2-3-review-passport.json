@@ -1,0 +1,536 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "agentflight-review-passport",
+  "producer": {
+    "name": "agentflight",
+    "version": "0.16.6"
+  },
+  "generatedAt": "2026-12-28T11:35:55.408Z",
+  "session": {
+    "id": "af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3",
+    "task": "Fix string-aware JSONC tsconfig parser (v5.2.3)",
+    "startedAt": "2026-12-28T11:35:23.368Z",
+    "branch": "fix/tsconfig-jsonc-parser",
+    "commit": "59300e5",
+    "packageManager": "npm"
+  },
+  "readiness": {
+    "state": "ready_for_review",
+    "label": "Ready for review",
+    "reason": "Verification evidence matches the observed review risk.",
+    "nextAction": "Share the Review Passport and handoff packet for scoped review."
+  },
+  "summary": "Ready for review. 9 changed file(s), risk high, 5 verification run(s) passed, 0 failed, 0 proof gap(s).",
+  "changedFiles": [
+    ".github/mcp-registry/server.json",
+    "CHANGELOG.md",
+    "docs/WEBSITE-UPDATE-PROMPT.md",
+    "package-lock.json",
+    "package.json",
+    "src/core/languages/javascriptProjectConfig.ts",
+    "tests/cli/impact.test.ts",
+    "tests/core/javascriptProjectConfig.test.ts",
+    "tests/docs/proveDocs.test.ts"
+  ],
+  "risk": {
+    "level": "high",
+    "reasons": [
+      "Configuration or CI files changed.",
+      "Dependency or package metadata changed.",
+      "Application source files changed."
+    ],
+    "categories": [
+      {
+        "category": "config",
+        "files": [
+          ".github/mcp-registry/server.json"
+        ]
+      },
+      {
+        "category": "docs",
+        "files": [
+          "CHANGELOG.md",
+          "docs/WEBSITE-UPDATE-PROMPT.md"
+        ]
+      },
+      {
+        "category": "dependencies",
+        "files": [
+          "package-lock.json",
+          "package.json"
+        ]
+      },
+      {
+        "category": "source",
+        "files": [
+          "src/core/languages/javascriptProjectConfig.ts"
+        ]
+      },
+      {
+        "category": "tests",
+        "files": [
+          "tests/cli/impact.test.ts",
+          "tests/core/javascriptProjectConfig.test.ts",
+          "tests/docs/proveDocs.test.ts"
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "passed": 5,
+    "failed": 0,
+    "unresolvedFailed": 0,
+    "resolvedFailed": 0,
+    "runs": [
+      {
+        "command": "npm run typecheck",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-28T11:35:31.947Z",
+        "finishedAt": "2026-12-28T11:35:34.818Z",
+        "durationMs": 2871
+      },
+      {
+        "command": "npm run lint",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-28T11:35:35.054Z",
+        "finishedAt": "2026-12-28T11:35:38.617Z",
+        "durationMs": 3563
+      },
+      {
+        "command": "npm run build",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-28T11:35:38.862Z",
+        "finishedAt": "2026-12-28T11:35:43.001Z",
+        "durationMs": 4139
+      },
+      {
+        "command": "npx vitest run tests/core/javascriptProjectConfig.test.ts tests/cli/impact.test.ts tests/docs/proveDocs.test.ts",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-28T11:35:43.238Z",
+        "finishedAt": "2026-12-28T11:35:50.230Z",
+        "durationMs": 6992
+      },
+      {
+        "command": "node dist/cli/index.js ci --min-score 90",
+        "status": "passed",
+        "exitCode": 0,
+        "startedAt": "2026-12-28T11:35:50.473Z",
+        "finishedAt": "2026-12-28T11:35:55.165Z",
+        "durationMs": 4692
+      }
+    ]
+  },
+  "proofGaps": [],
+  "reviewFocus": [
+    {
+      "rank": 1,
+      "path": ".github/mcp-registry/server.json",
+      "category": "config",
+      "proofStatus": "current",
+      "reasons": [
+        "configuration or CI path",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check build, CI, and runtime configuration impact first."
+    },
+    {
+      "rank": 2,
+      "path": "package-lock.json",
+      "category": "dependencies",
+      "proofStatus": "current",
+      "reasons": [
+        "dependency metadata changed",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check install/build impact and dependency risk first."
+    },
+    {
+      "rank": 3,
+      "path": "package.json",
+      "category": "dependencies",
+      "proofStatus": "current",
+      "reasons": [
+        "dependency metadata changed",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check install/build impact and dependency risk first."
+    },
+    {
+      "rank": 4,
+      "path": "src/core/languages/javascriptProjectConfig.ts",
+      "category": "source",
+      "proofStatus": "current",
+      "reasons": [
+        "source code",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check core behavior, command flow, and edge cases first."
+    },
+    {
+      "rank": 5,
+      "path": "tests/cli/impact.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 6,
+      "path": "tests/core/javascriptProjectConfig.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 7,
+      "path": "tests/docs/proveDocs.test.ts",
+      "category": "tests",
+      "proofStatus": "current",
+      "reasons": [
+        "tests file",
+        "proof current"
+      ],
+      "suggestedReviewerFocus": "Check whether tests cover the changed behavior."
+    },
+    {
+      "rank": 8,
+      "path": "CHANGELOG.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    },
+    {
+      "rank": 9,
+      "path": "docs/WEBSITE-UPDATE-PROMPT.md",
+      "category": "docs",
+      "proofStatus": "not_required",
+      "reasons": [
+        "docs file"
+      ],
+      "suggestedReviewerFocus": "Check accuracy and scope of documentation changes."
+    }
+  ],
+  "reviewQueue": [
+    {
+      "rank": 1,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Dependency review.",
+      "relatedFiles": [
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "rank": 2,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Configuration and CI review.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json"
+      ]
+    },
+    {
+      "rank": 3,
+      "action": "inspect_manual_review",
+      "label": "Review manual-only changes",
+      "detail": "Manual review remains: Documentation review.",
+      "relatedFiles": [
+        "CHANGELOG.md",
+        "docs/WEBSITE-UPDATE-PROMPT.md"
+      ]
+    },
+    {
+      "rank": 4,
+      "action": "inspect_file",
+      "label": "Inspect .github/mcp-registry/server.json",
+      "detail": "Check build, CI, and runtime configuration impact first.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json"
+      ]
+    },
+    {
+      "rank": 5,
+      "action": "inspect_file",
+      "label": "Inspect package-lock.json",
+      "detail": "Check install/build impact and dependency risk first.",
+      "relatedFiles": [
+        "package-lock.json"
+      ]
+    },
+    {
+      "rank": 6,
+      "action": "inspect_file",
+      "label": "Inspect package.json",
+      "detail": "Check install/build impact and dependency risk first.",
+      "relatedFiles": [
+        "package.json"
+      ]
+    }
+  ],
+  "reviewRoutes": [
+    {
+      "role": "maintainer",
+      "label": "Maintainer",
+      "status": "needs_review",
+      "summary": "Start with the highest-signal changed files and trust-state summary.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "role": "verification",
+      "label": "Verification",
+      "status": "clear",
+      "summary": "Recorded proof is current for the proof-relevant change.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "role": "security",
+      "label": "Security",
+      "status": "needs_review",
+      "summary": "Security-sensitive paths need focused manual inspection.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "package-lock.json",
+        "package.json"
+      ]
+    },
+    {
+      "role": "docs_dx",
+      "label": "Docs/DX",
+      "status": "needs_review",
+      "summary": "User-facing docs, examples, or command/report copy changed.",
+      "relatedFiles": [
+        "CHANGELOG.md",
+        "docs/WEBSITE-UPDATE-PROMPT.md"
+      ]
+    },
+    {
+      "role": "release",
+      "label": "Release",
+      "status": "needs_review",
+      "summary": "Release-facing metadata or review acceptance needs manual signoff.",
+      "relatedFiles": [
+        ".github/mcp-registry/server.json",
+        "CHANGELOG.md",
+        "package-lock.json",
+        "package.json"
+      ]
+    }
+  ],
+  "trustDelta": {
+    "summary": "Ready for review; manual review remains.",
+    "items": [
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Dependency review.",
+        "relatedFiles": [
+          "package-lock.json",
+          "package.json"
+        ]
+      },
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Configuration and CI review.",
+        "relatedFiles": [
+          ".github/mcp-registry/server.json"
+        ]
+      },
+      {
+        "kind": "manual_review",
+        "severity": "info",
+        "message": "Manual review remains: Documentation review.",
+        "relatedFiles": [
+          "CHANGELOG.md",
+          "docs/WEBSITE-UPDATE-PROMPT.md"
+        ]
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "kind": "passport-json",
+      "path": ".agentflight/reports/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3-review-passport.json"
+    },
+    {
+      "kind": "passport-markdown",
+      "path": ".agentflight/reports/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3-review-passport.md"
+    },
+    {
+      "kind": "handoff",
+      "path": ".agentflight/reports/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3-handoff.md"
+    },
+    {
+      "kind": "report",
+      "path": ".agentflight/reports/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3-proof.md"
+    },
+    {
+      "kind": "replay",
+      "path": ".agentflight/reports/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3-replay.html"
+    },
+    {
+      "kind": "resume",
+      "path": ".agentflight/reports/af-20261228-113523-fix-string-aware-jsonc-tsconfig-parser-v5-2-3-resume.md"
+    },
+    {
+      "kind": "baseframe-result",
+      "path": ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/agentflight-result.json"
+    }
+  ],
+  "integrity": {
+    "hashAlgorithm": "sha256",
+    "inputs": [
+      {
+        "kind": "session",
+        "sha256": "ff543f2fd883852feeada3650116f8ed205c68c805c6833b373d6f3ad5f88414"
+      },
+      {
+        "kind": "changed-files",
+        "sha256": "c9cebac97505344d25a516f1ef6aab19d63b81d1e67339af0c7f0934160d46e8"
+      },
+      {
+        "kind": "verification",
+        "sha256": "33ae9b55e92594e4183028f09ed00ddf5d168650d6935aa3b7f64222ad4d3f13"
+      },
+      {
+        "kind": "review",
+        "sha256": "31faf2d5dff6cf8e4810ca7ab2143da58babe404404c83d5093a197878af0b5f"
+      },
+      {
+        "kind": "baseframe",
+        "sha256": "542b8183ce84788d03396c7d304387b4ce55b56b2fb2a1ee3f71ce55626b61b8"
+      },
+      {
+        "kind": "artifacts",
+        "sha256": "a026bced3669f578013f9bbf2a996c039e0255791792e6b81d8289a7f04ad1d4"
+      }
+    ],
+    "fingerprintHash": "bb3a5e91871abceb7ea9193a79dfeaabee67481803207281564f34e6c55bd558"
+  },
+  "baseframe": {
+    "taskId": "projscan-fix-tsconfig-jsonc-5-2-3",
+    "readiness": "ready_for_review",
+    "resultPath": ".baseframe/evidence/projscan-fix-tsconfig-jsonc-5-2-3/agentflight-result.json",
+    "gates": [
+      {
+        "gateId": "VG-1",
+        "command": "npm run typecheck",
+        "status": "passed",
+        "verificationRunId": "verification-1"
+      },
+      {
+        "gateId": "VG-2",
+        "command": "npm run lint",
+        "status": "passed",
+        "verificationRunId": "verification-2"
+      },
+      {
+        "gateId": "VG-3",
+        "command": "npm run build",
+        "status": "passed",
+        "verificationRunId": "verification-3"
+      },
+      {
+        "gateId": "VG-4",
+        "command": "npx vitest run tests/core/javascriptProjectConfig.test.ts tests/cli/impact.test.ts tests/docs/proveDocs.test.ts",
+        "status": "passed",
+        "verificationRunId": "verification-4"
+      },
+      {
+        "gateId": "VG-5",
+        "command": "node dist/cli/index.js ci --min-score 90",
+        "status": "passed",
+        "verificationRunId": "verification-5"
+      },
+      {
+        "gateId": "VG-6",
+        "command": "projscan file src/core/prove.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-7",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/prove.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-8",
+        "command": "projscan quality-scorecard --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-9",
+        "command": "projscan file src/core/feedback.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-10",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/feedback.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-11",
+        "command": "projscan file src/core/issueEngine.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-12",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/core/issueEngine.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-13",
+        "command": "projscan file src/cli/index.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-14",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/index.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-15",
+        "command": "projscan file src/cli/_shared.ts --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-16",
+        "command": "projscan simulate --plan \"Reduce the risk behind Hotspot src/cli/_shared.ts\" --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-17",
+        "command": "projscan assess --mode fix-first --format json",
+        "status": "skipped"
+      },
+      {
+        "gateId": "VG-18",
+        "command": "projscan preflight --mode before_commit --format json",
+        "status": "skipped"
+      }
+    ],
+    "scopeDrift": []
+  }
+}

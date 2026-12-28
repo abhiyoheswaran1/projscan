@@ -189,7 +189,7 @@ async function loadJavaScriptProjectConfig(
   rootPath: string,
   configPath: string,
 ): Promise<JavaScriptProjectConfig | null> {
-  const chain = await loadConfigChain(configPath, new Set());
+  const chain = await loadConfigChain(configPath, new Set(), rootPath);
   if (chain.length === 0) return null;
 
   let baseUrlAbs: string | undefined;
@@ -431,10 +431,34 @@ async function readJsonObject(filePath: string): Promise<Record<string, unknown>
   try {
     const raw = await fs.readFile(filePath, 'utf-8');
     const parsed = JSON.parse(stripJsonCommentsAndTrailingCommas(raw)) as unknown;
-    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
+}
+
+const warnedConfigParseFailures = new Set<string>();
+
+export function resetJavaScriptConfigWarnings(): void {
+  warnedConfigParseFailures.clear();
+}
+
+function warnUnparseableConfig(
+  rootPath: string,
+  resolvedPath: string,
+  contentKey: string,
+  reason: string,
+): void {
+  const dedupeKey = `${resolvedPath}\0${contentKey}`;
+  if (warnedConfigParseFailures.has(dedupeKey)) return;
+  warnedConfigParseFailures.add(dedupeKey);
+  const relative = normalizeAbsoluteToRepoPath(rootPath, resolvedPath);
+  const displayPath = relative && !relative.startsWith('..') ? relative : resolvedPath;
+  process.stderr.write(
+    `[projscan] Warning: could not parse ${displayPath} (${reason}); path aliases from this config will be ignored.\n`,
+  );
 }
 
 function dedupeAliases(aliases: JavaScriptPathAlias[]): JavaScriptPathAlias[] {
@@ -449,26 +473,62 @@ function dedupeAliases(aliases: JavaScriptPathAlias[]): JavaScriptPathAlias[] {
   return result;
 }
 
-async function loadConfigChain(configPath: string, seen: Set<string>): Promise<ConfigLayer[]> {
+async function loadConfigChain(
+  configPath: string,
+  seen: Set<string>,
+  rootPath: string,
+): Promise<ConfigLayer[]> {
   const resolvedPath = path.resolve(configPath);
   if (seen.has(resolvedPath)) return [];
   seen.add(resolvedPath);
+
+  let raw: string;
+  try {
+    raw = await fs.readFile(resolvedPath, 'utf-8');
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    if (code === 'ENOENT') return [];
+    warnUnparseableConfig(
+      rootPath,
+      resolvedPath,
+      `read-error:${code ?? ''}`,
+      err instanceof Error ? err.message : String(err),
+    );
+    return [];
+  }
 
   let parsed: {
     extends?: unknown;
     compilerOptions?: ConfigLayer['compilerOptions'];
   };
   try {
-    const raw = await fs.readFile(resolvedPath, 'utf-8');
-    parsed = JSON.parse(stripJsonCommentsAndTrailingCommas(raw)) as typeof parsed;
-  } catch {
+    const value: unknown = JSON.parse(stripJsonCommentsAndTrailingCommas(raw));
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+      warnUnparseableConfig(rootPath, resolvedPath, raw, 'expected a JSON object');
+      return [];
+    }
+    parsed = value as typeof parsed;
+  } catch (err) {
+    warnUnparseableConfig(
+      rootPath,
+      resolvedPath,
+      raw,
+      err instanceof Error ? err.message : String(err),
+    );
     return [];
   }
 
+  const extendsList =
+    typeof parsed.extends === 'string'
+      ? [parsed.extends]
+      : Array.isArray(parsed.extends)
+        ? parsed.extends.filter((entry): entry is string => typeof entry === 'string')
+        : [];
+
   const layers: ConfigLayer[] = [];
-  if (typeof parsed.extends === 'string') {
-    const parent = resolveExtendsPath(parsed.extends, path.dirname(resolvedPath));
-    if (parent) layers.push(...(await loadConfigChain(parent, seen)));
+  for (const extendEntry of extendsList) {
+    const parent = resolveExtendsPath(extendEntry, path.dirname(resolvedPath));
+    if (parent) layers.push(...(await loadConfigChain(parent, seen, rootPath)));
   }
   layers.push({
     configPath: resolvedPath,
@@ -542,9 +602,111 @@ function existsSyncish(filePath: string): boolean {
   }
 }
 
-function stripJsonCommentsAndTrailingCommas(value: string): string {
-  return value
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:])\/\/.*$/gm, '$1')
-    .replace(/,\s*([}\]])/g, '$1');
+export function stripJsonCommentsAndTrailingCommas(value: string): string {
+  const withoutBom = value.charCodeAt(0) === 0xfeff ? value.slice(1) : value;
+  return stripTrailingCommas(stripJsonComments(withoutBom));
+}
+
+function stripJsonComments(input: string): string {
+  let out = '';
+  let inString = false;
+  let i = 0;
+
+  while (i < input.length) {
+    const ch = input[i];
+    if (inString) {
+      if (ch === '\\') {
+        out += input.slice(i, i + 2);
+        i += 2;
+        continue;
+      }
+      out += ch;
+      if (ch === '"') inString = false;
+      i += 1;
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      i += 1;
+      continue;
+    }
+
+    if (ch === '/' && input[i + 1] === '/') {
+      i += 2;
+      while (i < input.length && input[i] !== '\n' && input[i] !== '\r') i += 1;
+      continue;
+    }
+
+    if (ch === '/' && input[i + 1] === '*') {
+      i += 2;
+      let closed = false;
+      while (i < input.length) {
+        if (input[i] === '*' && input[i + 1] === '/') {
+          i += 2;
+          closed = true;
+          break;
+        }
+        if (input[i] === '\n') out += '\n';
+        i += 1;
+      }
+      if (!closed) {
+        throw new SyntaxError('Unterminated block comment in JSONC');
+      }
+      continue;
+    }
+
+    out += ch;
+    i += 1;
+  }
+
+  return out;
+}
+
+function stripTrailingCommas(input: string): string {
+  let out = '';
+  let inString = false;
+  let i = 0;
+
+  while (i < input.length) {
+    const ch = input[i];
+    if (inString) {
+      if (ch === '\\') {
+        out += input.slice(i, i + 2);
+        i += 2;
+        continue;
+      }
+      out += ch;
+      if (ch === '"') inString = false;
+      i += 1;
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      i += 1;
+      continue;
+    }
+
+    if (ch === ',') {
+      let j = i + 1;
+      while (
+        j < input.length &&
+        (input[j] === ' ' || input[j] === '\t' || input[j] === '\r' || input[j] === '\n')
+      ) {
+        j += 1;
+      }
+      if (input[j] === '}' || input[j] === ']') {
+        i += 1;
+        continue;
+      }
+    }
+
+    out += ch;
+    i += 1;
+  }
+
+  return out;
 }
