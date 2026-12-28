@@ -6,12 +6,12 @@
     "url": "https://github.com/abhiyoheswaran1/projscan",
     "source": "github"
   },
-  "version": "5.2.2",
+  "version": "5.2.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "projscan",
-      "version": "5.2.2",
+      "version": "5.2.3",
       "transport": {
         "type": "stdio"
       },

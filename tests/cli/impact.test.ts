@@ -139,6 +139,58 @@ test.each(['0', '-2', 'abc', '1.5', '2abc'])(
 
 async function runCli(
   args: string[],
+  cwd = tmp,
 ): Promise<{ stdout: string; stderr: string; exitCode: number }> {
-  return spawnCli(cliPath, args, { cwd: tmp, maxBuffer: 4 * 1024 * 1024 });
+  return spawnCli(cliPath, args, { cwd, maxBuffer: 4 * 1024 * 1024 });
 }
+
+test('impact finds importers through tsconfig @/* path aliases when include globs are present', async () => {
+  const aliasTmp = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-cli-impact-alias-'));
+  try {
+    await fs.writeFile(
+      path.join(aliasTmp, 'tsconfig.json'),
+      '{"compilerOptions":{"paths":{"@/*":["./*"]}},"include":["**/*.ts"]}\n',
+    );
+    await fs.mkdir(path.join(aliasTmp, 'lib'), { recursive: true });
+    await fs.mkdir(path.join(aliasTmp, 'app'), { recursive: true });
+    await fs.writeFile(path.join(aliasTmp, 'lib', 'hello.ts'), 'export const hello = 1;\n');
+    await fs.writeFile(
+      path.join(aliasTmp, 'app', 'main.ts'),
+      'import { hello } from "@/lib/hello"; console.log(hello);\n',
+    );
+
+    const impactResult = await runCli(['impact', 'lib/hello.ts', '--format', 'json', '--quiet'], aliasTmp);
+    expect(impactResult.exitCode).toBe(0);
+    const impactPayload = JSON.parse(impactResult.stdout);
+    expect(impactPayload.impact.available).toBe(true);
+    expect(impactPayload.impact.totalReachable).toBe(1);
+    expect(impactPayload.impact.reachable).toEqual([{ file: 'app/main.ts', distance: 1 }]);
+
+    const doctorResult = await runCli(['doctor', '--format', 'json', '--quiet'], aliasTmp);
+    expect(doctorResult.exitCode).toBe(0);
+    const doctorPayload = JSON.parse(doctorResult.stdout);
+    const unusedHello = doctorPayload.health.issues.find(
+      (issue: { id: string }) => issue.id === 'unused-exports-lib/hello.ts',
+    );
+    expect(unusedHello).toBeUndefined();
+  } finally {
+    await fs.rm(aliasTmp, { recursive: true, force: true });
+  }
+});
+
+test('doctor keeps stdout valid JSON and warns on stderr for malformed tsconfig.json', async () => {
+  const badTmp = await fs.mkdtemp(path.join(os.tmpdir(), 'projscan-cli-bad-tsconfig-'));
+  try {
+    await fs.writeFile(path.join(badTmp, 'tsconfig.json'), '{ invalid json');
+    await fs.mkdir(path.join(badTmp, 'src'), { recursive: true });
+    await fs.writeFile(path.join(badTmp, 'src', 'index.ts'), 'export const x = 1;\n');
+
+    const result = await runCli(['doctor', '--format', 'json', '--quiet'], badTmp);
+    expect(result.exitCode).toBe(0);
+    const payload = JSON.parse(result.stdout);
+    expect(payload.health).toBeDefined();
+    expect(result.stderr).toContain('tsconfig.json');
+  } finally {
+    await fs.rm(badTmp, { recursive: true, force: true });
+  }
+});
