@@ -1,6 +1,6 @@
 # Baseframe Verify — Commercial Architecture & Engineering Brief
 
-*Version: 1.0 · Status: Approved by Founder & CPO (25 December 2026)*  
+*Version: 1.1 · Status: Updated by Founder & Engineering (1 January 2027 — All 5 Products Unfrozen, TokenTrace Active)*  
 *Extends [BASEFRAME_90_DAY_PLAN.md](../../BASEFRAME_90_DAY_PLAN.md). Replaces its Phase 3 feature list and defines the commercial boundaries, licensing, seat model, security controls, and staged build gates.*
 
 ---
@@ -16,11 +16,8 @@ Baseframe Verify stays on the 90-day plan and sells now. The commercial suite wi
 - Pricing uses **team-size bands**. CI runners, bots, and service accounts are **never counted or charged**.
 - No licensing or hosted control-plane code is written until the gates in Section 8 are met.
 
-### Engineering Freeze
-After the `projscan@5.2.0` Stage 1 release (and README wording alignment across the other four repositories), no further hardening or feature releases ship on any of the five tools unless they:
-1. Fix a security issue,
-2. Fix something a prospect or paying team reported, or
-3. Are explicitly listed in the gated build sequence (Section 8).
+### Active Product Development & Parallel Discovery
+Effective **1 January 2027**, the engineering freeze is lifted across all five open-source tools — including **TokenTrace**, which moves from maintenance mode to **full active support**. All five products are actively maintained and improved continuously to eliminate real user and adoption issues (prioritized in [product-gap-audit-and-roadmap.md](product-gap-audit-and-roadmap.md), Waves 1–2), running **in parallel** with **3–5 customer discovery calls per week**. The **Stage 3/4 gates** for the hosted control plane and `@baseframe/pro`, and all eight engineering rules below, remain intact.
 
 ---
 
@@ -74,7 +71,7 @@ Because the Action needs team policy and bypass state **before** running checks 
 - **AgentLoopKit (MIT):** Task scope, checks, stop rules, loop runs, token receipt per step.
 - **AgentFlight (Apache-2.0):** Session guard, verification runs, Review Passport (JSON + Markdown).
 - **VerisKit (MIT):** `verified` / `failed` / `partial` verdict, PR comment, Check Run, affected checks, local flaky log, MCP server.
-- **TokenTrace (MIT, maintenance mode):** Local cost dashboard by model, project, and session.
+- **TokenTrace (MIT, active full support):** Local cost dashboard by model, project, and session.
 
 ### Paid Candidate Verdicts (Two-Hour Test)
 
